@@ -1,0 +1,80 @@
+# A weak form of Strassen’s direct sum conjecture fails for complex three-tensors
+
+Jin Xie · Lean 4.36.0 · Mathlib v4.36.0
+
+The main theorem concerns ordinary rank over the complex numbers. For every
+real ε > 0 some pair of three-tensors has direct sum rank strictly less than
+(1/2 + ε) times the sum of the two ranks. The compared declaration is
+`OMA.disproof`. The comparison excludes the two additional corollaries
+in Section 5 of the accompanying manuscript.
+
+## Reading the proof
+
+* [Challenge.lean](Challenge.lean) gives the definitions and the negated
+  uniform bound. The single hole belongs to this independent specification.
+* [TensorDefs.lean](TensorDefs.lean) gives the same definitions on the proof side.
+* [CrossingStatement.lean](CrossingStatement.lean) defines a bound for
+  two finite sums supported on different bipartitions.
+* [TensorReduction.lean](TensorReduction.lean) constructs witnesses and
+  deduces the negative answer from that bound.
+* [PlanarBound.lean](PlanarBound.lean) proves the bound from the planar
+  spectral theorem in [EveryField.lean](OAI/LinearAlgebra/SpectralBooks/EveryField.lean).
+* [Solution.lean](Solution.lean) combines the two results. It neither imports
+  the challenge nor assumes the spectral theorem as an axiom.
+
+## Building
+
+Use the toolchain in `lean-toolchain` and the exact Mathlib revision in
+`lake-manifest.json`. After installing Lean via elan, run the following
+from the project root. The final command builds a large dependency tree.
+
+```sh
+lake exe cache get
+lake build Challenge
+lake build TensorReduction
+lake build Solution
+```
+
+## Mechanical preflight
+
+The manually triggered [GitHub Actions workflow](.github/workflows/palomar.yml)
+uses the full Palomar pipeline with the standard execution profile. Run it
+on the exact commit intended for submission. It declares that the submitter
+is a responsible author or maintainer of this formalization. A passing
+preflight precedes [intake](https://palomar-registry.org/how-to-submit).
+Registration is a separate decision.
+
+## Scope of the local checks
+
+We compiled the 1,674 project modules locally with Lean 4.36.0 in dependency
+order, using the pinned Mathlib build. The count includes the independent
+specification. The proof itself uses 1,673 modules. The commands above are
+the Lake reproduction recipe. The local run invoked Lean directly.
+
+For a short check after the build, put the following in a separate file
+and run `lake env lean Check.lean`. Import only `Solution` in this file.
+The two modules declare the same names in separate environments.
+
+```lean
+module
+import Solution
+#check OMA.disproof
+#print axioms OAI.LinearAlgebra.SpectralBooks.matrix_spectral_plane
+#print axioms Geo.negative_of_crossing
+#print axioms Geo.proven_crossing
+#print axioms OMA.disproof
+```
+
+The local check reported only `propext`, `Classical.choice` and `Quot.sound`.
+It also checked `OMA.disproof` against the explicit negation in the specification.
+Palomar performs its own comparison and review using
+[comparator.json](comparator.json) and [formalization.yaml](formalization.yaml).
+
+## Sources and credit
+
+The [original problem](https://mathoverflow.net/questions/444412)
+is due to Nick Chen. The statement adapts [MBMMurad's formalization](https://github.com/lefttosolve2/open-math-agents/blob/44a8e963848a30969d5242d01a9072ac9aa3e352/statements/mo-444412.lean).
+See [NOTICE](NOTICE) for dependency attribution, licensing, and AI assistance.
+The [earlier Lean proof](https://github.com/DrJinXIE/open-math-agents/tree/a302fd9d66e6732b95def4e2ecf8472a4b4c9b66)
+uses a different argument. This proof uses a balanced construction and
+does not invoke a bound on the exponent of matrix multiplication.

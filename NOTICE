@@ -1,0 +1,38 @@
+A weak form of Strassen’s direct sum conjecture fails for complex three-tensors
+Jin Xie (@DrJinXIE), 2026. Original contributions under Apache-2.0.
+OpenAI Codex (GPT-6) made substantial contributions to the mathematical
+argument, the formalization, the compatibility work and the exposition.
+
+TensorDefs.lean and Challenge.lean adapt the Lean statement by @MBMMurad
+for Nick Chen's question https://mathoverflow.net/questions/444412.
+https://github.com/lefttosolve2/open-math-agents/blob/44a8e963848a30969d5242d01a9072ac9aa3e352/statements/mo-444412.lean
+Definitions are retained. The target is explicitly negated and the
+original unproved positive conjecture is absent. The solution is independent
+of the challenge. See licenses/Left-to-Solve-NOTICE.txt and LICENSE.
+
+OAI/ derives from OpenAI/math under Apache-2.0.
+https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean
+Sources are regrouped and trimmed to dependencies. Imports, some names,
+visibility, tactics and supporting proofs are adapted for the toolchain.
+See licenses/OpenAI-math.txt. The files in audit/ describe the initial
+source grouping and upstream hashes, including units later omitted. The
+4.36.0 changes are contained directly in the supplied sources.
+
+FixedPointTheorems/ derives from work by harfe, 2026, under the MIT license.
+https://github.com/harfe/fixed-point-theorems-lean4/tree/770940ddf9878cf61952ed53d910b92bca841838
+See licenses/FixedPointTheorems.txt and audit/fixed.patch. In addition
+to that patch, this edition updates module headers, specifies a proof
+parameter and uses ContinuousMap.ofClass in the Brouwer proof.
+
+Lemmata/FockCircuits/ is by Kirill Khoruzhii (ORCID 0000-0003-4689-3812),
+"Crossing Decomposition for Subquadratic Noncommutative Circuits".
+https://lemmata.iol.berlin/crossing-decomposition
+https://github.com/ZIB-IOL/lemmata/tree/a2dd430f283febd755a6ee6932d0b0fdabfb330c/lean/Lemmata/FockCircuits
+These files are distributed under Creative Commons Attribution 4.0
+International. https://creativecommons.org/licenses/by/4.0/
+Attribution and terms for both prose and Lean are stated at
+https://github.com/ZIB-IOL/lemmata/blob/a2dd430f283febd755a6ee6932d0b0fdabfb330c/docs/crossing-decomposition/contribution.yml
+https://github.com/ZIB-IOL/lemmata/blob/a2dd430f283febd755a6ee6932d0b0fdabfb330c/CONTRIBUTING.md#L156-L161
+Only the modules needed here are included. FiniteIdentity.lean and
+MatchingResidue.lean use the Lean 4.36 simplification changes found in
+https://github.com/ZIB-IOL/lemmata/commit/5be12cc8bcbdb9a6a863203fe6522ecc61e7245a

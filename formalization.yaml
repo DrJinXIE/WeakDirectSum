@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A weak form of Strassen’s direct sum conjecture fails for complex three-tensors"
+  description: >-
+    Can the rank of a direct sum always exceed half the sum of the two ranks
+    by a fixed positive fraction of their sum? For complex tensors of order
+    three, the answer is no. For every real ε > 0 there are two finite
+    three-tensors X and Y with R(X ⊕ Y) < (1/2 + ε)(R(X) + R(Y)), where R
+    is ordinary tensor rank. The construction lets the two tensors share
+    almost all terms in a decomposition of their direct sum. A planar
+    spectral bound rules out a comparable saving for the block tensor alone.
+  authors: ["Jin Xie"]
+  responsible_maintainers: ["Jin Xie"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.RA"]
+  msc2020: ["15A69"]
+
+sources:
+  - title: "A weak form of Strassen’s direct sum conjecture fails for complex three-tensors"
+    authors: ["Jin Xie"]
+    type: "paper"
+    location: "14 December 2026, Theorem 1.1 and Sections 2–4, with the formalization described in Section 6"
+    relationship: formalizes
+    note: >-
+      The manuscript and this proof were developed together. The comparison
+      covers the failure of a uniform improvement in the complex case.
+      An earlier proof by the same author is listed under related formalizations.
+  - title: "Is 'weak' Strassen Conjecture true?"
+    authors: ["Nick Chen"]
+    id: "https://mathoverflow.net/questions/444412/is-weak-strassen-conjecture-true"
+    type: "web discussion"
+    location: "Question 444412, 8 April 2023"
+    relationship: other
+    note: >-
+      Chen asks about a dimension-independent improvement over the factor
+      one half. The Lean statement specializes his question to order three
+      over the complex numbers.
+  - title: "Answer to MathOverflow question 444412"
+    authors: ["Yaroslav Shitov"]
+    id: "https://mathoverflow.net/a/518543"
+    type: "web discussion"
+    location: "Answer 518543, 9 December 2026"
+    relationship: background
+    note: "Shitov proves sharpness for order four over every field."
+  - title: "Restricted partition rank of products of diagonal tensors"
+    authors: ["Xuyang Peng"]
+    id: "https://hexagonmath.org/2611.01470v1"
+    type: "paper"
+    location: "Lemma A.1, pages 5–6"
+    relationship: background
+    note: >-
+      The two-cut estimate uses the geometric idea of assigning a common
+      placement to independent pairs. The development proves the finite
+      estimate it needs from the planar spectral functional.
+  - title: "Euclidean geometry in the asymptotic spectrum of tensors"
+    authors: ["OpenAI"]
+    id: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L38-L57"
+    type: "paper"
+    location: "Theorem 1.1, Section 2 and Corollary 6.2"
+    relationship: background
+    note: "The proof uses compatible ordinary spectral functionals on the plane."
+  - title: "Arithmetic tensor geometry"
+    authors: ["OpenAI"]
+    id: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L234-L249"
+    type: "paper"
+    location: "Theorem 1.1, first part"
+    relationship: background
+    note: "This also supplies the ordinary planar result over the complex numbers."
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/44a8e963848a30969d5242d01a9072ac9aa3e352/statements/mo-444412.lean"
+    relationship: adapts
+    note: >-
+      MBMMurad formalized the question for Left to Solve. The definitions
+      of Tensor3, rank and dsum and the quantifiers come from that statement.
+      The compared theorem negates the proposed uniform lower bound.
+  - id: "https://github.com/DrJinXIE/open-math-agents/tree/a302fd9d66e6732b95def4e2ecf8472a4b4c9b66"
+    relationship: builds-on
+    note: >-
+      Jin Xie's earlier Lean proof establishes the same negative result.
+      The new construction reindexes k^82 terms and restricts to two
+      crossing pairs. It removes the matrix multiplication exponent bound
+      used in the earlier k^2000 construction.
+  - id: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/SpectralBooks/EveryField.lean"
+    relationship: builds-on
+    note: >-
+      The input to the geometric argument is the Lean theorem
+      OAI.LinearAlgebra.SpectralBooks.matrix_spectral_plane, specialized
+      to the complex numbers. This link identifies the upstream source
+      used in the original split development.
+
+status:
+  scope: >-
+    The sole comparison is OMA.disproof. Each of the six dimensions is a
+    natural number and the two triples of dimensions may differ. Tensor3
+    is a finite array over the complex numbers. Rank is the least number
+    of simple tensors in an exact sum. The direct sum concatenates each
+    pair of index sets, retaining the two original blocks and setting
+    all mixed entries to zero. The proof refutes the existence of a
+    single positive real ε that would work in all dimensions. All-zero
+    inputs cannot witness the strict inequality. There are no additional
+    hypotheses on the existence of spectral functionals or on cut ranks.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      models: ["GPT-6"]
+      tool_setup: >-
+        Codex developed the mathematical argument, wrote and revised Lean
+        code, organized dependencies, ran local checks and drafted the
+        accompanying exposition and registry metadata.
+      prompting_notes: >-
+        The author requested a complete answer to the order-three question,
+        a connection to arithmetic tensor geometry and formal proofs
+        of the lower bounds used in the construction.
+  notes: >-
+    Jin Xie directed the project and selected its mathematical scope.
+    The automated work included substantial mathematical contributions.
+    The software libraries and the earlier statement are credited separately.
+
+fidelity:
+  divergences: >-
+    The MathOverflow question leaves the tensor order open. This proof
+    concerns ordinary exact rank of complex three-tensors. The manuscript's
+    infimum formulation follows by combining the refutation with the
+    elementary bound obtained by projecting onto either summand. The
+    comparison checks the refutation itself. It makes no assertion that
+    any finite pair attains the infimum. The integer specialization across
+    characteristic-zero fields and the common-format rate in Section 5
+    are outside the comparison.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex (GPT-6)"]
+  notes: >-
+    We compiled the Lean 4.36.0 sources locally in dependency order with
+    the pinned Mathlib revision. A separate Lean file imported Solution
+    and checked OMA.disproof against the explicit negation of the bound.
+    Lean reported only propext, Classical.choice and Quot.sound for the
+    main result, both intermediate theorems and matrix_spectral_plane.
+    These are local checks. Independent human review and the registry's
+    own verification remain outstanding.
+
+alignment:
+  namespace: "OMA"
+  statements:
+    - source: "Theorem 1.1, failure of a uniform improvement over one half"
+      lean: "OMA.disproof"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The proof combines a reduction to a rectangular crossing bound
+        with a proof of that bound. If the block tensor had a short
+        decomposition, differentiation and restriction to one position
+        per block would give two pieces, each of matrix rank at most
+        k^84 across its designated cut. A common planar placement for
+        the two pairs of dimensions k^80 and k^39 rules this out for
+        sufficiently large k.
+
+acknowledgements: >-
+  Jin Xie maintains the formalization under the GitHub account DrJinXIE.
+  Thanks to Nick Chen for the question and MBMMurad for its Lean statement.
+  The development uses Lean, Mathlib, the OpenAI mathematics library,
+  FixedPointTheorems and Lemmata. Reused materials retain their own licences.
