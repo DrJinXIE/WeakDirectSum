@@ -1,21 +1,17 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Computability.BorderVNP.DiagonalSignedReferenceFrame
-public import OAI.Fused.W0031
+public import OAI.Grouped.G060
+public import OAI.Grouped.G043
 public import OAI.Fused.W0110
-public import OAI.Fused.W0127b
 public import OAI.Fused.W0082
-public import OAI.Fused.W0115
-public import OAI.Fused.W0093
-public import OAI.Fused.W0130
+public import OAI.Grouped.G058
+public import OAI.Grouped.G062
 public import OAI.Fused.W0085
-public import OAI.Fused.W0125
-public import OAI.Fused.B0287x1
-public import OAI.Fused.W0107
+public import OAI.Grouped.G021
+public import OAI.Compact.P132
 public import OAI.Fused.W0032
-public import OAI.Fused.W0116
-public import OAI.Fused.W0117
+public import OAI.Grouped.G059
 
 @[expose] public section
 

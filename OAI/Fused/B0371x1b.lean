@@ -2,12 +2,10 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.B0357
-public import OAI.Computability.BorderVNP.CubeHostScatterProgram
-public import OAI.Computability.BorderVNP.DiagonalExternalFragmentRestore
-public import OAI.Computability.BorderVNP.CubeHostScatterReadback
-public import OAI.Fused.B0281x0
-public import OAI.Computability.BorderVNP.DiagonalExternalFragmentCover
-public import OAI.Computability.BorderVNP.DiagonalExternalFragmentPadding
+public import OAI.Grouped.G030
+public import OAI.Grouped.G038
+public import OAI.Grouped.G024
+public import OAI.Grouped.G035
 
 @[expose] public section
 

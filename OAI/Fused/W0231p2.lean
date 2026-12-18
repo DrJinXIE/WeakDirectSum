@@ -6,7 +6,7 @@ public import OAI.Fused.W0211
 public import OAI.Fused.W0231p0
 public import OAI.Fused.W0187
 public import OAI.Fused.W0226
-public import OAI.Fused.W0128
+public import OAI.Grouped.G059
 public import OAI.Fused.W0228
 
 @[expose] public section

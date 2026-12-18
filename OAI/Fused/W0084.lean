@@ -1,16 +1,15 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0066
-public import OAI.Fused.W0061
-public import OAI.Fused.W0048
-public import OAI.Fused.B0299x2
-public import OAI.Fused.W0046
+public import OAI.Grouped.G051
+public import OAI.Compact.P120
+public import OAI.Grouped.G048
+public import OAI.Grouped.G030
 public import OAI.Fused.W0072a
-public import OAI.Fused.W0059
+public import OAI.Grouped.G055
 public import OAI.Fused.W0038
-public import OAI.Fused.W0026b
-public import OAI.Fused.B0375x0
+public import OAI.Compact.P103
+public import OAI.Grouped.G036
 
 @[expose] public section
 

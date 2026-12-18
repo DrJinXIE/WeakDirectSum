@@ -3,7 +3,7 @@ module
 -- Modified for the MO-444412 build. Imports and compatibility changes are recorded in audit/.
 public import OAI.Computability.BorderVNP.DiagonalCalendarPinnedWriterInputs
 public import OAI.Fused.W0229p0
-public import OAI.Fused.W0093
+public import OAI.Grouped.G058
 public import OAI.Fused.W0205
 public import OAI.Fused.W0218
 public import OAI.Fused.W0210

@@ -5,12 +5,12 @@ public import OAI.Fused.W0167
 public import OAI.Fused.W0178
 public import OAI.Computability.BorderVNP.DiagonalCalendarPhysicalLookup
 public import OAI.Fused.W0204
-public import OAI.Fused.W0157
+public import OAI.Grouped.G067
 public import OAI.Fused.W0248b
 public import OAI.Fused.W0234
 public import OAI.Fused.W0220
-public import OAI.Fused.W0077
-public import OAI.Fused.W0165
+public import OAI.Grouped.G056
+public import OAI.Grouped.G068
 
 @[expose] public section
 
@@ -304,30 +304,54 @@ local notation3 (prettyPrint := false) "source(" vs "," hist ")" =>
 def retainIssuedReportFunction {T : Type} (proof : T) : PSigma (fun returned : Type => returned) :=
   ⟨T,proof⟩
 
-set_option cleanup.letToHave false in
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 12000000 in
-noncomputable def SignedCalendarAt.originalDeliveryFunction [Fact (8≤header)] :
-    PSigma (fun returned : Type => returned) :=
+
+open Lean Meta Elab Term
+set_option maxRecDepth 22000
+set_option maxHeartbeats 18000000
+
+-- Work with the lookup's own context. Its native delivery determines the
+-- input receipt, in particular its directory, addresses and pin layout.
+local elab "collectIssuedDelivery " fact:term:max " => " body:term : command =>
+    Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.frozenLookupAt
+  let val ← forallBoundedTelescope (← inferType source) (some 49) fun xs _ => do
+    let headerFact ← elabType fact
+    withLocalDecl `headerFit .instImplicit headerFact fun h => do
+      let term ← elabTerm body none
+      synthesizeSyntheticMVarsNoPostponing
+      mkLambdaFVars (xs.push h) (← instantiateMVars term)
+  let value := ShareCommon.shareCommon (← levelMVarToParam val)
+  let levels ← getLevelNames
+  if value.hasSorry || value.hasMVar || value.hasFVar then throwError "incomplete native delivery: {value.hasFVar}, {value.hasMVar}, {value.hasSorry}"
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.originalDeliveryFunction
+  let type ← inferType value
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := levels.reverse, type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
+collectIssuedDelivery (Fact (8≤header)) =>
   let selection := cal.frozenLookupAt oper qpos position chart reader chargeFit
   retainIssuedReportFunction <| fun values h i hist claim raw allowed =>
     let chosen := selection values h i hist claim raw allowed
     let frame := originalLookupFrame% chosen
     let projection := issuedField% projection chosen
-    let G := wiringWith prog₁ P₁ selectedSites pins₁ ℓ₁ (l+1) ec₁ (geo₁).fits
-    fun (later : Routing.WireLayout (R₁+1) r₁ ℓ₁) (same : (layout₁).header=later.header)
-        (wire : Exterior R₁ r₁ ℓ₁ → Bool) (H : Fin (R₁+1) → TeamHistory w₁)
-        (receipt : ReturnedDelivery G (fullPin h) wire later (issuedField% dataDir frame)
-          (issuedField% privatePlacement frame) (issuedField% livePlacement frame) (issuedField% cellOwner frame)
-          (issuedField% origin frame) (issuedField% stride frame) H
-          (fun u => G.pinLayout u ((issuedField% inputBase frame) u) ((issuedField% columnBase frame) u)
-            ((issuedField% referenceBase frame) u))) (bank : Fin J₁ → ℕ → Bool)
-        (target : DiagonalTallyCellReports.ReportLayout) (width : target.fieldWidth=(planner₁).p.siteWidth)
-        (capacity : target.bodyCap=(planner₁).p.bodyCap) =>
+    let installed := cal.frozenLayout chart reader chargeFit
+    let planned := cal.frozenPlannerTask oper.grid qpos position chart reader chargeFit
+    let pinBits := (boxPinCodec (pairedTableParameters (l+1) (stretch b.σ (l+1)))
+      reader.rankFits reader.boxFits).encode h
+    let teams := b.physical.teamsPred (l+1)
+    let degree := stretch b.ρ (l+1)
+    let spanWidth := TeamScales.link ((scales.τ:ℝ)/5) (teams+1) (l+1)
+    fun (later : Routing.WireLayout (teams+1) degree spanWidth) (same : installed.header=later.header)
+        (wire : Exterior teams degree spanWidth → Bool) (H : Fin (teams+1) → TeamHistory (b.physical.word (l+1)))
+        receipt (bank : Fin ((fan S)^(epochs scales.τ (l+1))*GridHosts.tileCount (Fintype.card (Cube D))
+          (CoverScale.initialDepth (Cube D) degree (l+1)-1)) → ℕ → Bool)
+        (target : DiagonalTallyCellReports.ReportLayout) (width : target.fieldWidth=(planned).p.siteWidth)
+        (capacity : target.bodyCap=(planned).p.bodyCap) =>
       let aligned := (cal.frozenPlannerTask_eq oper.grid qpos position chart reader chargeFit).symm.trans
         (cal.frozenEarlyTask oper.grid qpos position chart reader chargeFit)
       let actual := cal.frozenSites_scheduled_original_atTask oper.grid qpos position chart reader chargeFit
-        planner₁ aligned (Fact.out (p:=8≤header)) values hist later same (fullPin h) wire
+        planned aligned headerFit.out values hist later same pinBits wire
         (issuedField% privatePlacement frame) (issuedField% livePlacement frame) (issuedField% cellOwner frame)
         H (issuedField% inputBase frame) (issuedField% columnBase frame) (issuedField% referenceBase frame)
       let occupied := originalPairsFromReturn% (issuedField% privatePairs projection)
@@ -465,18 +489,23 @@ local notation3 (prettyPrint := false) "elig(" vs "," hist ")" =>
     ((geoSeed).eval x₁) (leaf(vs)).property free₁ oper.grid.count (bounds₁).2.1 hist cube scales.α ξ₁
     (bounds₁).1 (geo₁).literalSize (bounds₁).2.2 number₁ (selectedTask).p arenaBase cap₁
 
-set_option cleanup.letToHave false in
-set_option maxHeartbeats 12000000 in
-/-- Every lookup on this calendar has the physical capacities at its actual
-sites and preparation frame. -/
-noncomputable def SignedCalendarAt.AllLookupReportCapacities : Prop :=
-  ∀
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (i : Fin pins₁ → Bool) (hist : history(values)) (claim : Fin ((R₁+1)*(qdim)*w₁) → Bool)
-    (raw : CheckedBroadcast (planner₁).cube) (allowed : (elig(values,hist)) raw.val),
-    cal.LookupReportCapacityAt oper qpos position chart reader chargeFit values h i hist claim raw allowed
+
+open Lean Meta Elab Term in
+-- Reuse the seven dependent arguments of the lookup site itself.
+-- Each capacity is evaluated at that same selected site.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let atSite ← mkConstWithLevelParams ``SignedCalendarAt.LookupReportCapacityAt
+  let value ← forallBoundedTelescope (← inferType atSite) (some 49) fun params siteTy => do
+    forallBoundedTelescope siteTy (some 7) fun obs _ => do
+      unless obs.size == 7 do throwError "missing lookup site arguments"
+      let prop ← mkForallFVars obs (mkAppN atSite (params ++ obs))
+      mkLambdaFVars params prop
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.AllLookupReportCapacities
+  let type ← inferType value
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Every lookup on this calendar has the physical capacities at its actual sites and preparation frame."
 
 set_option cleanup.letToHave false in
 set_option maxHeartbeats 12000000 in
@@ -625,36 +654,58 @@ open Packing.RoutingOutputs RoutingISA.SignedTaskArena GeometryFrameEncoding
 open VPVNP.VerifierNetwork BorderVNP.PackedHistoryCircuit
 
 
-set_option cleanup.letToHave false
-set_option maxHeartbeats 2800000
-set_option maxRecDepth 12000
 
-/-- At every original exterior and team, the geometry memory of the selected
-site contains the calibrated private report words. The second projection supplies
-this assertion on the attained native pin at that exterior and team. -/
-noncomputable def SignedCalendarAt.frozenLookupPrivateWords
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (i : Fin pins₁ → Bool) (hist : history(values)) (claim : Fin ((R₁+1)*(qdim)*w₁) → Bool)
-    (raw : CheckedBroadcast (planner₁).cube) (allowed : (elig(values,hist)) raw.val) :
-    PSigma (fun p : Prop => p) := by
+open Lean Meta Elab Term
+set_option maxRecDepth 20000
+set_option maxHeartbeats 12000000
+
+-- Read the encoded positive fields from the selected lookup's own header.
+-- This avoids reconstructing its entire network, table codec and placements.
+local elab "selectedFieldsAt% " term:term:max : term => do
+  let sel ← elabTerm term none
+  let some received ← whnfUntil (← inferType sel) ``PreparationFrame.SelectedLookupSites
+    | throwError "expected the original lookup"
+  let some encoded ← whnfUntil received.getAppArgs[12]! ``PositiveFields.bits
+    | throwError "expected the original header bits"
+  return encoded.getAppArgs.back!
+
+local elab "issuedPrivateAtLookup " body:term : command =>
+    Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.frozenLookupAt
+  let rawValue ← forallBoundedTelescope (← inferType source) (some 56) fun xs _ => do
+    unless xs.size == 56 do throwError "unexpected lookup arguments"
+    let expected := mkApp2 (mkConst ``PSigma [.ofNat 1, .zero]) (mkSort .zero)
+      (mkLambda `p .default (mkSort .zero) (.bvar 0))
+    let term ← elabTerm body (some expected)
+    synthesizeSyntheticMVarsNoPostponing
+    mkLambdaFVars xs (← instantiateMVars term)
+  let value := ShareCommon.shareCommon rawValue
+  if value.hasMVar || value.hasSorry || value.hasFVar then throwError "incomplete geometry memory proof"
+  let type ← inferType value
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.frozenLookupPrivateWords
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "At every original exterior and team, the geometry memory of the selected site contains the calibrated private report words. The second projection supplies this assertion on the attained native pin at that exterior and team."
+
+issuedPrivateAtLookup by
   classical
-  let p : PositiveFields cap₁ (selectedTask).cube.n (selectedTask).cube.header.d (selectedTask).cube.header.cap
-      (R₁+1) (selectedTask).dim (b.physical.tally (l+1)) := ⟨(codec(values)) hist,raw.val,claim⟩
   let chosen := cal.frozenLookupAt oper qpos position chart reader chargeFit values h i hist claim raw allowed
+  let p := selectedFieldsAt% chosen
+  let pinBits := (boxPinCodec (pairedTableParameters (l+1) (stretch b.σ (l+1)))
+    reader.rankFits reader.boxFits).encode h
   let rawSites := issuedField% site chosen
   let rawEvidence := originalLookupAttained% chosen
-  have originalFields (z : HeaderExterior layout₁ p.bits) (u : Fin (R₁+1)) :
+  have originalFields (z : HeaderExterior (cal.frozenLayout chart reader chargeFit) p.bits) (u : Fin (b.physical.teamsPred (l+1)+1)) :
       cal.IssuedPrivateFields oper.grid qpos position chart reader chargeFit values hist
         (readings (issuedField% geometry (rawSites z u))) := by
     let reached := rawEvidence z u
     let ret := reached.choose
     let onReturn := reached.choose_spec.1
     let words := cal.frozenIssuedFullReturnPrivateFields oper.grid qpos position chart reader chargeFit values
-      hist p rfl z u (fullPin h)
-      (ret.changeInputs rfl (siteLibrary_installed (w:=w₁) SparseExterior.driver (l+1)).symm rfl rfl)
-    exact (congrArg (fun mem : Memory w₁ => cal.IssuedPrivateFields oper.grid qpos position
+      hist p rfl z u pinBits
+      (ret.changeInputs rfl (siteLibrary_installed (w:=(b.physical.word (l+1))) SparseExterior.driver (l+1)).symm rfl rfl)
+    exact (congrArg (fun mem : Memory (b.physical.word (l+1)) => cal.IssuedPrivateFields oper.grid qpos position
       chart reader chargeFit values hist (readings mem)) (issuedField% geometryMemory onReturn)).mpr words
   exact ⟨_, originalFields⟩
 

@@ -2,18 +2,17 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0164
-public import OAI.Fused.W0075
-public import OAI.Fused.W0117
+public import OAI.Grouped.G055
+public import OAI.Grouped.G059
 public import OAI.Fused.W0168
 public import OAI.Fused.W0153
-public import OAI.Fused.W0161
+public import OAI.Grouped.G070
 public import OAI.Fused.W0141
-public import OAI.Fused.W0098
-public import OAI.Fused.W0159
-public import OAI.Fused.W0146
+public import OAI.Compact.P129
+public import OAI.Grouped.G064
 public import OAI.Fused.W0118
-public import OAI.Fused.W0097
-public import OAI.Fused.W0077
+public import OAI.Grouped.G058
+public import OAI.Grouped.G056
 public import OAI.Fused.W0167
 
 @[expose] public section
@@ -428,17 +427,6 @@ theorem signedDecodedTerm_sameCounts (q : Hist) (raw : rawWidth)
     (chart.gadgets ∘ Sum.inl) chart.preserves_paid Sum.inl num hp q cube α ξ calibrated lit hd number gap ord (Fintype.equivFin (scalarIDs))
     put banks raw v
 
-/-- Every original term at this public history is recovered, including
-inside the numeric rows supplied to the return verifier. -/
-theorem signedOriginalTerm_sameCounts (q : Hist) (raw : rawWidth) (z : Term raw q) :
-    readCounts(q) raw ((decode raw q).symm z).val = counts raw ⟨q,z⟩ := by
-  refine (plan.signedDecodedTerm_sameCounts cube φ ord chart p fit W position sites edges ports table words good seeds
-    free count hp α ξ calibrated lit hd number gap q raw ((decode raw q).symm z)).trans ?_
-  exact congrArg (fun t => counts raw ⟨q,t⟩) ((decode raw q).apply_symm_apply z)
-
-open VPVNP.BurstRAM RoutingISA RoutingISA.Evaluator CellMacro.Generator TeamContraction.JointHeader TeamContraction.ProcessorSlots
-open BorderVNP.Epoch.Round
-
 variable {extra phase deg Q scaleA scaleB scaleJ : ℕ} (scales : EpochScales S (cube.pred+1) extra)
     (b : JointSchedule.{0} scales (phase+1) deg Q scaleA scaleB scaleJ)
     (room : ReaderTallyInputsAt cube b (k+1)) (batchEq : r=stretch b.ρ (k+1)) (stateEq : s=stretch b.σ (k+1))
@@ -449,22 +437,6 @@ variable {extra phase deg Q scaleA scaleB scaleJ : ℕ} (scales : EpochScales S 
     (small : 1+startCap ≤ TeamScales.width (k+1) (1/2:ℝ))
     (bound : PhysicalEpochs.SiteCap (Boundary.seedState S (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin))
       d order position copies table words).route fields true startCap) (time : T≤epochs scales.τ (k+1))
-
-include room batchEq stateEq teamsEq alpha fraction fields cover small bound time in
-/-- The true emitted row and the sum emitted by all teams fit the actual
-machine word on every canonical selected route. -/
-theorem signedRecoveredCounts_word (q : Hist) (raw : rawWidth)
-    (v : {a : (thisDir(q)).Route cube.width × (thisDir(q)).Bank // (thisDir(q)).Guard (banks raw) a}) :
-    (∀ t c, readCounts(q) raw v.val t c < 2^b.physical.word (k+1)) ∧
-      (∀ c, (∑ t,readCounts(q) raw v.val t c) < 2^b.physical.word (k+1)) := by
-  have checked := plan.signedTermCounts_word cube φ ord chart p fit W position sites edges ports table words good
-    free count hp α ξ calibrated lit hd number gap scales b room batchEq stateEq teamsEq alpha fraction fields cover
-    small bound time raw (chosen raw q v)
-  have same := plan.signedDecodedTerm_sameCounts cube φ ord chart p fit W position sites edges ports table words good seeds
-    free count hp α ξ calibrated lit hd number gap q raw v
-  have wordEq := (b.sizes (Nat.succ_pos k)).2.2.2.1.trans (b.sizes (Nat.succ_pos k)).2.2.1.symm
-  rw [same, ← wordEq]
-  exact checked
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 

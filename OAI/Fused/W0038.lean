@@ -4,17 +4,13 @@ import all OAI.Fused.B0376x0
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.B0376x0
-public import OAI.Fused.W0004
-public import OAI.Computability.BorderVNP.PackedInheritedMergeRows
+public import OAI.Grouped.G037
+public import OAI.Grouped.G039
 public import OAI.Fused.B0342x0
-public import OAI.Fused.W0026b
-public import OAI.Fused.B0363x0
-public import OAI.Fused.B0374x0
-public import OAI.Fused.W0024
-public import OAI.Fused.W0020
-public import OAI.Computability.BorderVNP.PackedBankRoundSchema
-public import OAI.Computability.BorderVNP.PackedBankInheritedPlacedMass
-public import OAI.Fused.W0005a
+public import OAI.Compact.P103
+public import OAI.Grouped.G026
+public import OAI.Grouped.G038
+public import OAI.Grouped.G041
 
 @[expose] public section
 

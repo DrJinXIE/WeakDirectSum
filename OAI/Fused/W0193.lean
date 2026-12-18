@@ -2,8 +2,8 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0153
-public import OAI.Fused.W0135
-public import OAI.Fused.W0131
+public import OAI.Grouped.G064
+public import OAI.Grouped.G063
 public import OAI.Fused.W0182
 public import OAI.Fused.W0155
 public import OAI.Fused.W0169
@@ -307,33 +307,6 @@ local notation3 (prettyPrint := false) "strings" => W.seedLiteralMatrix pos (Par
 
 set_option maxHeartbeats 3200000 in
 set_option maxRecDepth 8000 in
-/-- A real bare pre-call return on the deployed signed site determines a unique
-original public-history word before any of the shared transfer data are trusted. -/
-theorem ChosenReader.deployed_bare_history
-    (gateFit : (geometryTable hist nativeOrder fits emit x).size ≤ ceiling)
-    (headerWidth : L.header = JointHeader.PositiveFields.width reserve task.cube.n task.cube.header.d
-      task.cube.header.cap (R+1) task.dim rw)
-    (pin : Fin indexWidth → Bool) (regions : JointRoom dir first a (signedBootStripe first) st)
-    (copiesFit : reader.packetBitCount ≤ r) (wordFit : field ≤ rw)
-    (endFits : Allocation.stop fresh reserve ceiling o field rw < 2^rw)
-    (p : JointHeader.PositiveFields reserve task.cube.n task.cube.header.d task.cube.header.cap (R+1) task.dim rw)
-    (wire : HeaderExterior L p.bits) (u : Fin (R+1)) :
-    let T := held
-    let G := wiringWith physical P T indexWidth link (k+1) ec fit
-    let args := fun u : Fin (R+1) => (arena).unitAddresses (adviceOffsetWith physical r 32 64 rw (k+1)) (pack u)
-    ∀ B : BootedPinStart SparseExterior.driver G T.publicWords T.registers args pin wire.val u,
-      B.start.Prefix task.id → ∃! v, (code v).val=p.profile := by
-  intro T G args B prep
-  let mac := TeamSiteEvents.macros (w:=rw) (siteLibrary SparseExterior.driver) (nativeClock (k+1))
-  have check := reader.frozen_profile_positive_sites physical P ordinary fit (fun u => (places u).valuation)
-    (fun u => (places u).entry) (fun u => (places u).totals) (fun u => pinned u) L plan G₀ gridOrder pos W tag
-    sites edges ports bottomTable x wr hm widths slots fits emit dir ceiling (signedBootStripe first)
-    (fun _ => []) strings p gateFit (p.bits_length.trans headerWidth.symm) wire u pin mac (T.registers u)
-    regions copiesFit wordFit endFits
-  exact check.1.mp (B.profileOfPrefix prep)
-
-set_option maxHeartbeats 3200000 in
-set_option maxRecDepth 8000 in
 /-- Decode the chosen public history on the deployed signed site table. Its original verifier,
 budget word, reserved gates and reader locations are those of this installation. The return
 belongs to the supplied booted pin states for this particular live pin. -/
@@ -360,65 +333,6 @@ noncomputable def ChosenReader.deployedSupportedPreparations
     tag sites edges ports bottomTable x wr hm widths slots fits emit dir ceiling (signedBootStripe first)
     (fun _ => []) strings SparseExterior.driver task.id gateFit headerWidth pin regions copiesFit wordFit endFits
     args fixed hw (fun _ => rfl) (fun u => (T.publicWords u 0).val) (fun u => (ready u).physical) B
-
-local notation3 (prettyPrint := false) "args₀" => fun u : Fin (R+1) =>
-  (arena).unitAddresses (adviceOffsetWith physical r 32 64 rw (k+1)) (pack u)
-local notation3 (prettyPrint := false) "sewn" => SewnTape.wiring (regs:=64) (w:=rw) (ec:=ec) (width:=rw+1) physical fit
-  ((held).enrichedFree physical P (k+1) ec link) indexWidth
-local notation3 (prettyPrint := false) "frame₀" u => (sewn).transferFrame u ((args₀) u).header ((args₀) u).dst
-
-set_option maxHeartbeats 3200000 in
-set_option maxRecDepth 8000 in
-/-- For each live pin, construct the actual decoder on the very family of
-booted executions obtained by running the deployed signed site table. The
-same witnesses still carry their original word bounds and packet readback. -/
-noncomputable def ChosenReader.deployedBootDecoder
-    (gateFit : (geometryTable hist nativeOrder fits emit x).size ≤ ceiling)
-    (headerWidth : L.header = JointHeader.PositiveFields.width reserve task.cube.n task.cube.header.d
-      task.cube.header.cap (R+1) task.dim rw)
-    (fixed : Routing.Block (R+1)) (regions : JointRoom dir first a (signedBootStripe first) st)
-    (copiesFit : reader.packetBitCount ≤ r) (wordFit : field ≤ rw)
-    (endFits : Allocation.stop fresh reserve ceiling o field rw < 2^rw)
-    (memFit : (arena).next < 2^rw) (hw : 0 < rw) (three : 2 < R+1) (hdr : 0 < L.header) (cap : L.header ≤ r*link)
-    (clock : ∀ u, packetUnitBudget ((args₀) u).advice.count rw (frame₀ u)
-      ((sewn).pinLayout u ((args₀) u).ibase ((args₀) u).hbase ((args₀) u).starbase) ≤ S.limit.val) :
-    let chosen := reader.deployedFrozenSites_boots physical P S fit W pos sites edges ports copies bundles headerFactor L
-      table task exteriorBudget fixed regions copiesFit memFit hw three hdr cap clock
-    let codec := (code).toEmbedding.trans (Function.Embedding.subtype _)
-    ∀ pin : Fin indexWidth → Bool,
-      BootedPinStart.PreparedHistoryDecoder SparseExterior.driver task.id sewn (held).publicWords (held).registers pin L
-        headerWidth codec args₀ fixed hw (fun _ => rfl) (fun u => ((held).publicWords u 0).val)
-        (fun u => ((chosen.1 u).1).physical) (chosen.2.choose pin) := by
-  intro chosen codec pin
-  exact reader.deployedSupportedPreparations physical P S fit W pos sites edges ports plan L x bottomTable wr hm widths
-    slots fits emit U deg task exteriorBudget gateFit headerWidth pin regions copiesFit wordFit endFits fixed hw
-    (fun u => (chosen.1 u).1) (chosen.2.choose pin)
-
-set_option maxHeartbeats 3000000 in
-/-- The actual deployed signed memory uses this one reserved public table. Its
-valid words are exactly the codes of original packed histories, and its
-private verifier still computes the indexed polynomial on every column. -/
-theorem ChosenReader.deployedFrozenInstallation (gateFit : (geometryTable hist nativeOrder fits emit x).size ≤ ceiling) :
-    (table).size = ceiling ∧
-    (∀ raw : Fin reserve → Bool, GeometryOutput.validBit table (Sum.elim raw Fin.elim0)=true ↔
-      ∃! q : (packHistory seed (M).epoch T).Index, (code q).val=raw) ∧
-    (∀ q : (packHistory seed (M).epoch T).Index, nativeTableWords table (code q).val = fun i =>
-      ParseBatchSort.value (fun j => emit.eval (Sum.elim (Sum.elim x (code q).val)
-        (output steps T le_rfl (repeatLeaf (fan schedule) input T) x ((M).packBits seed T le_rfl q))) (i,j))) ∧
-    ∀ (F Gadget : Type) [CommRing F] (values : Gadget → F) (u : Fin (R+1)) (pin : Fin indexWidth → Bool)
-      (wire : Exterior R r link → Bool),
-      let installed := wiringWith physical P held indexWidth link (k+1) ec fit
-      (∑ z : W.Hidden pos, (W.seedGrid pos).value
-        (fun v b g => interpret values (W.seedTags pos z v b g)) (fun i _ => publicBits installed u pin wire i)) =
-      MvPolynomial.map (Int.castRingHom F) (∑ inside : Wires.Edge r 64 rw ec (rw+1) → Bool,
-        ∏ i, labelQuery (Fin.last k) (0 : ParseTable.State (Fin (k+1) × Bool) s) (installed.word pin wire inside u i)) := by
-  refine ⟨(geometryTable hist nativeOrder fits emit x).reserve_size ceiling gateFit,?_,?_,?_⟩
-  · exact plan.frozenProfile_valid G₀ gridOrder pos W tag sites edges ports bottomTable x wr hm widths slots fits emit ceiling
-  · exact plan.frozenProfile_words G₀ gridOrder pos W tag sites edges ports bottomTable x wr hm widths slots fits emit ceiling
-  · intro F Gadget _ values u pin wire
-    exact reader.frozenSignedData_query physical P ordinary fit W pos sites edges ports copies bundles headerFactor
-      (fun i => (places i).valuation) (fun i => (places i).entry) (fun i => (places i).totals) (fun i => pinned i)
-      L table (signedBootStripe first) (fun _ => []) gap values u pin wire
 
 end Diagonal
 

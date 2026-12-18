@@ -3,16 +3,16 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0191
 public import OAI.Fused.W0141
-public import OAI.Fused.W0131
+public import OAI.Grouped.G063
 public import OAI.Fused.W0192
 public import OAI.Fused.W0183
-public import OAI.Fused.W0098
+public import OAI.Compact.P129
 public import OAI.Fused.W0106
 public import OAI.Fused.W0178
 public import OAI.Fused.W0094
 public import OAI.Fused.W0167
 public import OAI.Fused.W0153
-public import OAI.Fused.W0159
+public import OAI.Grouped.G070
 public import OAI.Fused.W0193
 public import OAI.Fused.W0169
 public import OAI.Fused.W0185
@@ -41,14 +41,10 @@ open scoped Classical BorderVNP.Epoch.Cube
 set_option maxRecDepth 7000
 set_option maxHeartbeats 1900000
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
+attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
+-- Declare the local notation before the context it abbreviates.
+set_option hygiene false
+set_option quotPrecheck false
 local notation "n₁" => l+1
 local notation "r₁" => stretch b.ρ (l+1)
 local notation "size₁" => stretch b.σ (l+1)
@@ -69,10 +65,6 @@ local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r�
 local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
 local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
   (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
 local notation "T₁" => epochs scales.τ (l+1)
 local notation "copies₁" => TeamScales.width (l+1) scales.α
 local notation "J₁" => (fan S)^T₁*tiles
@@ -81,7 +73,28 @@ local notation "description" => seedDescriptionWidth (l+1) (r₁) axes (d₁) (h
 local notation "cap₁" => SeedPlan.profileReserve (r₁) (l+1)
 local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
 local notation3 (prettyPrint := false) "dir₁" => freeDirectory (R₁) (r₁)
-  ((tape₁).program.length+(cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
+  ((tape₁).program.length+(TeamContraction.cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
+local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
+local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
+  (prog₁) (a₁) (ℓ₁) (layout₁).header
+local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
+local notation3 (prettyPrint := false) "task₁" => b.frozenSignedTask cube (l+1) l (size₁) header (initial₁)
+  (dir₁) cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories
+local notation3 (prettyPrint := false) "trueTask" => cal.frozenTask grid qpos position chart reader chargeFit
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
+    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
+    {scales : EpochScales S (cube.pred+1) extra}
+    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
+    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
+    {adv : ℕ → ℕ} {c charge factor l : ℕ}
+    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
+
+variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
+    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
+      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
 
 variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
     {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
@@ -91,17 +104,7 @@ variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
       (adv (adviceScale b.σ b.ρ (l+1))+6))
     (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
 
-
-local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
-local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
-  (prog₁) (a₁) (ℓ₁) (layout₁).header
-local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
-local notation3 (prettyPrint := false) "task₁" => b.frozenSignedTask cube (l+1) l (size₁) header (initial₁)
-  (dir₁) cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories
-
 open Packing.BottomReports DiagonalTallyCellReports
-
-local notation3 (prettyPrint := false) "trueTask" => cal.frozenTask grid qpos position chart reader chargeFit
 
 /-- The installed calendar task and the chosen source report use the same
 cube arena, included scalar ID deck, signed allocation and all 37 controls. -/
@@ -124,36 +127,12 @@ theorem SignedCalendarAt.frozenTask_eq_selected :
     (w₁) (located₁).directories rfl rfl rfl grid.depth_eq rfl rfl rfl
       (Fintype.equivFin ((Epoch.Cube D) → Deck (EnrichedOuter.depth S (d₁+1) T₁+1)))
 
-set_option maxHeartbeats 2000000 in
-/-- The chosen site's actual task has room for the original report census at
-each owner, each marked one-copy body, and the full expanded use sum. The
-addresses and the transmitted use bits are the ones in the original roster. -/
-theorem SignedCalendarAt.frozenReportInventory
-    {bundles names countCases ce ca : ℕ}
-    (original : Fin bundles ≃ Fin ((fan S)^T₁) × (Fin axes → Deck (d₁+2)))
-    (code : PairedParameters l (size₁) ↪ ℕ)
-    (siteID : (cal.frozenWitness.routedFine position).Site ↪ Fin names)
-    (edgeID : (cal.frozenWitness.routedFine position).Edge ↪ Fin countCases)
-    {np : ℕ} (portID : Fin (r₁) × Fin (publicWidth (tape₁)) ↪ Fin np)
-    (channels : ((Fin axes → Deck (d₁+2)) × Direction axes) ↪ Fin ce)
-    (groups : Fin tiles ↪ Fin ca) (slot base : Fin bundles → ℕ) (bank : Fin bundles → ℕ → Bool)
-    {cells : ℕ} (owner : Fin bundles → Fin cells) :
-    let source := fun i : Fin bundles => cal.frozenWitness.seedUseBundle position code siteID edgeID portID channels groups
-      (original i).2 (slot i) (base i) (copies₁) (bank i)
-    (∀ c : Fin cells, supplementWords ((Packing.BundleDirectory.sourceRows owner c.val).map source)≤(trueTask).p.report.supplementStride) ∧
-    (∀ i,(source i).positions.length≤(trueTask).p.report.marked) ∧
-    (∑ i,(source i).useCount)=(trueTask).p.report.uses := by
-  exact b.frozenReportBundle_room cube cal.frozenWitness position original code siteID edgeID portID channels groups
-    slot base bank (initial₁) (dir₁) header cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories rfl
-    grid.depth_eq.symm rfl grid.count owner
-
 end Diagonal
 
 end BorderVNP
 end Computability
 end OAI
 end
-
 
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarCommonFrame
 section
@@ -174,7 +153,6 @@ open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins
 open Diagonal.ExternalSew GridHosts
 open scoped Classical BorderVNP.Epoch.Cube
 
-
 open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round
 open ResidueIndex ResidueBox
 attribute [local instance] portFintype
@@ -184,14 +162,9 @@ set_option maxRecDepth 8200
 set_option maxHeartbeats 4400000
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
+-- Declare the local notation before the context it abbreviates.
+set_option hygiene false
+set_option quotPrecheck false
 local notation "r₁" => stretch b.ρ (l+1)
 local notation "size₁" => stretch b.σ (l+1)
 local notation "R₁" => b.physical.teamsPred (l+1)
@@ -207,13 +180,39 @@ local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r�
 local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
 local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
   (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
+local notation "T₁" => epochs scales.τ (l+1)
+local notation "copies₁" => TeamScales.width (l+1) scales.α
+local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
+local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
+local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
+  (prog₁) (a₁) (ℓ₁) (layout₁).header
+local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
+local notation3 (prettyPrint := false) "W₁" => cal.frozenWitness
+local notation3 (prettyPrint := false) "sites₁" => (Fintype.equivFin (((W₁).routedFine position).Site)).toEmbedding
+local notation3 (prettyPrint := false) "edges₁" => (Fintype.equivFin (((W₁).routedFine position).Edge)).toEmbedding
+local notation3 (prettyPrint := false) "ports₁" => (Fintype.equivFin (Fin (r₁) × Fin (publicWidth (tape₁)))).toEmbedding
+local notation3 (prettyPrint := false) "selectedTask" => cal.frozenTask grid qpos position chart reader chargeFit
+local notation3 (prettyPrint := false) "selectedSites" => cal.frozenSites grid qpos position chart reader chargeFit
+local notation3 (prettyPrint := false) "table₁" => (located₁).raw.reserve ceiling₁
+local notation "outside₁" => TeamScales.exterior (ξ₁) (r₁) (l+1)
+local notation3 (prettyPrint := false) "P₁" => (signedProgram (cube.cubeID paid)).program
+local notation3 (prettyPrint := false) "blank₁" =>
+  TimedProcessor.scaleData (signedProgram (cube.cubeID paid)).program (siteLibrary SparseExterior.driver)
+    (fun _ : Fin 8 => some false) (geo₁) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => false) (fun _ _ _ => false)
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
+    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
+    {scales : EpochScales S (cube.pred+1) extra}
+    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
+    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
+    {adv : ℕ → ℕ} {c charge factor l : ℕ}
+    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
 
 variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
     (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
       (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-local notation "T₁" => epochs scales.τ (l+1)
-local notation "copies₁" => TeamScales.width (l+1) scales.α
-local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
 
 variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
     {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
@@ -223,32 +222,25 @@ variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
       (adv (adviceScale b.σ b.ρ (l+1))+6))
     (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
 
-
-local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
-local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
-  (prog₁) (a₁) (ℓ₁) (layout₁).header
-local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
-local notation3 (prettyPrint := false) "W₁" => cal.frozenWitness
-local notation3 (prettyPrint := false) "sites₁" => (Fintype.equivFin (((W₁).routedFine position).Site)).toEmbedding
-local notation3 (prettyPrint := false) "edges₁" => (Fintype.equivFin (((W₁).routedFine position).Edge)).toEmbedding
-local notation3 (prettyPrint := false) "ports₁" => (Fintype.equivFin (Fin (r₁) × Fin (publicWidth (tape₁)))).toEmbedding
-
-local notation3 (prettyPrint := false) "selectedTask" => cal.frozenTask grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "selectedSites" => cal.frozenSites grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "table₁" => (located₁).raw.reserve ceiling₁
-local notation "outside₁" => TeamScales.exterior (ξ₁) (r₁) (l+1)
-local notation3 (prettyPrint := false) "P₁" => (signedProgram (cube.cubeID paid)).program
-local notation3 (prettyPrint := false) "blank₁" =>
-  TimedProcessor.scaleData (signedProgram (cube.cubeID paid)).program (siteLibrary SparseExterior.driver)
-    (fun _ : Fin 8 => some false) (geo₁) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => false) (fun _ _ _ => false)
+-- The full operand list belongs to the deployed sites themselves.
+-- Use the same declaration arguments and append only the current team.
+open Lean Meta Elab Term in
+local elab "calendarPublicOperands% " source:term:max idx:term:max : term => do
+  let selection ← elabTerm source none
+  let u ← elabTerm idx none
+  synthesizeSyntheticMVarsNoPostponing
+  let some deployed ← whnfUntil (← instantiateMVars selection) ``ChosenReader.deployedFrozenSites
+    | throwError "the calendar has no fixed site deployment"
+  unless deployed.getAppNumArgs == 50 do throwError "unexpected site inventory"
+  return mkAppN (← mkConstWithLevelParams ``ChosenReader.deployed_publicOperands)
+    (deployed.getAppArgs.push u)
 
 /-- Register zero of each deployed calendar team contains the natural startup
 frame. The size bound rules out truncation when this address is made a word. -/
 theorem SignedCalendarAt.frozenSites_frame (u : Fin (R₁+1)) :
     ((selectedSites).publicWords u 0).val=(initial₁).frame := by
   have room := (cal.frozenTask_room grid qpos position chart reader chargeFit).2.2.2.2.1
-  have operands := reader.deployed_publicOperands prog₁ P₁ blank₁ (geo₁).fits W₁ position sites₁ edges₁ ports₁
-    copies₁ ((fan S)^T₁) header layout₁ table₁ selectedTask outside₁ u
+  have operands := calendarPublicOperands% (selectedSites) u
   have value := congrArg (fun pub : Arg → Word w₁ => (pub 0).val) operands
   exact value.trans (Nat.mod_eq_of_lt ((Nat.le_add_right _ _).trans_lt room))
 
@@ -263,7 +255,6 @@ end BorderVNP
 end Computability
 end OAI
 end
-
 
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarCanonicalPaths
 section
@@ -286,14 +277,10 @@ open scoped Classical BorderVNP.Epoch.Cube
 set_option maxRecDepth 7000
 set_option maxHeartbeats 1900000
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
+attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
+-- Declare the local notation before the context it abbreviates.
+set_option hygiene false
+set_option quotPrecheck false
 local notation "n₁" => l+1
 local notation "r₁" => stretch b.ρ (l+1)
 local notation "size₁" => stretch b.σ (l+1)
@@ -314,10 +301,6 @@ local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r�
 local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
 local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
   (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
 local notation "T₁" => epochs scales.τ (l+1)
 local notation "copies₁" => TeamScales.width (l+1) scales.α
 local notation "J₁" => (fan S)^T₁*tiles
@@ -326,35 +309,17 @@ local notation "description" => seedDescriptionWidth (l+1) (r₁) axes (d₁) (h
 local notation "cap₁" => SeedPlan.profileReserve (r₁) (l+1)
 local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
 local notation3 (prettyPrint := false) "dir₁" => freeDirectory (R₁) (r₁)
-  ((tape₁).program.length+(cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
-
-
-open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round Cover
-open EnrichedOuter
-
-attribute [local instance] portFintype
+  ((tape₁).program.length+(TeamContraction.cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
 local notation3 (prettyPrint := false) "plan₁" => cal.seed.choose
 local notation3 (prettyPrint := false) "wr₁" => cal.seed.choose_spec.choose
 local notation3 (prettyPrint := false) "inputs₁" => grid.packet_inputs φ q adv c charge factor coeff cal.output
   (tape₁) (grid.template_directory (pins₁) (geo₁)).1 grid.link_eq.symm (order₁) position description
-
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-
 local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
 local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
   (prog₁) (a₁) (ℓ₁) (layout₁).header
 local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
 local notation3 (prettyPrint := false) "task₁" => b.frozenSignedTask cube (l+1) l (size₁) header (initial₁)
   (dir₁) cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories
-
-
 local notation3 (prettyPrint := false) "physical₁" => cal.frozenSites grid qpos position chart reader chargeFit
 local notation3 (prettyPrint := false) "program₁" => (withStartup (signedBody (cube.cubeID paid))).program
 local notation3 (prettyPrint := false) "wired₁" => wiringWith (prog₁) (program₁) physical₁ (pins₁) (ℓ₁) (l+1) ec₁ (geo₁).fits
@@ -385,7 +350,6 @@ local notation3 (prettyPrint := false) "seed₁" v => (plan₁).frozenLeaf (tape
   sites₁ edges₁ ports₁ v x₁
 local notation3 (prettyPrint := false) "geoSeed" => ((plan₁).execute (tape₁) (order₁) position Unit).choose
 local notation3 (prettyPrint := false) "code₁" v => (plan₁).compiled.machine.nativeCode (seed₁ v) geoSeed x₁ rfl widths₁ slots₁ fit₁
-
 local notation3 (prettyPrint := false) "selectedTask" => cal.frozenTask grid qpos position chart reader chargeFit
 local notation3 (prettyPrint := false) "selectedSites" => cal.frozenSites grid qpos position chart reader chargeFit
 local notation3 (prettyPrint := false) "table₁" => (located₁).raw.reserve ceiling₁
@@ -409,11 +373,6 @@ local notation3 (prettyPrint := false) "fields₁" u => Allocation.fields (pin�
   (located₁).outputs w₁ ((initial₁).literal/4) stripe₁
 local notation3 (prettyPrint := false) "packet₁" u => reader.packetAt (ReaderPlacement.inArena initial₁
   (placed₁ u).valuation (placed₁ u).entry (placed₁ u).totals (fields₁ u))
-
-
-open CellMacro.Generator RoutingISA.CompactMachine
-
-
 local notation3 (prettyPrint := false) "registers₁" => (physical₁).registers
 local notation3 (prettyPrint := false) "mac₁" => TeamSiteEvents.macros (w:=w₁) (siteLibrary SparseExterior.driver) (nativeClock (l+1))
 local notation3 (prettyPrint := false) "blank₁" => TimedProcessor.scaleData (signedProgram (cube.cubeID paid)).program
@@ -432,6 +391,35 @@ local notation3 (prettyPrint := false) "headers₁" => JointHeader.PositiveField
   (selectedTask).cube.header.d (selectedTask).cube.header.cap (R₁+1) (selectedTask).dim (b.physical.tally (l+1))
 local notation3 (prettyPrint := false) "seedStrings" => (cal.frozenWitness).seedLiteralMatrix position tag₁ sites₁ edges₁ ports₁
   copies₁ ((fan S)^T₁) (header*logWidth (r₁) (l+1))
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
+    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
+    {scales : EpochScales S (cube.pred+1) extra}
+    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
+    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
+    {adv : ℕ → ℕ} {c charge factor l : ℕ}
+    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
+
+variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
+    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
+      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
+
+open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round Cover
+open EnrichedOuter
+
+attribute [local instance] portFintype
+
+variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
+    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
+    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
+    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
+      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
+      (adv (adviceScale b.σ b.ρ (l+1))+6))
+    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
+
+open CellMacro.Generator RoutingISA.CompactMachine
 
 set_option maxHeartbeats 12500000 in
 set_option maxRecDepth 9000 in
@@ -460,12 +448,12 @@ theorem SignedCalendarAt.frozenSites_canonical_paths
   have size := (located₁).reserved_size
   have address := room.2.2.2.2.1
   rw [size] at address
-  have header := (cal.frozenLayout_fields chart reader chargeFit).1
+  have headerEq := (cal.frozenLayout_fields chart reader chargeFit).1
   obtain ⟨fields,align,read⟩ := reader.frozen_profile_chosen_paths_physical prog₁ program₁ ordinary₁ (geo₁).fits
     (fun u => (placed₁ u).valuation) (fun u => (placed₁ u).entry) (fun u => (placed₁ u).totals) (fun u => pin₁ u)
     layout₁ plan₁ tape₁ order₁ position cal.frozenWitness tag₁ sites₁ edges₁ ports₁ values x₁ wr₁ hm widths₁ slots₁ fit₁
     (emission₁ tape₁).emitter directory₁ ceiling₁ (signedBootStripe (freeStartWith prog₁ r₁ 32 64 w₁ (l+1)))
-    (fun _ => []) seedStrings p (located₁).raw_bound (p.bits_length.trans header.symm)
+    (fun _ => []) seedStrings p (located₁).raw_bound (p.bits_length.trans headerEq.symm)
     wire u pin mac bank room.2.2.2.1 room.2.1 le_rfl address h encoded
   have words := (reserved_semantics hist₁ readOrder fit₁ (emission₁ tape₁).emitter x₁ ceiling₁ ((code₁ values) h).val).2
   have dest := congrArg (fun z => Allocation.dest fresh₁ cap₁ z (located₁).outputs w₁) size
@@ -488,13 +476,62 @@ theorem SignedCalendarAt.frozenSites_valid_iff_code
   have size := (located₁).reserved_size
   have address := room.2.2.2.2.1
   rw [size] at address
-  have header := (cal.frozenLayout_fields chart reader chargeFit).1
+  have headerEq := (cal.frozenLayout_fields chart reader chargeFit).1
   exact (reader.frozen_profile_positive_sites prog₁ program₁ ordinary₁ (geo₁).fits
     (fun u => (placed₁ u).valuation) (fun u => (placed₁ u).entry) (fun u => (placed₁ u).totals) (fun u => pin₁ u)
     layout₁ plan₁ tape₁ order₁ position cal.frozenWitness tag₁ sites₁ edges₁ ports₁ values x₁ wr₁ hm widths₁ slots₁ fit₁
     (emission₁ tape₁).emitter directory₁ ceiling₁ (signedBootStripe (freeStartWith prog₁ r₁ 32 64 w₁ (l+1)))
-    (fun _ => []) seedStrings p (located₁).raw_bound (p.bits_length.trans header.symm)
+    (fun _ => []) seedStrings p (located₁).raw_bound (p.bits_length.trans headerEq.symm)
     wire u pin mac bank room.2.2.2.1 room.2.1 le_rfl address).1
+
+-- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarFrozenHeaders
+/-! # Real local acceptance and the clocked signed packet on calendar exteriors -/
+
+set_option maxHeartbeats 14500000 in
+set_option maxRecDepth 9000 in
+/-- A real local geometry return on this calendar's literal tape exists
+exactly for a unique original history. Every declaration with that same raw
+profile then has the full real signed packet on each of its physical pins.
+The packet, its local boot fields and the bound on its return clock refer to
+the same actual RAM run. -/
+theorem SignedCalendarAt.frozenSites_headers (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
+    (p : headers₁) (first : HeaderExterior layout₁ p.bits) (team : Fin (R₁+1)) (live : Fin pins₁ → Bool) :
+    let start := reader.siteOperandsWith prog₁ program₁ ordinary₁ loc₁ (geo₁).fits (layout₁).header team
+    let initialFields := (wired₁).processorFields team live first.val start.layout.ibase start.layout.hbase start.layout.starbase
+    Nonempty (Returns (withStartup pinGeometry) ((physical₁).publicWords team) mac₁ (registers₁ team)
+      (processorMemory initialFields (w₁))) ↔
+    ∃! h : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index, ((code₁ values) h).val=p.profile ∧
+      ∀ (other : headers₁), other.profile=p.profile → ∀ (wire : HeaderExterior layout₁ other.bits) (u : Fin (R₁+1))
+        (pin : Fin pins₁ → Bool) (mac : TeamOpcode.Macros w₁ 8) (bank : Bank w₁),
+        let op := reader.siteOperandsWith prog₁ program₁ ordinary₁ loc₁ (geo₁).fits (layout₁).header u
+        let pk := packet₁ u
+        let pub := (physical₁).publicWords u
+        let F := (wired₁).processorFields u pin wire.val op.layout.ibase op.layout.hbase op.layout.starbase
+        let frame := (wired₁).transferFrame u (layout₁).header op.broadcastBase
+        let mem := processorMemory F w₁
+        let time := jointBudget pk.bits.length w₁+frame.readTicks+2+((pinSetup.slots+17*op.layout.count+1)+
+          GeometryAdviceRate.ticks ceiling₁ cap₁ (located₁).outputs w₁ w₁)
+        ∃ fields : Pins.ProcessorFields ((initial₁).operands u ad₁ pk).layout, HEq fields F ∧
+          ProfilePaths (withStartup pinGeometry) op.layout.guessWidth pub mac bank mem True time origin₁
+            (nativeTableWords (table₁) ((code₁ values) h).val)
+            (BootResidence (F:=fields) initial₁ u ad₁ pk frame op.advice pub mac other.bits mem bank) := by
+  intro start initialFields
+  -- The return criterion identifies the original history. Every other
+  -- header with its profile then satisfies the canonical path theorem.
+  have accepted := cal.frozenSites_valid_iff_code grid qpos position chart reader chargeFit
+    values p first team live mac₁ (registers₁ team)
+  constructor
+  · intro answer
+    obtain ⟨h, code, unique⟩ := accepted.mp answer
+    refine ⟨h, ⟨code, ?_⟩, ?_⟩
+    · intro other same wire u pin mac bank
+      exact cal.frozenSites_canonical_paths grid qpos position chart reader chargeFit values h
+        other (code.trans same.symm) wire u pin mac bank
+    · intro z hz
+      exact unique z hz.1
+  · rintro ⟨h,⟨_,paths⟩,_⟩
+    obtain ⟨_,_,observed⟩ := paths p rfl first team live mac₁ (registers₁ team)
+    exact observed.passes.mpr trivial
 
 end Diagonal
 
@@ -502,7 +539,6 @@ end BorderVNP
 end Computability
 end OAI
 end
-
 
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarFrontRates
 section
@@ -560,7 +596,6 @@ end BorderVNP
 end Computability
 end OAI
 end
-
 
 -- SOURCE OAI.Computability.BorderVNP.DiagonalFrozenExecutionRange
 section
@@ -668,239 +703,6 @@ end Computability
 end OAI
 end
 
-
--- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarFrozenHeaders
-section
-/-! # Real local acceptance and the clocked signed packet on calendar exteriors -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace Diagonal
-
-open Diagonal.ExternalSew Cover Packing Packing.DeckGrid Crossing Branch Epoch PackedHistoryCircuit
-open PackedHistoryCircuit.Normalized SelectedSchedule EnrichedOuter TeamScales TeamContraction ProcessorSlots
-open VPVNP ParseBatch ParseBatchVerifier Prewire VPVNP.ParseGrammar
-open FieldProcessor RoutingISA RoutingISA.Evaluator RoutingISA.Transmission
-open GeometryAdvice GeometryFrameEncoding RoutingISA.Pins VPVNP.BurstRAM RoutingISA.CompactMachine TeamSite
-open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins
-open scoped Classical BorderVNP.Epoch.Cube
-
-set_option maxRecDepth 7000
-set_option maxHeartbeats 1900000
-
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
-local notation "n₁" => l+1
-local notation "r₁" => stretch b.ρ (l+1)
-local notation "size₁" => stretch b.σ (l+1)
-local notation "R₁" => b.physical.teamsPred (l+1)
-local notation "w₁" => b.physical.word (l+1)
-local notation "ξ₁" => (scales.τ:ℝ)/5
-local notation "ℓ₁" => TeamScales.link (ξ₁) (R₁+1) (l+1)
-local notation "ec₁" => Wires.sortExponent (block (ξ₁) (l+1))
-local notation "budget₁" => adv (adviceScale b.σ b.ρ (l+1))
-local notation "pins₁" => (pairedTableParameters (l+1) (size₁)+2)*(budget₁+6)
-local notation "d₁" => CoverScale.initialDepth (Cube D) (r₁) (l+1)-1
-local notation "axes" => Fintype.card (Cube D)
-local notation "tiles" => GridHosts.tileCount axes (d₁)
-local notation3 (prettyPrint := false) "order₁" => (Fintype.equivFin (Fin axes → Deck (d₁+2))).symm
-local notation3 (prettyPrint := false) "geo₁" => cal.sites.choose
-local notation3 (prettyPrint := false) "prog₁" => cube.signedSiteProgram paid
-local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r₁) (w₁) (l+1)
-local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
-local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
-  (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-local notation "T₁" => epochs scales.τ (l+1)
-local notation "copies₁" => TeamScales.width (l+1) scales.α
-local notation "J₁" => (fan S)^T₁*tiles
-local notation "description" => seedDescriptionWidth (l+1) (r₁) axes (d₁) (header*logWidth (r₁) (l+1))
-  (BottomGridBank.bodyBudget (seedBoxCapacity (l+1) (r₁) axes (d₁) (Fintype.card (Direction axes))))
-local notation "cap₁" => SeedPlan.profileReserve (r₁) (l+1)
-local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
-local notation3 (prettyPrint := false) "dir₁" => freeDirectory (R₁) (r₁)
-  ((tape₁).program.length+(cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
-
-
-open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round Cover
-open EnrichedOuter
-
-attribute [local instance] portFintype
-local notation3 (prettyPrint := false) "plan₁" => cal.seed.choose
-local notation3 (prettyPrint := false) "wr₁" => cal.seed.choose_spec.choose
-local notation3 (prettyPrint := false) "inputs₁" => grid.packet_inputs φ q adv c charge factor coeff cal.output
-  (tape₁) (grid.template_directory (pins₁) (geo₁)).1 grid.link_eq.symm (order₁) position description
-
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-
-local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
-local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
-  (prog₁) (a₁) (ℓ₁) (layout₁).header
-local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
-local notation3 (prettyPrint := false) "task₁" => b.frozenSignedTask cube (l+1) l (size₁) header (initial₁)
-  (dir₁) cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories
-
-
-local notation3 (prettyPrint := false) "physical₁" => cal.frozenSites grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "program₁" => (withStartup (signedBody (cube.cubeID paid))).program
-local notation3 (prettyPrint := false) "wired₁" => wiringWith (prog₁) (program₁) physical₁ (pins₁) (ℓ₁) (l+1) ec₁ (geo₁).fits
-local notation3 (prettyPrint := false) "emission₁" late => SeedPlan.locatedFrozenEmission (tape₁) (order₁) position
-  cal.frozenWitness cube b (initial₁) l (size₁) coeff grid.count grid.block_pos (grid.block_le.trans_eq grid.link_eq)
-  grid.sites_pos inputs₁ late
-local notation3 (prettyPrint := false) "names₁" => (cal.frozenWitness).routedFine position
-local notation3 (prettyPrint := false) "sites₁" => (Fintype.equivFin (names₁).Site).toEmbedding
-local notation3 (prettyPrint := false) "edges₁" => (Fintype.equivFin (names₁).Edge).toEmbedding
-local notation3 (prettyPrint := false) "ports₁" => (Fintype.equivFin (Fin (r₁) × Fin (publicWidth (tape₁)))).toEmbedding
-local notation3 (prettyPrint := false) "tag₁" => ParseTable.signedLiteralCode (s:=size₁) ord
-local notation3 (prettyPrint := false) "x₁" => fun _ : Unit => false
-local notation3 (prettyPrint := false) "base₁" => (plan₁).frozenStart (tape₁) (order₁) position Unit
-local notation3 (prettyPrint := false) "widths₁" => fun i => Fintype.card (Machine.Guess S (d₁+1)
-  (fun _ _ => 60*logWidth (r₁) (l+1)) i)
-local notation3 (prettyPrint := false) "slots₁" => fun i => Fintype.equivFin (Machine.Guess S (d₁+1)
-  (fun _ _ => 60*logWidth (r₁) (l+1)) i)
-local notation3 (prettyPrint := false) "head₁" => WorkWords.grouped (CoverScale.sites (Cube D) (d₁+1))
-  (copies₁*GridHosts.inputBlockWidth (r₁) (l+1) axes d₁)
-local notation3 (prettyPrint := false) "key₁" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d₁))
-local notation3 (prettyPrint := false) "fmt₁" => Boundary.seedFormat (tape₁) (order₁) position copies₁
-local notation3 (prettyPrint := false) "steps₁" => (plan₁).compiled.tapeSteps (fmt₁) (head₁) (key₁) wr₁ hm
-local notation3 (prettyPrint := false) "hist₁" => compile steps₁ T₁ le_rfl (repeatLeaf (fan S) base₁ T₁)
-local notation3 (prettyPrint := false) "cells₁" => CoverScale.sites (Cube D) (EnrichedOuter.depth S (d₁+1) T₁)
-local notation3 (prettyPrint := false) "fit₁" => (plan₁).profile_order_fits widths₁ slots₁
-local notation3 (prettyPrint := false) "readOrder" => broadcastOrder (fan S) widths₁ slots₁ T₁
-local notation3 (prettyPrint := false) "seed₁" v => (plan₁).frozenLeaf (tape₁) (order₁) position cal.frozenWitness tag₁
-  sites₁ edges₁ ports₁ v x₁
-local notation3 (prettyPrint := false) "geoSeed" => ((plan₁).execute (tape₁) (order₁) position Unit).choose
-local notation3 (prettyPrint := false) "code₁" v => (plan₁).compiled.machine.nativeCode (seed₁ v) geoSeed x₁ rfl widths₁ slots₁ fit₁
-
-local notation3 (prettyPrint := false) "selectedTask" => cal.frozenTask grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "selectedSites" => cal.frozenSites grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "table₁" => (located₁).raw.reserve ceiling₁
-local notation "outside₁" => TeamScales.exterior (ξ₁) (r₁) (l+1)
-local notation3 (prettyPrint := false) "directory₁" => freeDirectory R₁ r₁ (initial₁).literal ℓ₁ tiles
-  (GridHosts.inputBlockWidth r₁ (l+1) axes d₁) J₁ description
-local notation3 (prettyPrint := false) "fresh₁" => (initial₁).next+7*(directory₁).candidates
-local notation3 (prettyPrint := false) "origin₁" =>
-  Allocation.dest fresh₁ cap₁ (table₁).size (located₁).outputs w₁
-local notation3 (prettyPrint := false) "route₁" => routingExtension (signedBudgetWords w₁ outside₁)
-  directory₁ origin₁ (selectedTask).cube.cables (selectedTask).cube.cells
-local notation3 (prettyPrint := false) "placed₁" u => reader.frozenTaskPlacement selectedTask initial₁ u route₁
-local notation3 (prettyPrint := false) "pin₁" u => CubeHeaderInstall.pinFields (placed₁ u).extension
-  (Allocation.stop fresh₁ cap₁ (table₁).size (located₁).outputs w₁ w₁) (selectedTask).cube.header.d
-  ((selectedTask).cube.n+1) ((selectedTask).cube.h*(selectedTask).cube.b) (selectedTask).cube.header.blocks cap₁
-  (BorderVNP.Cube.Physical.declarationCap (selectedTask).cube.n (selectedTask).cube.header.d
-    (selectedTask).cube.header.blocks (selectedTask).cube.b (selectedTask).cube.h (selectedTask).cube.s)
-local notation3 (prettyPrint := false) "stripe₁" => GeometryAdviceRate.stripeWidth
-  (GeometryOutput.packetCount cap₁ (table₁).size (located₁).outputs w₁*w₁) r₁
-local notation3 (prettyPrint := false) "fields₁" u => Allocation.fields (pin₁ u) fresh₁ cap₁ (table₁).size
-  (located₁).outputs w₁ ((initial₁).literal/4) stripe₁
-local notation3 (prettyPrint := false) "packet₁" u => reader.packetAt (ReaderPlacement.inArena initial₁
-  (placed₁ u).valuation (placed₁ u).entry (placed₁ u).totals (fields₁ u))
-
-
-open CellMacro.Generator RoutingISA.CompactMachine
-
-
-local notation3 (prettyPrint := false) "registers₁" => (physical₁).registers
-local notation3 (prettyPrint := false) "mac₁" => TeamSiteEvents.macros (w:=w₁) (siteLibrary SparseExterior.driver) (nativeClock (l+1))
-local notation3 (prettyPrint := false) "blank₁" => TimedProcessor.scaleData (signedProgram (cube.cubeID paid)).program
-  (siteLibrary SparseExterior.driver) (fun _ : Fin 8 => some false) (geo₁) (fun _ _ => 0) (fun _ _ => 0)
-  (fun _ _ => false) (fun _ _ _ => false)
-local notation3 (prettyPrint := false) "board₁" => Fintype.card (Board.Physical (pairedTableParameters (l+1) (size₁))
-  (budget₁+6) w₁ (paid.Entry ⊕ _root_.OAI.Computability.BorderVNP.Cube.TableEntry cube.pred cube.b cube.h cube.copies cube.width))
-local notation3 (prettyPrint := false) "guessBoard" => Fintype.card (Guess (Fin (pairedTableParameters (l+1) (size₁)))
-  reader.gridRank (Nat.clog 2 common.p+1) (Nat.clog 2 common.p))
-local notation3 (prettyPrint := false) "ordinary₁" => SignedTaskArena.withOrdinary blank₁ (fun _ => selectedTask) initial₁
-  (fun _ => origin₁) (fun _ => 0) (fun _ => board₁) (fun _ => guessBoard) (fun _ => reader.gates)
-local notation3 (prettyPrint := false) "loc₁" => fun j : Fin (R₁+1) => ReaderPlacement.inArena initial₁
-  (placed₁ j).valuation (placed₁ j).entry (placed₁ j).totals (fields₁ j)
-local notation3 (prettyPrint := false) "ad₁" => adviceOffsetWith (prog₁) r₁ 32 64 w₁ (l+1)
-local notation3 (prettyPrint := false) "headers₁" => JointHeader.PositiveFields cap₁ (selectedTask).cube.n
-  (selectedTask).cube.header.d (selectedTask).cube.header.cap (R₁+1) (selectedTask).dim (b.physical.tally (l+1))
-local notation3 (prettyPrint := false) "seedStrings" => (cal.frozenWitness).seedLiteralMatrix position tag₁ sites₁ edges₁ ports₁
-  copies₁ ((fan S)^T₁) (header*logWidth (r₁) (l+1))
-
-set_option maxHeartbeats 14500000 in
-set_option maxRecDepth 9000 in
-/-- A real local geometry return on this calendar's literal tape exists
-exactly for a unique original history. Every declaration with that same raw
-profile then has the full real signed packet on each of its physical pins.
-The packet, its local boot fields and the bound on its return clock refer to
-the same actual RAM run. -/
-theorem SignedCalendarAt.frozenSites_headers (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (p : headers₁) (first : HeaderExterior layout₁ p.bits) (team : Fin (R₁+1)) (live : Fin pins₁ → Bool) :
-    let start := reader.siteOperandsWith prog₁ program₁ ordinary₁ loc₁ (geo₁).fits (layout₁).header team
-    let initialFields := (wired₁).processorFields team live first.val start.layout.ibase start.layout.hbase start.layout.starbase
-    Nonempty (Returns (withStartup pinGeometry) ((physical₁).publicWords team) mac₁ (registers₁ team)
-      (processorMemory initialFields (w₁))) ↔
-    ∃! h : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index, ((code₁ values) h).val=p.profile ∧
-      ∀ (other : headers₁), other.profile=p.profile → ∀ (wire : HeaderExterior layout₁ other.bits) (u : Fin (R₁+1))
-        (pin : Fin pins₁ → Bool) (mac : TeamOpcode.Macros w₁ 8) (bank : Bank w₁),
-        let op := reader.siteOperandsWith prog₁ program₁ ordinary₁ loc₁ (geo₁).fits (layout₁).header u
-        let pk := packet₁ u
-        let pub := (physical₁).publicWords u
-        let F := (wired₁).processorFields u pin wire.val op.layout.ibase op.layout.hbase op.layout.starbase
-        let frame := (wired₁).transferFrame u (layout₁).header op.broadcastBase
-        let mem := processorMemory F w₁
-        let time := jointBudget pk.bits.length w₁+frame.readTicks+2+((pinSetup.slots+17*op.layout.count+1)+
-          GeometryAdviceRate.ticks ceiling₁ cap₁ (located₁).outputs w₁ w₁)
-        ∃ fields : Pins.ProcessorFields ((initial₁).operands u ad₁ pk).layout, HEq fields F ∧
-          ProfilePaths (withStartup pinGeometry) op.layout.guessWidth pub mac bank mem True time origin₁
-            (nativeTableWords (table₁) ((code₁ values) h).val)
-            (BootResidence (F:=fields) initial₁ u ad₁ pk frame op.advice pub mac other.bits mem bank) := by
-  intro start initialFields
-  have room := cal.frozenSourceRoom grid qpos position chart reader chargeFit
-  have size := (located₁).reserved_size
-  have address := room.2.2.2.2.1
-  rw [size] at address
-  have header := (cal.frozenLayout_fields chart reader chargeFit).1
-  have select := reader.frozen_profile_header_selection prog₁ program₁ ordinary₁ (geo₁).fits
-    (fun u => (placed₁ u).valuation) (fun u => (placed₁ u).entry) (fun u => (placed₁ u).totals) (fun u => pin₁ u)
-    layout₁ plan₁ tape₁ order₁ position cal.frozenWitness tag₁ sites₁ edges₁ ports₁ values x₁ wr₁ hm widths₁ slots₁ fit₁
-    (emission₁ tape₁).emitter directory₁ ceiling₁ (signedBootStripe (freeStartWith prog₁ r₁ 32 64 w₁ (l+1)))
-    (fun _ => []) seedStrings p (located₁).raw_bound (p.bits_length.trans header.symm)
-    room.2.2.2.1 room.2.1 le_rfl address first team live mac₁ (registers₁ team)
-  constructor
-  · intro answer
-    obtain ⟨h,⟨code,paths⟩,_⟩ := select.mp answer
-    refine ⟨h,⟨code,?_⟩,?_⟩
-    · intro other same wire u pin mac bank
-      obtain ⟨fields,align,read⟩ := paths other same wire u pin mac bank
-      have words := (reserved_semantics hist₁ readOrder fit₁ (emission₁ tape₁).emitter x₁ ceiling₁ ((code₁ values) h).val).2
-      have dest := congrArg (fun z => Allocation.dest fresh₁ cap₁ z (located₁).outputs w₁) size
-      exact ⟨fields,align,OAI.Computability.BorderVNP.Diagonal.profilePaths_eq read Iff.rfl rfl dest.symm words.symm⟩
-    · intro z matchCode
-      apply (code₁ values).injective
-      exact Subtype.ext (matchCode.1.trans code.symm)
-  · rintro ⟨h,⟨_,paths⟩,_⟩
-    obtain ⟨_,_,observed⟩ := paths p rfl first team live mac₁ (registers₁ team)
-    exact observed.passes.mpr trivial
-
-end Diagonal
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarArgumentWindow
 section
 /-! # The argument window on the calendar's two actual sorted packet banks -/
@@ -923,14 +725,10 @@ set_option maxRecDepth 7000
 set_option maxHeartbeats 4000000
 set_option backward.isDefEq.respectTransparency false
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
+attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
+-- Declare the local notation before the context it abbreviates.
+set_option hygiene false
+set_option quotPrecheck false
 local notation "n₁" => l+1
 local notation "r₁" => stretch b.ρ (l+1)
 local notation "size₁" => stretch b.σ (l+1)
@@ -951,10 +749,6 @@ local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r�
 local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
 local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
   (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
 local notation "T₁" => epochs scales.τ (l+1)
 local notation "copies₁" => TeamScales.width (l+1) scales.α
 local notation "J₁" => (fan S)^T₁*tiles
@@ -963,34 +757,19 @@ local notation "description" => seedDescriptionWidth (l+1) (r₁) axes (d₁) (h
 local notation "cap₁" => SeedPlan.profileReserve (r₁) (l+1)
 local notation "ceiling₁" => geometryGateCeiling (8*(11920000+1500000+16008100*coeff+37)) (4*(E+2)) (r₁) (l+1)
 local notation3 (prettyPrint := false) "dir₁" => freeDirectory (R₁) (r₁)
-  ((tape₁).program.length+(cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
-
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-
+  ((tape₁).program.length+(TeamContraction.cutWidth (l+1)+extra₁)) (ℓ₁) tiles (GridHosts.inputBlockWidth (r₁) (l+1) axes (d₁)) J₁ description
 local notation3 (prettyPrint := false) "layout₁" => cal.frozenLayout chart reader chargeFit
 local notation3 (prettyPrint := false) "initial₁" => reader.startupArenaWith (n:=l+1) (reg:=64)
   (prog₁) (a₁) (ℓ₁) (layout₁).header
 local notation3 (prettyPrint := false) "located₁" => cal.locatedGateTable grid qpos position (initial₁)
 local notation3 (prettyPrint := false) "task₁" => b.frozenSignedTask cube (l+1) l (size₁) header (initial₁)
   (dir₁) cap₁ ceiling₁ (located₁).outputs (w₁) (located₁).directories
-
-open Packing.Inherited Packing.Inherited.FrozenTape CellPacketGeometry CellPacketGeometry.History
-open CellPacketGeometry.LiveWords CellSparse.Packet TerminalCells
-open Diagonal.CellEntries ParseBatchSort
 local notation "short₁" => 60*logWidth (r₁) (l+1)
 local notation "cells₁" => CoverScale.sites (Cube D) (EnrichedOuter.depth S (d₁+1) T₁)
 local notation "live₁" => (R₁+1)*tiles
 local notation "hooks₁" => Fintype.card (paid.Entry ⊕ _root_.OAI.Computability.BorderVNP.Cube.TableEntry cube.pred cube.b cube.h cube.copies cube.width)
 local notation3 (prettyPrint := false) "num₁" => fun z : paid.Entry => cube.scalarNumber paid (.inl z)
 local notation3 (prettyPrint := false) "fmt₁" => Boundary.seedFormat tape₁ order₁ position copies₁
-
 local notation3 (prettyPrint := false) "shape₁" => boundaryShape S (d₁+1) T₁
 local notation3 (prettyPrint := false) "cables₁" => (shape₁).edges+4*(R₁+1)*tiles
 local notation3 (prettyPrint := false) "sources₁" => (ProgramSchemas.epoch S (d₁+1) short₁ fmt₁ T₁).schema.append
@@ -1002,6 +781,32 @@ local notation3 (prettyPrint := false) "reports₁" => FinalReports.Spare.report
 local notation "tagCap₁" => ProgramSchemas.signedTagCapacity (e:=paid)
 local notation "marked₁" => BottomReports.BundleSort.markedDepth cells₁ J₁
 local notation3 (prettyPrint := false) "tpl₁" "(" hs "," hf ")" => template sources₁ last₁ boxes₁ hs hf priv₁ reports₁
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
+    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
+    {scales : EpochScales S (cube.pred+1) extra}
+    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
+    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
+    {adv : ℕ → ℕ} {c charge factor l : ℕ}
+    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
+
+variable (grid : LocatedSignedGridAt cube b header (l+1)) (qpos : 1 ≤ Q)
+    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
+      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
+
+variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
+    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
+    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
+    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
+      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
+      (adv (adviceScale b.σ b.ρ (l+1))+6))
+    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
+
+open Packing.Inherited Packing.Inherited.FrozenTape CellPacketGeometry CellPacketGeometry.History
+open CellPacketGeometry.LiveWords CellSparse.Packet TerminalCells
+open Diagonal.CellEntries ParseBatchSort
 
 open RoutingISA.Evaluator.ScheduleClock _root_.OAI.Computability.BorderVNP.Cube
 
@@ -1050,7 +855,7 @@ theorem SignedCalendarAt.frozenSites_argument_window
         (82*labels.cableCount+coeff*(ar.alphabet^2+ext+1))+
         cellWork (w₁) (2^tpl.publicDepth+2^tpl.chunkDepth) powers ext ≤
           (scales.chosenSignedWindows cube E (l+1) r₁).argumentsCalls := by
-  intro task ar dir tags tpl powers ext fixed coeff pp lp frame axis after labels groups owners hc he hr hl
+  intro task ar dir tags tpl powers ext fixed _rateCoeff pp lp frame axis after labels groups owners hc he hr hl
   have slots : powers ≤ r₁ := (rate l rfl chart reader chargeFit).1
   have endFit := (cal.frozenTask_room grid qpos position chart reader chargeFit).2.1
   have before : task.before.limit < 2^w₁ := (task.finish_word_room endFit).2.2.2
@@ -1093,7 +898,6 @@ end Computability
 end OAI
 end
 
-
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalibratedProposalSparseFields
 section
 /-! # Paid sparse rows for each original report proposal on a frozen signed execution -/
@@ -1114,23 +918,13 @@ set_option maxHeartbeats 9000000
 set_option maxRecDepth 7200
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {K Gadget : Type} [Field K] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+attribute [local irreducible] Nat.clog UniversalMachine.programPrefix TeamScales.logWidth TeamContraction.ProcessorSlots.prefixCapacity
+-- Declare the local notation before the context it abbreviates.
+set_option hygiene false
+set_option quotPrecheck false
 local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
 local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
 local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
 local notation3 (prettyPrint := false) "C" => plan.compiled
 local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
 local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
@@ -1138,13 +932,6 @@ local notation3 (prettyPrint := false) "word₀" => 60*logWidth r (k+1)
 local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth r (k+1) axes d
 local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
 local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
-
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
 local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
   (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
   (shape := boundary S (d+1)) (w := word₀) budget
@@ -1152,25 +939,8 @@ local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState
 local notation3 (prettyPrint := false) "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
 local notation3 (prettyPrint := false) "M" => (C).machine
 local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
 local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
 local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
-
-open BorderVNP.Cube (TableEntry)
-open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
-open BorderVNP.Packing.RoutingOutputs.NativeDemands
-open RoutingISA RoutingISA.Evaluator RoutingISA.Evaluator.SignedPrep
-open DiagonalTallyAllocation DiagonalTallyCellReports ReportDirectory
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells)
-
-variable (parameters : RoutingISA.SignedTaskArena.Parameters)
 local notation3 (prettyPrint := false) "gap" => parameters.privateGap
 local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
   link tiles seedBlock ((fan S)^T*tiles) desc
@@ -1183,14 +953,11 @@ local notation3 (prettyPrint := false) "packed" => plan.signedPackets count G₀
   words good cube α ξ calibrated lit hd hp number gap q
 local notation3 (prettyPrint := false) "B" => signedCoreDirectory plan p fit W position code sites edges ports table words
   good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
-
-variable (arenaBase profileBits : ℕ)
 local notation3 (prettyPrint := false) "arena" =>
   (CubeArena.selectedSizes arenaBase (BorderVNP.Cube.alphabet α (k+1)) ((R+1)*exterior ξ r (k+1))
     cells ((boundary S (d+1) T).edges+4*((R+1)*CoverScale.sites (Cube D) (d+1))) (deliveries).candidates
     (R+1) r (k+1) profileBits).selected cube.pred cube.b cube.h cube.copies cube.width
 local notation3 (prettyPrint := false) "task" => (SignedTaskArena.Layout.mk arena (cube.cubeID e) parameters)
-variable (frame origin : Fin (R+1) → ℕ)
 local notation3 (prettyPrint := false) "charts" => fun u : Fin (R+1) =>
   reportLayout (task).before (task).after (frame u)
     (RoutingOutputs.controlsBase (origin u) (arena).cables cells (deliveries).entries ((R+1)*tiles))
@@ -1211,34 +978,22 @@ local notation3 (prettyPrint := false) "ch" => (groupedGridRows G₀ axes d orde
 local notation3 (prettyPrint := false) "gp" => (Equiv.refl (Fin tiles)).toEmbedding
 local notation3 (prettyPrint := false) "bundle" => fun j : Fin (deliveries).entries =>
   W.seedUseBundle position code sites edges ports ch gp ((bundleIdx j).2) (sourceSlot j) (boxStart j) copies (fun _ => false)
-
-
 local notation3 (prettyPrint := false) "received" =>
   plan.signedReceivedRows p fit W position code sites edges ports table words good seeds free count pos num hp q cube α ξ
     calibrated lit hd number parameters arenaBase profileBits frame origin
-
-open BurstRAM CompactMachine SparseExterior CellMacro.Generator
-open FragmentRows TypedTaskBuilder SignedTaskArena
-open Packing.RoutingOutputs CellAddressPhysical
-open CellSparse
 local notation3 (prettyPrint := false) "literalW" => (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a)
 local notation3 (prettyPrint := false) "pp" => NativeDemands.privatePair net (B).cell (B).edgeID port deliveries original live gap
 local notation3 (prettyPrint := false) "lp" => NativeDemands.livePair net (B).cell (B).edgeID port deliveries original live gap
-
-open CellPacketGeometry CellPacketGeometry.SiteWords CellPacketGeometry.History CellPacketGeometry.History.Native
-open CellPacket CellPacket.Supplement Packing.InheritedBank
 local notation3 (prettyPrint := false) "keyN" => fun v => ((B).cell v).val
 local notation3 (prettyPrint := false) "progs" => fun v => ((B).programs v).program
 local notation3 (prettyPrint := false) "body" => fun j : Fin (deliveries).entries =>
   W.seedStored position code sites edges ports ch gp (bundleIdx j).2
-
 local notation3 (prettyPrint := false) "charge" => S.publicProgramFactor^T*mass
 local notation3 (prettyPrint := false) "mark" => signedMarkedLimit copies seedCap
   ((birthWordCoefficient e+8)*(BankCharges.bound e+1)*(S.populationFactor+2)) charge
 local notation3 (prettyPrint := false) "prRows" => 16*(e.count+1)
 local notation3 (prettyPrint := false) "fifth" => TeamScales.width (k+1) (1/5)
 local notation3 (prettyPrint := false) "fourth" => TeamScales.width (k+1) (1/4)
-
 local notation3 (prettyPrint := false) "fragmentOf(" p ", " r ")" =>
   FragmentRows.Layout.fromFrame (readings p 0) (readings (r).val.2.2)
 local notation3 (prettyPrint := false) "controlScan(" u ", " p ", " o ", " c ", " l ", " n ")" =>
@@ -1246,6 +1001,58 @@ local notation3 (prettyPrint := false) "controlScan(" u ", " p ", " o ", " c ", 
 local notation3 (prettyPrint := false) "endDataAt(" g ", " room ", " bits ", " v ")" =>
   Fragments.endData net (B).cell (B).edgeID port (fillFree g room bits (fun _ => false))
     (routedEnds net (B).cell (B).owners (B).slot v)
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {K Gadget : Type} [Field K] {e : PaidIdentity K D m} {S : SiteSchedule e}
+    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
+    (plan : SeedPlan S (k+1) r d T copies header work)
+    (p : UniversalMachine.Program)
+    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
+      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
+    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
+      (0 : ParseTable.State (Fin (k+1) × Bool) s))
+    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
+    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
+    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
+    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
+    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
+
+variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
+    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
+    (seeds : ∀ h, ∀ i : Fin S.rounds,
+      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
+    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
+    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
+variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
+    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
+      plan.compiled.machine.epoch T).Index)
+
+open BorderVNP.Cube (TableEntry)
+open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
+open BorderVNP.Packing.RoutingOutputs.NativeDemands
+open RoutingISA RoutingISA.Evaluator RoutingISA.Evaluator.SignedPrep
+open DiagonalTallyAllocation DiagonalTallyCellReports ReportDirectory
+
+variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
+    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
+    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
+    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
+    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells)
+
+variable (parameters : RoutingISA.SignedTaskArena.Parameters)
+
+variable (arenaBase profileBits : ℕ)
+variable (frame origin : Fin (R+1) → ℕ)
+
+open BurstRAM CompactMachine SparseExterior CellMacro.Generator
+open FragmentRows TypedTaskBuilder SignedTaskArena
+open Packing.RoutingOutputs CellAddressPhysical
+open CellSparse
+
+open CellPacketGeometry CellPacketGeometry.SiteWords CellPacketGeometry.History CellPacketGeometry.History.Native
+open CellPacket CellPacket.Supplement Packing.InheritedBank
 
 /-- The scheduled packing bound supplies every physical sparse row for this report return. -/
 theorem issuedCalibratedSparseFields (v : Routed (b:=cube.b) (s:=cube.width) (B).owners) (u : Fin (R+1))

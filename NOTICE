@@ -36,3 +36,46 @@ https://github.com/ZIB-IOL/lemmata/blob/a2dd430f283febd755a6ee6932d0b0fdabfb330c
 Only the modules needed here are included. FiniteIdentity.lean and
 MatchingResidue.lean use the Lean 4.36 simplification changes found in
 https://github.com/ZIB-IOL/lemmata/commit/5be12cc8bcbdb9a6a863203fe6522ecc61e7245a
+
+This local edition regroups and trims OpenAI/math modules and adapts
+several proofs to their shared imports. See audit/optimization.md.
+The calendar proofs in OAI/Fused/W0222, W0234 and W0250 were adapted
+and regrouped with assistance from OpenAI Codex. See audit/hotspots.md.
+The W0223 sources and their direct imports were revised in the same
+project with assistance from OpenAI Codex. See audit/W0223.md.
+The changes described in audit/calendar-memory.md adapt additional
+OpenAI/math calendar proofs with assistance from OpenAI Codex.
+W0232, W0234, W0251 and W0254 in OAI/Fused were revised with assistance
+from OpenAI Codex. See audit/calendar-build.md for the changes.
+Additional changes to the calendar, routing and lookup proofs in
+OAI/Fused/W0225, W0247, W0249a, W0249b, W0253 and W0268p1 were made
+with assistance from OpenAI Codex. See audit/route-build.md.
+The changes listed in audit/symbolic-build.md were made with assistance
+from OpenAI Codex. Existing source notices and licenses still apply.
+The reorganization in audit/spectral-batches.md and the corresponding
+imports of EveryField were prepared with OpenAI Codex. All original
+notices and source licenses continue to apply.
+The selected sources in OAI/Computability/StackProofs.lean, the eight
+updated imports and the seven edits detailed in audit/stack-build.md were
+prepared with assistance from OpenAI Codex. The original notices and source
+licenses continue to apply.
+The graph edition regroups OpenAI/math sources under OAI/Compact and
+selects parts of the compiler and machine proofs in
+OAI/Computability/MachineProofs.lean. It combines the fixed point proofs in
+FixedPointTheorems/BrouwerProof.lean and the Fock circuit proofs in
+Lemmata/FockCircuits/Core.lean. Names, open scopes, annotations and some
+proofs were adjusted. The original third-party licenses remain in effect.
+The changes and new TensorReduction argument were developed with OpenAI
+Codex. See audit/graph-build.md and audit/graph-groups.json.
+
+The warning cleanup in audit/warnings.md updates Lean and Mathlib references,
+namespace resolution, elaboration and proof scripts in 54 derived modules.
+Prepared with OpenAI Codex. All upstream license and attribution terms remain.
+
+The compact build described in audit/compact.md groups and reduces
+supporting modules, specializes imports, and shares repeated expressions.
+Prepared with OpenAI Codex. Upstream licensing and attribution are retained.
+
+The source layout in audit/line-limits.md splits 15 derived modules at
+existing section boundaries. The former import paths remain available.
+Prepared with OpenAI Codex. Third-party attributions and licenses are retained.

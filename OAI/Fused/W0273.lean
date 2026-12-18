@@ -5,7 +5,7 @@ public import OAI.Fused.W0272
 public import OAI.Computability.BorderVNP.DiagonalCalendarEarnedOriginalReportPoints
 public import OAI.Fused.W0270
 public import OAI.Fused.W0213
-public import OAI.Fused.B0332
+public import OAI.Grouped.G025
 
 @[expose] public section
 
@@ -51,9 +51,8 @@ local elab "runAtOriginalPin%" : term => do
       | some index => ordinary.extract 0 index ++ #[bound] ++ ordinary.extract index ordinary.size
     let actual := mkAppN earn ((calibratedInputs earnedSlot).push observation)
     let pin := mkAppN exec (((calibratedInputs execSlot).push observation).push actual)
-    let ctx ← instantiateLCtxMVars (← getLCtx)
-    let .ok result := Kernel.check (← getEnv) ctx pin
-      | throwError "the proved original reports do not fit this physical pin"
+    -- The kernel checks the closed program below. Here we only need its result type.
+    let result ← inferType pin
     unless (← whnfUntil result ``ChosenReader.WiredPinExecution).isSome do
       throwError "expected an unconditional wired pin execution"
     let (claim,program) := ShareCommon.shareCommon' (← mkForallFVars xs result, ← mkLambdaFVars xs pin)

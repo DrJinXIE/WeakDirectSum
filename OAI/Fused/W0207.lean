@@ -2,10 +2,10 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0192
-public import OAI.Fused.W0132
+public import OAI.Compact.P136
 public import OAI.Fused.W0170
-public import OAI.Fused.W0130
-public import OAI.Fused.W0066
+public import OAI.Grouped.G062
+public import OAI.Grouped.G051
 public import OAI.Fused.W0188
 public import OAI.Fused.W0195
 public import OAI.Fused.W0181
@@ -183,25 +183,6 @@ local notation3 (prettyPrint := false) "actualDir" =>
 local notation3 (prettyPrint := false) "hosts" =>
   originalDescriptionRows (compiled).machine seed₀ q actualDir rfl order
 local notation3 (prettyPrint := false) "live" => Function.Embedding.refl (Fin (R+1) × Fin tiles)
-
-include pw room hook in
-/-- Every public template reference reads the signed original absolute pointer on this
-chosen seed and native code. The owner, edge and port order and prefix displacement
-all come from that history's sewn network. -/
-theorem frozen_template_sourceSlots
-    (sizes : ∀ c, guessedSize finalN cells₁ c+
-      siteSize finalN cells₁ c (fun v => (rawState v).program.size)+suppliedSize finalN cells₁ c<2^packetWidth)
-    (fits : arena+cells*stride<2^packetWidth)
-    (extents : ∀ c, suppliedSize finalN cells₁ c+gap+J₁*desc ≤ stride) (j : Fin J₁) :
-    (tpl₁).arguments args₁ field₁ (ptr₁ j) = arena+(cells₁ (hosts j)).val*stride+
-      (NativeDemands.destination finalN cells₁ edge₁ port₁ actualDir hosts live gap (.inl j)).2 := by
-  have physical := (plan.frozen_signed_packet_geometry G order position W tag sites edges ports table x wr hm
-    seeds number widths ord fit actual count cellNumber vf cf hg short pw extend room hook q).2.1
-  have selected := plan.frozen_original_pins G order position W tag sites edges ports table x q actualDir sitePos
-  exact SignedFields.template_native_destination (s:=actualShape) actualDir F₂ occupied₁ (fun _ => true) boxes₁ hist₁
-    old₁ arena stride gap gadgets digits (.inr true) ((source₂).eval input₁) saved₁ (tpl₁) field₁
-    finalN cells₁ (fun v => (rawState v).program) (s₁).rows.site edge₁ port₁ physical sizes hosts live
-    (fun i => congrFun selected i) fits extents j
 
 include pw room hook in
 /-- On the equal enriched terminal host assignment these same issued reference words
@@ -892,15 +873,6 @@ noncomputable def PreparedHistoryDecoder.ownerBaseOnFundedPackets (funded : nati
       PreparedOwned.OwnerTablesAt (team(calls)) (prep(calls)) (fun h => (core h).cells) roster.team a} :=
   decoder.ownerBaseAtRoutes limit burst privateSize core roster taskBase routed
     truePlacements (launchedPackets funded).1 calls
-
-/-- Every field and every receiving team uses the very pre-call base of the
-original reader on which the funded inputs were observed. -/
-theorem PreparedHistoryDecoder.ownerBaseOnFundedPackets_address (funded : nativeDomain launchedPackets)
-    (calls : actualCalls(funded)) (f : parsedFields) (u : Fin (R+1)) :
-    (decoder.ownerBaseOnFundedPackets limit burst privateSize core roster taskBase routed directory funded calls).val f u
-      = taskBase := rfl
-
-
 
 end TeamContraction.ProcessorSlots.BootedPinStart
 

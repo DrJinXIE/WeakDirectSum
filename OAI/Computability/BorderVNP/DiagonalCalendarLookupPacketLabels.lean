@@ -2,7 +2,7 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Modified for the MO-444412 build. Imports and compatibility changes are recorded in audit/.
 public import OAI.Computability.BorderVNP.DiagonalCalendarPhysicalLookup
-public import OAI.Fused.W0165
+public import OAI.Grouped.G068
 public import OAI.Fused.W0210
 
 @[expose] public section

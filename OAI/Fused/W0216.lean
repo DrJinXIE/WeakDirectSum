@@ -6,9 +6,9 @@ public import OAI.Fused.W0194p0
 public import OAI.Fused.W0191
 public import OAI.Fused.W0205
 public import OAI.Fused.W0192
-public import OAI.Fused.W0157
+public import OAI.Grouped.G067
 public import OAI.Fused.W0182
-public import OAI.Fused.W0173
+public import OAI.Grouped.G072
 public import OAI.Fused.W0204
 public import OAI.Fused.W0178
 public import OAI.Fused.W0145
@@ -848,62 +848,6 @@ def SignedCalendarAt.frozenSortedBundleWords
         (BundleSort.bankConfig banks task.p.privateGap valid) shapes
       ram ((located₁).directories.bundlePayload+i.val)=
         ParseBatchSort.value (fun j => (CellPacketGeometry.geometry (BundleSort.source cells₁ bankBits headers)).eval data.2 (.inl (i,j)))
-
-set_option maxHeartbeats 20000000 in
-/-- The two appended sort banks on the same physical return are the evaluated
-headers of the original frozen sources in emitted order. -/
-theorem SignedCalendarAt.frozenSites_sorted_bundle_read
-    (values : (seedBundle tape₁ axes d₁ order₁ position copies₁).Tables F)
-    (history : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index)
-    {guess clock : ℕ} {body : Code} {pub : Arg → Word w₁} {macros : TeamOpcode.Macros w₁ 8}
-    {reg : RoutingISA.Bank w₁} {mem : Memory w₁} {ok : Prop} {resident : (Fin guess → Bool) → Memory w₁ → Prop}
-    (paths : ProfilePaths body guess pub macros reg mem ok clock
-      (Allocation.dest ((initial₁).next+7*(dir₁).candidates) cap₁ ceiling₁ (located₁).outputs w₁)
-      (nativeTableWords ((located₁).raw.reserve ceiling₁) (((code₁ values) history).val)) resident)
-    (run : Returns body pub macros reg mem) :
-    cal.frozenSortedBundleWords grid qpos position chart reader chargeFit values history (readings run.val.2.2) := by
-  classical
-  let actual := wired₁
-  let chosen := located₁
-  let emitter := (emission₁ actual)
-  let shape := (cal.frozenPacketInputs grid position) grid.sites_pos
-  let size := shape.2.1
-  let tags := cal.frozenPacketTags grid position
-  let owners := Fintype.equivFin (Cube D → Deck (EnrichedOuter.depth S (d₁+1) T₁+1))
-  let fresh := (initial₁).next+7*(dir₁).candidates
-  let dest := Allocation.dest fresh cap₁ ceiling₁ chosen.outputs w₁
-  let ctrl : Fin 37 → Fin (2^w₁) := fun i => Fin.ofNat _ (emitter.task.controls i.val)
-  let banks := emitter.task.cube.cellWriter (initial₁).frame
-    (controlsBase dest ((boundaryShape S (d₁+1) T₁).edges+4*(R₁+1)*tiles)
-      (Fintype.card (Cube D → Deck (EnrichedOuter.depth S (d₁+1) T₁+1))) J₁ ((R₁+1)*tiles)) 0
-  have sizeFit := size.2.2.2.2.2
-  have room := size.2.2.2.2.1
-  have extend := size.2.2.2.1
-  have inputs := cal.frozenPacketInputs grid position grid.sites_pos
-  dsimp only at inputs
-  rw [←Nat.mul_assoc 6 (R₁+1) tiles,←Nat.mul_assoc 4 (R₁+1) tiles] at inputs
-  have dims := inputs.2.2.2.2.choose_spec.choose_spec
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,wide,_⟩ :=
-    (cal.frozenPacketOperandsFor grid qpos position chart reader chargeFit values history).down
-  have late := cal.frozenSites_table grid qpos position chart reader chargeFit
-  have native := (reserved_semantics hist₁ readOrder fit₁ emitter.emitter x₁ ceiling₁ (((code₁ values) history).val)).2
-  have exactWords : nativeTableWords (chosen.raw.reserve ceiling₁) (((code₁ values) history).val)=
-      emittedWords hist₁ readOrder fit₁ emitter.emitter x₁ (((code₁ values) history).val) := by
-    change nativeTableWords ((located₁).raw.reserve ceiling₁) _=_
-    rw [late.2.2.2]
-    exact native
-  rw [exactWords] at paths
-  have image := (plan₁).frozen_bundle_directory_return tape₁ order₁ position cal.frozenWitness tag₁ sites₁ edges₁ ports₁
-    values x₁ wr₁ hm num₁ widths₁ slots₁ fit₁ actual grid.count owners sizeFit
-    (Nat.le_of_lt (Nat.lt_trans (Nat.lt_succ_self _) room)) grid.block_pos (grid.block_le.trans_eq grid.link_eq) extend
-    history dir₁ grid.sites_pos Fintype.card_pos extend emitter.task.cube.cellBank emitter.task.cube.cellStride
-    emitter.task.p.privateGap description (Fintype.card (paid.Entry ⊕ _root_.OAI.Computability.BorderVNP.Cube.TableEntry cube.pred cube.b cube.h cube.copies cube.width))
-    w₁ ctrl tags.1 tags.2 extend dims.1 room inputs.2.2.1 dims.2.2.1 dest (header*logWidth r₁ (l+1)) banks
-    (BundleSort.markedDepth (Fintype.card (Cube D → Deck (EnrichedOuter.depth S (d₁+1) T₁+1))) J₁)
-    (cal.frozenWitness.frozenBundleShapes position ((fan S)^T₁) copies₁) rfl wide le_rfl paths run
-  unfold frozenSortedBundleWords
-  intro data task dest₀ ctrl₀ original bits shapes i
-  exact image.2.2 i
 
 end Diagonal
 

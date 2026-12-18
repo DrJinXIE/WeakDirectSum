@@ -1,7 +1,7 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Modified for the MO-444412 build. Imports and compatibility changes are recorded in audit/.
-public import OAI.Fused.B0330x0
+public import OAI.Grouped.G001
 
 @[expose] public section
 

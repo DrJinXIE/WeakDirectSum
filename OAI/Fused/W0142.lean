@@ -3,22 +3,17 @@ import all OAI.Fused.W0106
 import all OAI.Fused.B0376x0
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0126
-public import OAI.Fused.W0125
-public import OAI.Fused.W0130
-public import OAI.Fused.W0122
+public import OAI.Grouped.G060
+public import OAI.Grouped.G062
 public import OAI.Fused.W0124
 public import OAI.Fused.W0121
 public import OAI.Fused.W0106
-public import OAI.Computability.BorderVNP.DiagonalSignedReferenceFrame
 public import OAI.Fused.W0084
 public import OAI.Fused.W0118
 public import OAI.Fused.W0038
 public import OAI.Fused.B0364
-public import OAI.Fused.W0080
-public import OAI.Fused.W0077
-public import OAI.Fused.W0092
-public import OAI.Fused.W0127b
+public import OAI.Compact.P120
+public import OAI.Grouped.G056
 
 @[expose] public section
 
@@ -109,58 +104,6 @@ local notation3 (prettyPrint := false) "head" => readings pub 0
 local notation3 (prettyPrint := false) "f" => FragmentRows.Layout.fromFrame head mem
 local notation3 (prettyPrint := false) "R" => a.controlRows team head offsets ctl live ports
 local notation3 (prettyPrint := false) "parts" => (argumentVisitsEquiv pub mac s m).symm (V).arguments
-
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3200000 in
-/-- The forward source and roster use exactly the emitter, compact typed return and rows
-that construct the bare report inverse. The check applies before any private-cell result. -/
-theorem source_of_reached_reports (fit : (f).Fits w mem) (ptr : mem (head+92)=ctl)
-    (words : ∀ i : Fin 37, mem (ctl+i.val)=a.controls i.val)
-    (place : a.SparsePlacement head ctl) (geo : SparseGeometry a f offsets ctl)
-    (cables : (f).host.count=a.cube.cables) (raw : mem (head+9)≤a.cube.maxRows)
-    (cellCount : mem (head+11)=a.cube.cells) (high : a.endAddress w qin qgu qg<2^w)
-    (outer : (R).Fields mem) (word : mem (head+30)=w)
-    (calls : mem (head+14)=a.before.limit) (tasks : mem (head+89)=(a.tasks team head offsets ctl).tasks)
-    (geometry : TaskSourceGeometry a head offsets ctl mem (some team)) (description : ℕ)
-    (saved : (e : SparseEmission a f m fit cellCount.symm) → SparsePatch (w:=w) Site (R) (readings e.output) →
-      (data : ℕ → ℕ → Bool) → ((i : Fin ((R).before (readings e.output) (R).cells)) → SparseCell a f m data i.val) → Prop)
-    (reached : ∀ (first : Returns emitBucket pub mac s m) (e : SparseEmission a f m fit cellCount.symm),
-      e.bank=first.val.2.1 → e.output=first.val.2.2 →
-      ∀ next : Returns TypedTaskBuilder.program pub mac e.bank e.output,
-        readings next.val.2.2=(R).toLayout.published (readings e.output) →
-        ∃ patch : SparsePatch (w:=w) Site (R) (readings e.output), patch.built=next.val.2.2 ∧
-          ∃ (data : ℕ → ℕ → Bool) (row : (i : Fin ((R).before (readings e.output) (R).cells)) →
-            SparseCell a f m data i.val), ReachedReportCells (n:=n) e patch row description ∧ saved e patch data row) :
-    ∃ (e : SparseEmission a f m fit cellCount.symm), e.bank=(parts).1.val.2.1 ∧ e.output=(parts).1.val.2.2 ∧
-      ∃ patch : SparsePatch (w:=w) Site (R) (readings e.output), patch.built=(parts).2.1.val.2.2 ∧
-      ∃ (data : ℕ → ℕ → Bool) (row : (i : Fin ((R).before (readings e.output) (R).cells)) →
-          SparseCell a f m data i.val) (native : SparseSource id U p),
-        let field := e.globalCells (team:=team) (frame:=head) (offsets:=offsets) (ctl:=ctl) (live:=live) (ports:=ports) row
-        let ordinal := globalCell (R).toLayout (readings e.output)
-        let inputs := Batch.produced (R) (readings e.output) patch.placed patch.geometry patch.extra
-        let layout := batchLayout a head ctl ((R).before (readings e.output) (R).cells)
-        let logical := fun c => SparseExterior.logicalCell (patch.placed c) (patch.extra c) (field c).field
-        ReachedReportCells (n:=n) e patch row description ∧ saved e patch data row ∧ native.logicalAt=logical ∧
-        native.bytesAt=(fun c => Packet.input (logical c).directory (logical c).privateWires (field c).field.bytes) ∧
-        ProducedRoster a (R) (readings e.output) patch.placed patch.geometry patch.extra native.source ∧
-        native.source.count=(R).before (readings e.output) (R).cells ∧
-        native.source.owned=(fun i => field (ordinal i)) ∧
-        native.source.tasks=(fun i => (field (ordinal i)).typed layout (inputs i).typed) ∧
-        (∀ i, native.source.owned i.val=(row i).owned (fit:=fit) (cells:=cellCount.symm)) := by
-  have order := a.sparse_order place.cells
-  have low := place.beforeBank.trans (order.1.trans order.2.1)
-  obtain ⟨e,hb,hm⟩ := emission_of_return pub mac s m a fit ptr words place.beforeControl low cables raw cellCount high
-    (parts).1.property
-  let next : Returns TypedTaskBuilder.program pub mac e.bank e.output :=
-    ⟨(parts).2.1.val,by simpa only [hb,hm] using (parts).2.1.property⟩
-  have fields := e.task_fields ptr place outer calls tasks words
-  have room := e.task_room_owned (team:=team) ptr place geometry high
-  obtain ⟨_,_,_,typed,_,image⟩ := TypedTaskBuilder.program_run pub mac e.bank e.output (R).toLayout rfl fields room
-  have imageAt := (congrArg readings (next.property.unique_of_deterministic (by decide) typed).2.2).trans image
-  obtain ⟨patch,built,data,row,facts,tracked⟩ := reached (parts).1 e hb hm next imageAt
-  obtain ⟨native,logical,bytes,roster,count,owners,taskRows,owned⟩ := SparseEmission.source_at_reached id U p e patch row
-    place geo high rfl word words fields facts built
-  exact ⟨e,hb,hm,patch,built,data,row,native,facts,tracked,logical,bytes,roster,count,owners,taskRows,owned⟩
 
 end RoutingISA.Evaluator.PinStart
 
@@ -857,23 +800,6 @@ theorem Compiled.wiredSeed_sourceObserved (j : Fin N) (h : Fin (bundle₀ j).pos
   change ∀ f : Fin (incoming grid₀ ((src₀ (z (idx w0.1).1)).words.site ((idx w0.1).2,w0.2))), _ at actual
   rw [hc] at actual
   exact actual
-
-include grouped in
-/-- On genuine passing original sites, the emitted numerical operand uses
-the exact parameter, place, and power bit of the terminal compiled cube path.
-The real birth checks and cell report windows supply all input-lane equalities. -/
-theorem Compiled.wiredSeed_occurrencePair (passing : ∀ j h i, C.PassingSeedAt p fit W position code siteID edgeID portID
-    table words good seeds number free count y hy pos hp q z slot path bank origin boxSlot offset physical l j h i)
-    (u : UseOccurrence reports) :
-    let a := source₀ u
-    let w0 := reportPathSlot (fan S) T a.2.val.1 a.1 a.2.val.2
-    occurrencePair reports u = (code a.2.val.2.1, if (tag₀).words.localUse (pathEdges slot path)
-      (fun _ f => bank f.val) w0.1 w0.2.1 w0.2.2 then 2^a.2.val.2.2.val else 0) := by
-  refine occurrencePair_pathUse p fit W position free count C.machine leaf₀ rfl y hy pos hp.block q z slot path bank origin code
-    siteID edgeID portID chan₀ group₀ boxSlot offset physical owner team current reports cells grouped ?_ u
-  intro j h i
-  exact C.wiredSeed_sourceObserved p fit W position code siteID edgeID portID table words good seeds number
-    free count y hy pos hp q z slot path bank origin boxSlot offset physical j h i (passing j h i)
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule
 

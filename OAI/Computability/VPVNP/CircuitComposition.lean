@@ -1,6 +1,6 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
-public import OAI.Computability.VPVNP.Circuits
+public import OAI.Compact.P009
 
 @[expose] public section
 

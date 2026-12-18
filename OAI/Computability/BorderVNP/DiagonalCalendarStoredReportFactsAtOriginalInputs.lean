@@ -1,7 +1,7 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Modified for the MO-444412 build. Imports and compatibility changes are recorded in audit/.
-public import OAI.Fused.W0166
+public import OAI.Grouped.G061
 public import OAI.Computability.BorderVNP.DiagonalCalendarOriginalStoredCoordinateInputs
 public import OAI.Computability.BorderVNP.DiagonalCalendarOriginalStoredMarkInputs
 public import OAI.Fused.W0249b

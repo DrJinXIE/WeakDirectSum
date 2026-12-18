@@ -4,7 +4,7 @@ module
 public import OAI.Fused.W0209
 public import OAI.Fused.W0203
 public import OAI.Fused.W0248b
-public import OAI.Computability.BorderVNP.DiagonalCalendarCheckedBroadcast
+public import OAI.Grouped.G074
 public import OAI.Fused.W0220
 public import OAI.Fused.W0190
 public import OAI.Fused.W0199
@@ -128,22 +128,35 @@ noncomputable def SignedCalendarAt.routeReadbackOnOriginalReports
 attribute [local irreducible] Fintype.card Finset.univ SignedCalendarAt.frozenRoutedAt
   SignedCalendarAt.frozenFrameEntries
 
-set_option cleanup.letToHave false in
-set_option maxHeartbeats 25600000 in
-/-- The reached native decoder receives these sites, with the checks from
-the same original report family at the same raw pin. -/
-noncomputable def SignedCalendarAt.routeInputsOnOriginalReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed)
-    (i : Fin pins₁ → Bool) (hist : history(values)) (claim : Fin ((R₁+1)*qdim*w₁) → Bool) :
-    cal.FrozenRouteChecks oper.grid qpos position chart reader chargeFit values h
-      (fun hi => frameEntries(values) hi) i hist claim := by
-  unfold SignedCalendarAt.FrozenRouteChecks
-  exact (cal.routeReadbackOnOriginalReports oper qpos position chart reader chargeFit values h
-    reports i hist claim).inputs
+set_option maxRecDepth 23000
+set_option maxHeartbeats 18000000
+
+open Lean Meta Elab Term in
+-- The returned frame already contains the checked inputs. Retain its exact
+-- telescope, including the entry-count function, instead of expanding the
+-- layout and the decoder again when projecting that field.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let rd ← mkConstWithLevelParams ``SignedCalendarAt.routeReadbackOnOriginalReports
+  let (type,value) ← forallBoundedTelescope (← inferType rd) (some 55) fun xs _ => do
+    unless xs.size == 55 do throwError "unexpected readback telescope"
+    let input := mkProj ``CheckedRouteReadback 0 (mkAppN rd xs)
+    let some checks ← whnfUntil (← inferType input) ``CheckedRouteInputs
+      | throwError "missing checked route"
+    let some recordedRoute ← whnfUntil checks.getAppArgs.back! ``SignedCalendarAt.frozenRoutedAt
+      | throwError "missing original decoder"
+    let args := recordedRoute.getAppArgs
+    let entries := args.back!
+    unless entries.isAppOf ``SignedCalendarAt.frozenFrameEntries && entries.appArg! == xs[53]!
+      do throwError "unexpected count of frame entries"
+    let counts ← mkLambdaFVars #[xs[53]!] entries
+    let frame ← mkConstWithLevelParams ``SignedCalendarAt.FrozenRouteChecks
+    let target := mkAppN frame ((args.extract 0 (args.size - 5)).push counts ++ xs.extract 52 55)
+    return (← mkForallFVars xs target, ← mkLambdaFVars xs input)
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.routeInputsOnOriginalReports
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "The reached native decoder receives these sites, with the checks from the same original report family at the same raw pin."
 
 end Diagonal
 
@@ -221,36 +234,52 @@ variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
       (adv (adviceScale b.σ b.ρ (l+1))+6))
     (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 14000000 in
-set_option cleanup.letToHave false in
-/-- Collect the native writer and the returned report for every original calendar field. -/
-noncomputable def SignedCalendarAt.candidateOnOriginalReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (replay : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) : PSigma (fun p : Prop => p) :=
+
+open Lean Meta Elab Term
+set_option maxRecDepth 22000
+set_option maxHeartbeats 18000000
+
+-- Store the family together with the proposition inferred for it. The
+-- projection theorem below refers to this exact family, including its indices.
+private meta def saveOriginalFamily (name : Name) (packet : Expr) : TermElabM Unit := do
+  let value := ShareCommon.shareCommon packet
+  if value.hasFVar || value.hasMVar || value.hasSorry then throwError "incomplete original report family"
+  let type := ShareCommon.shareCommon (← inferType value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
+private meta def exposeOriginalFamily (source name : Name) (doc : String) : TermElabM Unit := do
+  let d ← mkConstWithLevelParams source
+  let (type,value) ← forallTelescope (← inferType d) fun xs _ => do
+    let packet := mkAppN d xs
+    return (← mkForallFVars xs (mkProj ``PSigma 0 packet), ← mkLambdaFVars xs (mkProj ``PSigma 1 packet))
+  addDecl (.thmDecl {name, levelParams := [], type, value})
+  addDocStringCore name doc
+
+
+-- Assemble the native writer and the returned report on the same route.
+-- The last argument is the replay observation, as in the public statement.
+local elab "collectOriginalCandidate " body:term : command => Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.routeReadbackOnOriginalReports
+  let value ← forallBoundedTelescope (← inferType source) (some 51) fun xs ty => do
+    let .forallE _ observed _ _ := ty | throwError "missing report observations"
+    withLocalDeclD `replay observed fun replay => do
+      let packet ← elabTerm body none
+      synthesizeSyntheticMVarsNoPostponing
+      mkLambdaFVars (xs.push replay) (← instantiateMVars packet)
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.candidateOnOriginalReports
+  saveOriginalFamily name value
+  addDocStringCore name "Collect the native writer and the returned report for every original calendar field."
+  exposeOriginalFamily name `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.reportedCandidateOnOriginalReports
+    "Recover the actual bundle bank, original count digits and attained candidate geometry for the selected route, and identify its owner-family return with the native prefix of this very calendar field."
+
+collectOriginalCandidate
   let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h replay
   originalCandidateFamily% (nativeWritersForChecked% checks)
     (cal.routeReadbackOnOriginalReports oper qpos position chart reader chargeFit values h replay)
     (cal.frozenRouteAllowedForOwner oper.grid qpos position chart reader chargeFit values)
     (cal.frozenPlannerTask oper.grid qpos position chart reader chargeFit)
-
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 14000000 in
-set_option cleanup.letToHave false in
-/-- Recover the actual bundle bank, original count digits and attained
-candidate geometry for the selected route, and identify its owner-family
-return with the native prefix of this very calendar field. -/
-theorem SignedCalendarAt.reportedCandidateOnOriginalReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (replay : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) :
-    (cal.candidateOnOriginalReports oper qpos position chart reader chargeFit values h replay).1 :=
-  (cal.candidateOnOriginalReports oper qpos position chart reader chargeFit values h replay).2
 
 end Diagonal
 
@@ -317,34 +346,44 @@ open RoutingISA.Evaluator.SignedPrep
 def retainOriginalRows {P : Prop} (prepared : P) : PSigma (fun goal : Prop => goal) :=
   ⟨P,prepared⟩
 
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 12000000 in
-set_option cleanup.letToHave false in
-noncomputable def SignedCalendarAt.originalRowsOnReports : PSigma (fun goal : Prop => goal) :=
+open Lean Meta Elab Term
+set_option maxRecDepth 22000
+set_option maxHeartbeats 18000000
+
+-- Bind the calendar arguments from the readback. The reported candidate
+-- still carries the actual owning visit of the selected field.
+local elab "prepareRecordedRows " body:term : command => Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.routeReadbackOnOriginalReports
+  let value ← forallBoundedTelescope (← inferType source) (some 49) fun xs _ => do
+    let packet ← elabTerm body none
+    synthesizeSyntheticMVarsNoPostponing
+    mkLambdaFVars xs (← instantiateMVars packet)
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.originalRowsOnReports
+  saveOriginalFamily name value
+  exposeOriginalFamily name `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.receivedBeforeDispatchOnOriginalReports
+    "Given all original report observations for the field, each receiving team has its allocated native report input and agreement with the routed source cells."
+
+prepareRecordedRows
   let reports := cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit
-  retainOriginalRows <| fun values h reportsAt f (u : Fin (R₁+1)) =>
+  retainOriginalRows <| fun values h reportsAt f (u : Fin (b.physical.teamsPred (l+1)+1)) =>
     let report := reports values h reportsAt f
     let actual := report.1.choose_spec.choose_spec.some
     preparedOnAttainedOwner% actual (report.2) u
 
-/-- Given all original report observations for the field, each receiving team has
-its allocated native report input and agreement with the routed source cells. -/
-theorem SignedCalendarAt.receivedBeforeDispatchOnOriginalReports :
-    (cal.originalRowsOnReports oper qpos position chart reader chargeFit).1 :=
-  (cal.originalRowsOnReports oper qpos position chart reader chargeFit).2
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 12000000 in
-set_option cleanup.letToHave false in
-noncomputable def SignedCalendarAt.allocatedRowsOnReports : PSigma (fun goal : Prop => goal) :=
-  let prepared := cal.receivedBeforeDispatchOnOriginalReports oper qpos position chart reader chargeFit
-  retainOriginalRows <| fun values h reportsAt f u => (prepared values h reportsAt f u).1
-
-/-- On the same family of report observations, the native control return prepares and
-allocates its original rows before sparse emission on every issued prefix. -/
-theorem SignedCalendarAt.beforeDispatchOnOriginalReports :
-    (cal.allocatedRowsOnReports oper qpos position chart reader chargeFit).1 :=
-  (cal.allocatedRowsOnReports oper qpos position chart reader chargeFit).2
+-- Project the allocation from the prepared scanner on those same five
+-- arguments (values, pin, observations, field and team).
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.receivedBeforeDispatchOnOriginalReports
+  let value ← forallBoundedTelescope (← inferType source) (some 49) fun xs ty => do
+    forallBoundedTelescope ty (some 5) fun ys _ => do
+      unless ys.size == 5 do throwError "unexpected scanner telescope"
+      let claim ← mkLambdaFVars ys (mkProj ``And 0 (mkAppN source (xs ++ ys)))
+      let packet := mkApp2 (mkConst ``retainOriginalRows) (← inferType claim) claim
+      mkLambdaFVars xs packet
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.allocatedRowsOnReports
+  saveOriginalFamily name value
+  exposeOriginalFamily name `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.beforeDispatchOnOriginalReports
+    "On the same family of report observations, the native control return prepares and allocates its original rows before sparse emission on every issued prefix."
 
 end Diagonal
 
@@ -504,25 +543,35 @@ local elab "plannerEmissionAt% " fragment:term:max : term => do
 
 def nativeEmissionEvidence {P : Prop} (report : P) : PSigma (fun p : Prop => p) := ⟨P,report⟩
 
-set_option maxRecDepth 19000 in
-set_option maxHeartbeats 16000000 in
-set_option cleanup.letToHave false in
-noncomputable def emissionOnReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) : PSigma (fun p : Prop => p) :=
+
+open Lean Meta Elab Term
+set_option maxRecDepth 24000
+set_option maxHeartbeats 22000000
+
+-- Elaborate the emission in the very context in which the route was
+-- checked. Reuse those dependent types instead of rebuilding the header.
+local elab "recordOriginalEmission " body:term : command => Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.routeReadbackOnOriginalReports
+  let value ← forallBoundedTelescope (← inferType source) (some 52) fun xs _ => do
+    let packet ← elabTerm body none
+    synthesizeSyntheticMVarsNoPostponing
+    mkLambdaFVars xs (← instantiateMVars packet)
+  let name := `OAI.Computability.BorderVNP.Diagonal.emissionOnReports
+  saveOriginalFamily name value
+  exposeOriginalFamily name `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.fundedEmissionOnOriginalReports
+    "The original report family supplies the registered report frame and its executed sparse emission on every original field and team. The bank and memory are the saved argument return, and all 37 control words are those of the native task."
+
+recordOriginalEmission
   let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
   let found := cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports
   let beforeCall := cal.beforeDispatchOnOriginalReports oper qpos position chart reader chargeFit values h reports
   let writers := nativeWritersForChecked% checks
-  nativeEmissionEvidence <| fun f (u : Fin (R₁+1)) =>
+  nativeEmissionEvidence <| fun f (u : Fin (b.physical.teamsPred (l+1)+1)) =>
     let report := found f
     let actual := report.1.choose_spec.choose_spec.some
     let seed := beforeCall f u
     let route := f.2.2.1.val
-    let declared := SignedPrep.routeBroadcast (planner).cube _ route
+    let declared := SignedPrep.routeBroadcast (cal.frozenPlannerTask oper.grid qpos position chart reader chargeFit).cube _ route
     let honest := cal.frozenRouteAllowedForOwner oper.grid qpos position chart reader chargeFit values f.2.1
     let checked := cal.routeReadbackOnOriginalReports oper qpos position chart reader chargeFit values h reports f.1 f.2.1 f.2.2.2.1
     let lookup := selectedSitesOnRoute% checked declared honest route
@@ -537,20 +586,6 @@ noncomputable def emissionOnReports
     let head := cal.frozenSites_frame oper.grid qpos position chart reader chargeFit u
     issuedFragmentOnRecordedVisit% actual (report.2) u (fragment.1) (fragment.2.1)
       (plannerFacts.2.1) (plannerFacts.2.2) (seed.1) (seed.2) bounds head
-
-set_option maxRecDepth 19000 in
-set_option maxHeartbeats 16000000 in
-/-- The original report family supplies the registered report frame and its executed
-sparse emission on every original field and team. The bank and memory are the
-saved argument return, and all 37 control words are those of the native task. -/
-theorem SignedCalendarAt.fundedEmissionOnOriginalReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) :
-    (emissionOnReports cal oper qpos position chart reader chargeFit values h reports).1 :=
-  (emissionOnReports cal oper qpos position chart reader chargeFit values h reports).2
 
 end Diagonal
 

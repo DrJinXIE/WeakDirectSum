@@ -2,16 +2,14 @@ module
 import all OAI.Fused.B0364
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0360
-public import OAI.Fused.B0345
-public import OAI.Fused.B0293x2
+public import OAI.Grouped.G027
+public import OAI.Grouped.G026
+public import OAI.Grouped.G023
 public import OAI.Fused.B0364
 public import OAI.Fused.B0342x0
-public import OAI.Fused.B0363x0
-public import OAI.Fused.B0365
-public import OAI.Fused.B0355x0
-public import OAI.Fused.B0315x1
-public import OAI.Fused.B0346
+public import OAI.Grouped.G034
+public import OAI.Grouped.G001
+public import OAI.Grouped.G033
 
 @[expose] public section
 

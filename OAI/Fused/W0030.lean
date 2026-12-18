@@ -1,18 +1,12 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0376x1
-public import OAI.Fused.W0015
-public import OAI.Fused.W0023
-public import OAI.Computability.BorderVNP.PackedSiteRecords
-public import OAI.Fused.W0002
-public import OAI.Fused.W0020
-public import OAI.Fused.W0018a
-public import OAI.Computability.BorderVNP.PackedInheritedDenseOrder
-public import OAI.Computability.BorderVNP.PackedInheritedParallelOrder
-public import OAI.Fused.W0004
-public import OAI.Fused.B0107x0
-public import OAI.Fused.B0290
+public import OAI.Grouped.G039
+public import OAI.Grouped.G041
+public import OAI.Grouped.G037
+public import OAI.Grouped.G036
+public import OAI.Compact.P015
+public import OAI.Grouped.G017
 
 @[expose] public section
 
@@ -231,153 +225,6 @@ theorem at_old {P : Type*} {bits : P → ℕ} (p : Pack D P bits K) (oldSite : p
   simp [active,owner_value e first seed old packet fit,hn]
 
 end Packing.Inherited.FrozenTape.Birth
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.PackedFrozenBirthCompile
-section
-/-! # Compiling the main birth records in one public frame
-
-The same finite circuit serves every physical input and attained profile. It
-computes the packet words once, emits the enable and public owner at every
-frozen row, and selects the complete ordered main tape of each seed. The
-scalar width is justified by the physical expanded tile bound.
--/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace Packing.Inherited.FrozenTape.Birth
-
-open Crossing Shortening Shortening.StaticRows Shortening.SeedIntervals Shortening.CombiningStep
-open InheritedProfile BankSite BankJoint ParseBatchSort VPVNP.VerifierNetwork CellAddressCircuit CellAddressPhysical
-open CellSparse
-open scoped Classical
-
-variable {D m : ℕ} [NeZero D] {K : Type*} [Field K] (e : PaidIdentity K D m)
-    (first : Fin D × Bool) {S : Type} [Fintype S] {n s k u C d h w b : ℕ}
-    (seed : S ↪ Fin n) {σ : Type*} [Fintype σ] (F : Fields (siteCapacity e s n) (edgeCapacity e k n) u C d h w σ)
-    (counts : Frame σ (S × Option (Fin e.count) × Fin w))
-
-/-- A uniform circuit with the actual marked main records at each newly
-installed site. Its retained old sites receive the empty main birth tape. -/
-theorem exists_mainFrame (hm : 0 < m) (fit : siteCapacity e s n ≤ 2^b) :
-    ∃ f : Frame σ (Pins (Row e first S) (S × Output e first × Fin w) b),
-      f.size ≤ Fintype.card (Row e first S)*(1+b) + (counts.size+(Views.frame F).size+6+Fintype.card S *
-        ((adjustNodes e + BankCircuit.headerNodes D e.count m + PaidBox.nodeBound e + nodes e first) * (100*(w+1)^2))) ∧
-      (∀ (x : σ → Bool) (r : Row e first S),
-        f.eval x (.inl (r,.inl ())) = true ∧ owner (f.eval x) r = (slot e seed s r.1).val) ∧
-      ∀ {P : Type} [Fintype P] {bits : P → ℕ} (p : Pack D P bits K) (bin : p.layout.Edge → Option S)
-        (perm : Fin D → Equiv.Perm S) (positive : p.layout.Edge → Bool) (q : Counts e p bin perm)
-        (oldSite : p.layout.Site ↪ Fin s) (oldEdge : p.layout.Edge ↪ Fin k) (portID : P ↪ Fin u),
-        let G := (output e p bin perm positive first q).layout
-        let site := siteRows e p oldSite seed
-        let edge := outputRows e p bin perm positive first q oldEdge seed
-        ∀ (cell : G.Site → Fin C) (aux : G.Site → ℕ) (x : σ → Bool), Represents G cell aux site edge portID F x →
-          (∀ a i, value (fun j => counts.eval x (a,i,j)) = i.elim (blocks p.layout bin perm m a) (q a).val) →
-          ∀ (prior payload : p.layout.Site → ℕ) (M : ℕ),
-          (∀ c, localRecords G true (Sum.elim prior (fun _ => 0))
-            (Sum.elim payload (fun z => bankUses e (blocks p.layout bin perm m z.1) (q z.1).val z.2))
-            (fun v => cell v = c) ≤ M) →
-          addressCoefficient e first * (BankCharges.bound e * M + M + 1) < 2^w →
-          (∀ a v, (schema e first S w).atSite (f.eval x) (site (.inr ⟨a,v⟩)).val =
-            (emitted e first (relativeRaw e p bin perm positive first q a edge portID) v).map marked) ∧
-          (∀ v, (schema e first S w).atSite (f.eval x) (site (.inl v)).val = []) := by
-  obtain ⟨packets,hsize,hword⟩ := exists_seedPackets e first hm seed F counts
-  refine ⟨frame (d := b) e first seed s packets,
-    (frame_size e first seed s packets).trans (Nat.add_le_add_left hsize _),?_,?_⟩
-  · exact fun x r => ⟨active e first seed s packets x r,owner_value e first seed s packets fit x r⟩
-  · intro P _ bits p bin perm positive q oldSite oldEdge portID G site edge cell aux x rep hist prior payload M cap room
-    let raw := fun a => relativeRaw e p bin perm positive first q a edge portID
-    have words := hword p bin perm positive q oldSite oldEdge portID cell aux x rep hist prior payload M cap room
-    exact ⟨at_seed e first seed s packets fit x raw words,at_old e first seed s packets fit x p oldSite⟩
-
-end Packing.Inherited.FrozenTape.Birth
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.PackedDenseEpochRecords
-section
-/-! # Retained metadata of the public sorted outer history
-
-Every selected physical tuple uses the specific normalized machine, before
-and after cable orders, and terminal motion saved by the factory. Its actual
-record fields satisfy the local resource bound across all outer epochs.
--/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace Packing.PhysicalEpochs.ExecutedRecords
-
-open Crossing Cover Epoch Epoch.Round Shortening Shortening.Adaptive
-open scoped Classical
-
-attribute [local instance] portFintype
-
-variable {D m : ℕ} [NeZero D] {K P : Type} [Field K] [Fintype P] {bits : P → ℕ}
-variable {e : PaidIdentity K D m} {S : PackedHistoryCircuit.Normalized.SiteSchedule e}
-variable (U : Factory.Dense.Programs S) {start T : ℕ}
-variable (deep : S.floor+1+S.drop*T ≤ start)
-
-set_option maxHeartbeats 1000000 in
-/-- Retained input metadata, new histogram boxes, and final motion are those
-of this exact site execution with its two public row orderings. -/
-noncomputable def denseRecordStep (t : ℕ)
-    (child : Fin (S.fanIn^S.rounds) → (Factory.ofDenseSchedule U).State bits start t)
-    (data : ∀ i, RecordData (child i).pack.layout) :
-    (Factory.ofDenseSchedule U).RecordStep child data ((Factory.ofDenseSchedule U).epoch deep t child) S.recordFactor := by
-  let F := Factory.ofDenseSchedule U
-  change F.RecordStep child data (F.epoch deep t child) S.recordFactor
-  by_cases ht : t < T
-  · let input := fun i => (child i).pack
-    let route := fun i => reindexRoutes (F.levels deep ht).2.2.symm (child i).route
-    let actual := U.run _ (F.levels deep ht).1 _ _ input route
-    let H := actual.expansion
-    let Z : ProfileSum (F.State bits start (t+1)) :=
-      ⟨Fin H.terms,inferInstance,fun j => ⟨H.pack j,reindexRoutes (F.levels deep ht).2.1 (H.routes j)⟩⟩
-    rw [show F.epoch deep t child = Z from dite_eq_left ht]
-    refine ⟨actual.expansionRecords data,?_⟩
-    intro ex B hc j
-    have hchild (i) := (cap_reindex (child i).route (F.levels deep ht).2.2.symm (data i) ex B).mpr (hc i)
-    have hfan : 0 < F.fan := pow_pos S.positiveFanIn _
-    have hpos := hchild ⟨0,hfan⟩ 1
-    have hB : 1+(B-1) = B := by omega
-    let tested (f : Fintype (Port F.fan P (t+1))) := @SiteCap D K _ _ f _ _ _ _
-      (Z.term j).pack (Z.term j).route (actual.expansionRecords data j) ex (S.recordFactor*B)
-    apply (congrArg tested (Subsingleton.elim (portFintype (P := P) (k := F.fan) (b := t+1))
-      (instFintypeProd (Fin F.fan) (Port F.fan P t)))).mpr
-    apply (cap_reindex (H.routes j) (F.levels deep ht).2.1 _ ex _).mpr
-    intro tile
-    have bound := actual.expansionRecords_bound data ex (B-1) (fun i x => by
-      apply Nat.le_sub_of_add_le
-      rw [Nat.add_comm]
-      exact hchild i x) j tile
-    rwa [hB] at bound
-  · let Z : ProfileSum (F.State bits start (t+1)) := ⟨Empty,inferInstance,Empty.elim⟩
-    rw [show F.epoch deep t child = Z from dite_eq_right ht]
-    exact ⟨fun j => Empty.elim j,fun _ _ _ j => Empty.elim j⟩
-
-/-- Both modes on the actual original metadata retained by each final
-sorted history are bounded by the fixed normalized record factor per epoch. -/
-theorem denseHistoryRecords_bound (bottom : (Factory.ofDenseSchedule U).State bits start 0)
-    (base : RecordData bottom.pack.layout) (ex : Bool) (B : ℕ) (hbase : SiteCap bottom.route base ex B)
-    (t : ℕ) (j : ((Factory.ofDenseSchedule U).histories deep bottom t).Index) :
-    SiteCap (((Factory.ofDenseSchedule U).histories deep bottom t).term j).route
-      ((Factory.ofDenseSchedule U).historyRecords deep (denseRecordStep U deep) bottom base t j) ex (S.recordFactor^t*B) :=
-  (Factory.ofDenseSchedule U).historyRecords_bound deep (denseRecordStep U deep) bottom base ex B hbase t j
-
-end Packing.PhysicalEpochs.ExecutedRecords
 
 end BorderVNP
 end Computability

@@ -46,10 +46,24 @@ Registration is a separate decision.
 
 ## Scope of the local checks
 
-We compiled the 1,674 project modules locally with Lean 4.36.0 in dependency
-order, using the pinned Mathlib build. The count includes the independent
-specification. The proof itself uses 1,673 modules. The commands above are
-the Lake reproduction recipe. The local run invoked Lean directly.
+The [source layout](audit/line-limits.md) includes 335 auxiliary modules
+and five main proof modules. Challenge is the independent specification.
+The [compact build](audit/compact.md), [graph build](audit/graph-build.md) and [warning cleanup](audit/warnings.md)
+describe earlier editions. The comparison targets Theorem 1.1. The proof
+of its geometric step differs from the argument in the manuscript.
+
+For fast iteration, build TensorReduction alone. Its only project imports
+are TensorDefs and CrossingStatement. The theorem Geo.Pivot.negative_of_unbounded
+takes a hypothesis about crossing length. The full build discharges it via
+Geo.Pivot.of_bound and the planar spectral theorem. Only the full build
+proves OMA.disproof.
+
+All 340 proof modules compiled locally with Lean, -DwarningAsError=true,
+the pinned Mathlib objects, and a fresh project output directory. We checked
+source hashes, dependency order and the axioms of selected declarations.
+The statement and three definitions agreed with a separately compiled
+Challenge. Its one placeholder warning belongs to the specification.
+The local checks exclude independent kernel replay and hosted preflight.
 
 For a short check after the build, put the following in a separate file
 and run `lake env lean Check.lean`. Import only `Solution` in this file.

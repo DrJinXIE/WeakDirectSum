@@ -3,11 +3,11 @@ import all OAI.Fused.B0234
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.B0292x1
-public import OAI.Fused.B0267
+public import OAI.Grouped.G020
 public import OAI.Fused.B0285x1
 public import OAI.Fused.B0234
-public import OAI.Fused.B0292x0
-public import OAI.Computability.BorderVNP.DiagonalTallyCellReports
+public import OAI.Compact.P064
+public import OAI.Grouped.G022
 
 @[expose] public section
 

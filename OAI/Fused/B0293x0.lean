@@ -1,20 +1,15 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0284x2
-public import OAI.Fused.B0193x0
-public import OAI.Fused.B0095
-public import OAI.Fused.B0267
-public import OAI.Fused.B0207x0
+public import OAI.Compact.P064
+public import OAI.Compact.P032
+public import OAI.Compact.P019
+public import OAI.Grouped.G020
 public import OAI.Fused.B0022
-public import OAI.Fused.B0285x0
-public import OAI.Fused.B0247
+public import OAI.Compact.P027
 public import OAI.Fused.B0234
 import all OAI.Fused.B0234
 public import OAI.Fused.B0285x1
-public import OAI.Computability.BorderVNP.CellPacketInputSize
-public import OAI.Fused.B0278x0
-public import OAI.Fused.B0278x1
 
 @[expose] public section
 

@@ -1,21 +1,18 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0158
+public import OAI.Grouped.G069
 public import OAI.Fused.W0156
-public import OAI.Fused.W0165
+public import OAI.Grouped.G068
 public import OAI.Fused.W0167
 public import OAI.Fused.W0168
-public import OAI.Fused.W0138
-public import OAI.Fused.W0157
-public import OAI.Fused.W0117
+public import OAI.Grouped.G065
+public import OAI.Grouped.G067
+public import OAI.Grouped.G059
 public import OAI.Fused.W0164
-public import OAI.Fused.W0161
-public import OAI.Fused.W0093
+public import OAI.Grouped.G070
+public import OAI.Grouped.G058
 public import Mathlib.Tactic.Conv
-public import OAI.Fused.W0162
-public import OAI.Fused.W0159
-public import OAI.Fused.W0128
 
 @[expose] public section
 
@@ -867,86 +864,6 @@ local notation3 (prettyPrint := false) "headers" => JointHeader.PositiveFields.w
   (BorderVNP.Cube.alphabet α (k+1)) headerCap (R+1) columns tallyWidth
 local notation3 (prettyPrint := false) "claims" => Fin ((R+1)*columns*tallyWidth) → Bool
 local notation3 (prettyPrint := false) "domains" => PreparedFields (Fin pins → Bool) Hist claims routes proposals
-
-/-- Apply the owner table built at every true signed physical launch to the exact dependent
-inverse of the issued prefix decoder. The owner and the number of global cells are selected by
-the real geometry history; the physical call table starts at the before-arena limit. -/
-theorem signedSupportedIssuedOwnerTables (hdr : layout.header=headers)
-    (room : ∀ u, ((G₁).transferFrame u (args u).header (args u).dst).Fits clockWidth (base u))
-    (enc : Hist ↪ (Fin profileBits → Bool))
-    (B₀ : (z : {ext // PositiveExterior G₁ args readerPin clockWidth ext}) → (u : Fin (R+1)) →
-      BootedPinStart SparseExterior.driver G₁ pub reg args readerPin z.val u)
-    (decoder : BootedPinStart.PreparedHistoryDecoder SparseExterior.driver (cube.cubeID e) G₁ pub reg
-      readerPin layout hdr enc args fixed hw agreeWidth base room B₀) :
-    let U := fun z u => (B₀ z u).start
-    let ib := fun u => (args u).ibase
-    let hb := fun u => (args u).hbase
-    let sb := fun u => (args u).starbase
-    let mac := TeamSiteEvents.macros (w := clockWidth) (siteLibrary SparseExterior.driver) (nativeClock (k+1))
-    ∀ (limit burst : ℕ) (privateRoom : TeamScales.width (k+1) (1/2) ≤ burst)
-      (next : ∀ (z : {ext // PositiveExterior G₁ args readerPin clockWidth ext ∧ PinStart.preCallSupport U (cube.cubeID e) ext})
-        (u : Fin (R+1)), let team := B₀ ⟨z.val,z.property.1⟩ u
-        PositiveContinuation (cube.cubeID e) SparseExterior.driver (k+1) (pub u) mac team.start.bank team.memory team.pins team.used limit)
-      (routed : ∀ i (q : Hist) (claim : claims),
-      (Σ c : Broadcast cube.pred (BorderVNP.Cube.alphabet α (k+1)) headerCap,
-        ParsedPreCall G₁ args readerPin layout fixed hw agreeWidth base room hdr U ib hb sb (fun _ _ => rfl)
-          (cube.cubeID e) i ⟨enc q,c,claim⟩) ≃ Σ v : routes q, proposals i q v),
-    (∀ i h (v : (core(h)).Route cube.width) claim (r₀ : proposals i h v) (u : Fin (R+1)),
-      let z := (routed i h claim).symm ⟨v,r₀⟩
-      RoutingISA.CellDispatch.OwnerTable (pub u) (z.2.2 u).val.2.2 ⟨u.val,(task).before.limit,(core(h)).cells⟩
-        (PositiveTeam.ownerWord (who h v))) →
-    let team := BootedPinStart.supportedTeam (cube.cubeID e) B₀ limit burst privateRoom next
-    let prep := (decoder.supported limit burst privateRoom next routes proposals routed).val
-    ∀ (f : domains) (u : Fin (R+1)),
-      let z := prep.symm f
-      RoutingISA.CellDispatch.OwnerTable (team z.1 u).pub ((team z.1 u).postMemory (z.2 u))
-        ⟨u.val,(task).before.limit,(core(f.2.1)).cells⟩ (PositiveTeam.ownerWord (who f.2.1 f.2.2.1)) := by
-  intro U ib hb sb mac limit burst privateRoom next routed produced
-  exact BootedPinStart.PreparedHistoryDecoder.supported_owner_tables SparseExterior.driver (cube.cubeID e) G₁
-    pub reg readerPin layout hdr enc args fixed hw agreeWidth base room B₀ routed decoder limit burst privateRoom next
-    (fun h : Hist => (core(h)).cells) who
-    (fun (_ : domains) (_ : Fin (R+1)) => (task).before.limit) produced
-
-local notation3 (prettyPrint := false) "nativeCap" =>
-  declarationCap (arena).n (arena).header.d (arena).header.blocks (arena).b (arena).h (arena).s
-
-/-- The exact issued source of the frozen boundary history recovers the physical writer,
-complete owner handoff, and observed routed choice from the original all-team pinned prefix. -/
-theorem signedAdmittedOwnerObservation
-    (hdr : layout.header=JointHeader.PositiveFields.width profileBits cube.pred (BorderVNP.Cube.alphabet α (k+1))
-      nativeCap (R+1) columns tallyWidth)
-    (room : ∀ u, ((G₁).transferFrame u (args u).header (args u).dst).Fits clockWidth (base u))
-    (enc : Hist ↪ (Fin profileBits → Bool))
-    (B₀ : (x : {ext // PositiveExterior G₁ args readerPin clockWidth ext}) → (u : Fin (R+1)) →
-      BootedPinStart SparseExterior.driver G₁ pub reg args readerPin x.val u)
-    (i : Fin pins → Bool) (h : Hist) (claim : claims) (allowed : RawBroadcast arena → Prop)
-    (template : DiagonalTallyPacketEmit.Frame) (entries : ℕ) :
-    let U := fun z u => (B₀ z u).start
-    let ib := fun u => (args u).ibase
-    let hb := fun u => (args u).hbase
-    let sb := fun u => (args u).starbase
-    ∀ (candidates : AdmittedPinnedFrames G₁ args readerPin layout fixed hw agreeWidth base room arena hdr U ib hb sb
-      (fun _ _ => rfl) (cube.cubeID e) (core(h)).owners (rsrc(h)) i (enc h) claim allowed template entries)
-      (checked : ∀ c, ParsedPreCall G₁ args readerPin layout fixed hw agreeWidth base room hdr U ib hb sb
-        (fun _ _ => rfl) (cube.cubeID e) i ⟨enc h,c,claim⟩ → LocalRow.declarationInRange c ∧ allowed c)
-      (honest : ∀ a : BorderVNP.Cube.Physical.NativeAssignments.Routed (b:=cube.b) (s:=cube.width) (core(h)).owners,
-        allowed (routeBroadcast arena (core(h)).owners a).val)
-      (v : routes h) (r₀ : proposals i h v),
-      let E := candidates.preparations G₁ args readerPin layout fixed hw agreeWidth base room arena hdr U ib hb sb
-        (fun _ _ => rfl) (cube.cubeID e) (core(h)).owners (rsrc(h)) i (enc h) claim allowed template entries checked honest
-      let c := routeBroadcast arena (core(h)).owners v.val
-      let f := candidates.frame c (honest v.val)
-      let dcl := decodedBroadcast arena c.val
-      let declared : Declared arena (core(h)).owners dcl := ⟨v.val,(decoded_routeBroadcast arena (core(h)).owners v.val).symm⟩
-      let raw := declaredWords arena (core(h)).owners dcl declared
-      let selected : Matching arena (core(h)).owners dcl raw.val := ⟨v.val,declared.property,rfl⟩
-      f.OwnedRouteOn fixed (cube.cubeID e) (core(h)).owners template entries raw selected
-        (pinnedOwnedHistory G₁ args readerPin layout fixed hw agreeWidth base room arena hdr U ib hb sb
-          (fun _ _ => rfl) (cube.cubeID e) i (enc h) claim (E.symm ⟨v,r₀⟩)) := by
-  intro U ib hb sb candidates checked honest v r₀
-  exact routedPinnedPreparations_observed G₁ args readerPin layout fixed hw agreeWidth base room arena hdr U ib hb sb
-    (fun _ _ => rfl) (cube.cubeID e) (core(h)).owners (rsrc(h)) i (enc h) claim candidates.wire candidates.extent
-    allowed checked honest candidates.frame candidates.builder candidates.source template entries candidates.observed v r₀
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 

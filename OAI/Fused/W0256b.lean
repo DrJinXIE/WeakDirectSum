@@ -1,10 +1,14 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0250
+public import OAI.Fused.W0250Geometry
+public import OAI.Fused.W0250Lookup
+public import OAI.Fused.W0250Returned
+public import OAI.Fused.W0250Window
+public import OAI.Fused.W0250Writer
 public import OAI.Fused.W0234
 public import OAI.Fused.W0163
-public import OAI.Fused.W0165
+public import OAI.Grouped.G068
 public import OAI.Fused.W0209
 public import OAI.Fused.W0249a
 public import OAI.Fused.W0242
@@ -90,13 +94,23 @@ private meta def entryOnSelectedGeometry : TermElabM Expr := do
     let entry ← elabTerm (← `(issuedHostProgramOn% $reader $bank $pin $epoch $published $memory $packet)) none
     mkLambdaFVars inputs entry
 
-local elab "originalFieldCanonicalEntry%" : term => entryOnSelectedGeometry
-
 set_option maxRecDepth 22000 in
 set_option maxHeartbeats 22000000 in
 set_option cleanup.letToHave false in
-noncomputable def originalHostDirectory : PSigma fun statement : Prop => statement :=
-  ⟨_, originalFieldCanonicalEntry%⟩
+open Lean Elab Command in
+-- Retain the exact proposition of this proof as its first projection.
+run_cmd liftTermElabM do
+  let witness ← instantiateMVars (← entryOnSelectedGeometry)
+  if witness.hasMVar || witness.hasFVar || witness.hasSorry then throwError "incomplete calendar entry"
+  let stmt := mkSort .zero
+  let family := mkLambda `p .default stmt (.bvar 0)
+  let packed := mkAppN (mkConst ``PSigma.mk [.ofNat 1,.zero]) #[stmt, family, ← inferType witness, witness]
+  let value := ShareCommon.shareCommon packed
+  let type := ShareCommon.shareCommon (← inferType value)
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalHostDirectory
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- On every original field, the selected team's native epochs publish the canonical
 directory. Its slotted writer and its report-word conversion use that same middle
@@ -137,10 +151,20 @@ private meta def entriesOnOriginalReports : MetaM Expr :=
       let site ← SignedCalendarAt.selectIssuedSite readback entries f
       mkLambdaFVars #[f] (mkApp2 entries f site)
 
-local elab "entriesOnOriginalReports%" : term => entriesOnOriginalReports
-
-noncomputable def originalEntries : PSigma fun claim : Prop => claim :=
-  ⟨_, entriesOnOriginalReports%⟩
+open Lean Elab Command in
+-- Retain the exact proposition of this proof as its first projection.
+run_cmd liftTermElabM do
+  let witness ← instantiateMVars (← entriesOnOriginalReports)
+  if witness.hasMVar || witness.hasFVar || witness.hasSorry then throwError "incomplete calendar entry"
+  let stmt := mkSort .zero
+  let family := mkLambda `p .default stmt (.bvar 0)
+  let packed := mkAppN (mkConst ``PSigma.mk [.ofNat 1,.zero]) #[stmt, family, ← inferType witness, witness]
+  let value := ShareCommon.shareCommon packed
+  let type := ShareCommon.shareCommon (← inferType value)
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalEntries
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For every field and team of the original returned report family, the selected site's
 native program publishes the canonical directory. Its slotted writer and report conversion
@@ -167,84 +191,33 @@ set_option autoImplicit false
 
 namespace Diagonal
 
-open Diagonal.ExternalSew Cover Packing Packing.DeckGrid Crossing Branch Epoch PackedHistoryCircuit
-open PackedHistoryCircuit.Normalized SelectedSchedule EnrichedOuter TeamScales TeamContraction ProcessorSlots
-open VPVNP ParseBatch ParseBatchVerifier Prewire VPVNP.ParseGrammar
-open FieldProcessor RoutingISA RoutingISA.Evaluator RoutingISA.Transmission
-open GeometryAdvice GeometryFrameEncoding RoutingISA.Pins VPVNP.BurstRAM RoutingISA.CompactMachine TeamSite
-open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins
-open Diagonal.ExternalSew GridHosts
-open scoped Classical BorderVNP.Epoch.Cube
-
-open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round
-open ResidueIndex ResidueBox
-attribute [local instance] portFintype
-attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
-  FieldProcessor.freeWidth Fintype.equivFin
+open Lean Meta
 set_option maxRecDepth 8200
 set_option maxHeartbeats 9000000
-set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
-local notation "r₁" => stretch b.ρ (l+1)
-local notation "size₁" => stretch b.σ (l+1)
-local notation "R₁" => b.physical.teamsPred (l+1)
-local notation "w₁" => b.physical.word (l+1)
-local notation "ξ₁" => (scales.τ:ℝ)/5
-local notation "ℓ₁" => TeamScales.link (ξ₁) (R₁+1) (l+1)
-local notation "ec₁" => Wires.sortExponent (block (ξ₁) (l+1))
-local notation "budget₁" => adv (adviceScale b.σ b.ρ (l+1))
-local notation "pins₁" => (pairedTableParameters (l+1) (size₁)+2)*(budget₁+6)
-local notation "d₁" => CoverScale.initialDepth (Cube D) (r₁) (l+1)-1
-local notation "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "order₁" => (Fintype.equivFin (Fin axes → Deck (d₁+2))).symm
-local notation3 (prettyPrint := false) "geo₁" => cal.sites.choose
-local notation3 (prettyPrint := false) "prog₁" => cube.signedSiteProgram paid
-local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r₁) (w₁) (l+1)
-local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
-local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
-  (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable [Fact (8 ≤ header)] (oper : FrozenExecutionAt cube b φ q adv c charge header (hm:=hm) (l+1))
-    (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-local notation "copies₁" => TeamScales.width (l+1) scales.α
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-local notation3 (prettyPrint := false) "frameEntries(" vs ")" =>
-  cal.frozenFrameEntries oper.grid qpos position chart reader chargeFit vs
-
-open RoutingISA.Evaluator.SignedPrep _root_.OAI.Computability.BorderVNP.Cube
-
-open RoutingISA.FragmentRows DiagonalTallyCellReports DiagonalTallyAllocation FiniteEvaluator
-open _root_.OAI.Computability.BorderVNP.Cube.Physical _root_.OAI.Computability.BorderVNP.Cube.Tally TeamContraction.JointHeader
-
+-- Retain the same native grid, pin and route checks in the emission
+-- census. Its count function is the reader recorded by the checker.
 set_option maxHeartbeats 16000000 in
 set_option maxRecDepth 18000 in
 set_option cleanup.letToHave false in
-/-- The funded cell ordinals and their original values on the reports of the registered reader. -/
-noncomputable def SignedCalendarAt.OriginalReportEmissionRows
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) : Prop :=
-    cal.AllOriginalEmissionOrdinals oper.grid qpos position chart reader chargeFit values h frameEntries(values)
-      (cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports)
+open Lean Elab Command in
+run_cmd liftTermElabM do
+  let rows ← SignedCalendarAt.withCheckedRouteOperands ``SignedCalendarAt.routeInputsOnOriginalReports fun inputs args => do
+    unless inputs.size == 52 && args.size == 53 do throwError "unexpected calendar operands"
+    let counts := args[51]!
+    unless counts.isLambda && counts.bindingBody!.isAppOf ``SignedCalendarAt.frozenFrameEntries &&
+          counts.bindingBody!.appArg! == mkBVar 0 && !counts.bindingBody!.appFn!.hasLooseBVars do
+      throwError "expected the count function of the original frame"
+    return mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.AllOriginalEmissionOrdinals)
+      (args.set! 51 counts.bindingBody!.appFn!)
+  let value := ShareCommon.shareCommon (← instantiateMVars rows)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete calendar emission"
+  let type := ShareCommon.shareCommon (← inferType value)
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.OriginalReportEmissionRows
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "The funded cell ordinals and their original values on the reports of the registered reader."
 
 end Diagonal
 
@@ -299,7 +272,10 @@ private meta def fundingAtSourceMarker : MetaM Expr :=
     let found := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.reportedCandidateOnOriginalReports) inputs
     let readback := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.routeReadbackOnOriginalReports) inputs
     let selection ← SignedCalendarAt.certifyOnCheckedCalendar ``SignedCalendarAt.canonicalEntryOnOriginalSelection inputs calibrated
-    let writer ← nativeWriterOnCheckedRoutes checks
+    -- The writer takes the same route prefix through the selected pin.
+    -- Keep the checker and drop only its explicit entry-count argument.
+    let writerArgs := calibrated.pop.pop.push checks
+    let writer := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenNativeWriterOnOriginal) writerArgs
     let paid ← fundedAtOriginalChecks inputs calibrated
     let outcome := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.OriginalReportEmissionRows) inputs
     forallBoundedTelescope outcome (some 5) fun issued _ => do

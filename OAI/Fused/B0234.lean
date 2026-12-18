@@ -1,15 +1,12 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0224x1
+public import OAI.Grouped.G010
 public import OAI.Fused.B0023
-public import OAI.Fused.B0068
+public import OAI.Compact.P019
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Lean.Meta.Tactic.Apply
-public import OAI.Fused.B0095
-public import OAI.Fused.B0125
-public import OAI.Fused.B0096
 
 @[expose] public section
 

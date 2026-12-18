@@ -2,22 +2,20 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0108
-public import OAI.Fused.W0104b
-public import OAI.Fused.W0079
-public import OAI.Fused.B0360
+public import OAI.Grouped.G057
+public import OAI.Grouped.G056
+public import OAI.Grouped.G027
 public import Mathlib.Data.List.NodupEquivFin
-public import OAI.Fused.W0102
-public import OAI.Fused.W0098
-public import OAI.Fused.B0378x0
+public import OAI.Compact.P129
+public import OAI.Grouped.G037
 public import OAI.Fused.W0086
-public import OAI.Fused.W0040
-public import OAI.Fused.W0089b
-public import OAI.Fused.W0034b
-public import OAI.Fused.W0052a
-public import OAI.Fused.W0071
-public import OAI.Fused.W0100
-public import OAI.Computability.BorderVNP.PackedTerminalRoutingCapacity
-public import OAI.Computability.BorderVNP.PackedSelectedEpochOffset
+public import OAI.Grouped.G045
+public import OAI.Grouped.G054
+public import OAI.Grouped.G049
+public import OAI.Grouped.G050
+public import OAI.Compact.P132
+public import OAI.Grouped.G052
+public import OAI.Compact.P119
 public import OAI.Fused.B0076x4
 
 import all OAI.Fused.B0076x4

@@ -1,28 +1,23 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0081
-public import OAI.Fused.W0010
+public import OAI.Grouped.G053
+public import OAI.Grouped.G042
 public import OAI.Fused.W0082
-public import OAI.Fused.W0071
-public import OAI.Computability.BorderVNP.PackedSiteRecords
-public import OAI.Fused.W0089b
-public import OAI.Fused.W0049
-public import OAI.Fused.W0053
-public import OAI.Computability.BorderVNP.PackedBankPrivateScalarReplay
-public import OAI.Fused.W0041
-public import OAI.Fused.W0083
-public import OAI.Fused.W0060
-public import OAI.Fused.W0063
-public import OAI.Fused.W0035
-public import OAI.Fused.W0080
-public import OAI.Fused.B0107x0
+public import OAI.Grouped.G050
+public import OAI.Grouped.G041
+public import OAI.Grouped.G054
+public import OAI.Grouped.G048
+public import OAI.Grouped.G047
+public import OAI.Grouped.G044
+public import OAI.Grouped.G055
+public import OAI.Grouped.G051
+public import OAI.Grouped.G046
+public import OAI.Compact.P120
+public import OAI.Compact.P015
 public import OAI.Fused.W0078
-public import OAI.Fused.W0050
-public import OAI.Computability.BorderVNP.PackedTerminalRoutingFields
-public import OAI.Computability.BorderVNP.PackedHistoryNormalizedGrid
-public import OAI.Fused.B0360
-public import OAI.Computability.BorderVNP.PackedTerminalSewnHistory
+public import OAI.Grouped.G035
+public import OAI.Grouped.G027
 
 @[expose] public section
 
@@ -524,107 +519,6 @@ end OAI
 end
 
 
--- SOURCE OAI.Computability.BorderVNP.FiniteEvaluatorPublishedWriterSources
-section
-/-! # Signed scanner and declaration data on the actual published finite schedule -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace FiniteDiagonal.FieldRawLayout
-
-open Crossing _root_.OAI.Computability.BorderVNP.Cube Cube.Physical Cube.MeanChoice Cube.GroupWeights Cube.LabelIndex Cube.Tally
-open RoutingISA RoutingISA.LocalRow CubeHeaderInstall TeamContraction TeamContraction.JointHeader
-open VPVNP.BurstRAM Evaluator Transmission FiniteEvaluator
-open scoped Classical
-
-variable {D w : ℕ} {P : Type} [Fintype P] {bits : P → ℕ} {N : Network D P bits}
-    {F : Type*} [Field F] [Fintype F] {T : N.Tables F} {L : FieldPacketPlan N F} {S : FieldSiteDirectory N T}
-    (V : FieldRawLayout L S) (R header profile cells cables maxRows stride : ℕ)
-    {dirLayout : Packing.Directory.Layout} {pp lp : ℕ → ℕ × ℕ} {pins : Pins.Layout}
-    {pub : Arg → Word w} {slotted : Memory w} {base : ℕ}
-    {I : Type*} [Fintype I] {cell : I → Fin cells} {id : I ↪ ℕ} {sizes : I → ℕ}
-
-local notation "ar" => planArena L R header profile cells cables maxRows stride
-local notation "rows" => Packing.Directory.Layout.directory dirLayout pp lp
-local notation "initialRAM" => Packing.Directory.ISA.publish slotted (Fin.val (pub 0)) base rows
-
-variable (placement : SlottedWriter (planArena L R header profile cells cables maxRows stride) dirLayout pp lp pins pub slotted base cell id sizes)
-    (f : BroadcastFrame) (old : Fin 81 → Word w) (fresh gates outputs width off ell controls : ℕ)
-    (mac : TeamOpcode.Macros w 8) (reg : Bank w) (G : List Bool) (claims : List (List Bool)) (pad X : ℕ)
-    (rawDecl : L.Declaration)
-    (table : TableEntry L.dimension L.bitWidth L.copies L.alternatives L.supply → F)
-    (taskParams : SignedTaskArena.Parameters) (origin raw subtotal : ℕ)
-
-local notation3 (prettyPrint := false) "frame" => (pub 0).val
-local notation3 (prettyPrint := false) "index" => readCode (L.dimension+1) rawDecl.1
-local notation3 (prettyPrint := false) "axis" => Fin.ofNat (L.dimension+1) index
-local notation3 (prettyPrint := false) "decl" =>
-  (Prod.mk axis (fun (p : Sym2 (Fin L.alphabet)) (j : Fin (L.dimension+1)) => readCode ((ar).header.cap+1) (rawDecl.2 p j)))
-local notation3 (prettyPrint := false) "group" => declaredTeam ar decl L.label V.recv V.dataWidth R
-local notation "sch" => scheduleGroups L.dimension (selectorWidth L.dimension L.alternatives L.copies)
-local notation3 (prettyPrint := false) "task" => signedPlanArena L R header profile cells cables maxRows stride table taskParams
-local notation3 (prettyPrint := false) "prev" => PackedHistoryCircuit.routingExtension
-  ((signedPlanArena L R header profile cells cables maxRows stride table taskParams).extension raw f.team subtotal old)
-  dirLayout origin cables cells
-
-include placement
-
-set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 1800000 in
-/-- The complete schedule on an arbitrary raw finite declaration recovers the
-decoder and all operands of the field writer on its actual returned memory.
-The owner function comes from the finite packet's real labels and receiving rows. -/
-theorem published_writer_sources
-    (room : SignedPrep.PinnedRawInput («ar» := planArena L R header profile cells cables maxRows stride)
-      (D := dirLayout) (pp := pp) (lp := lp) (pub := pub) (slotted := slotted) (base := base)
-      f (PackedHistoryCircuit.routingExtension
-        ((signedPlanArena L R header profile cells cables maxRows stride table taskParams).extension raw f.team subtotal old)
-        dirLayout origin cables cells) fresh gates outputs width off ell controls G claims pad rawDecl R X)
-    (replay : (ar).ReplayRoom w (readings pub 0))
-    (number : L.Cell ≃ Fin (LabelIndex.layout frame (readings initialRAM)).cells)
-    (edgeOrd : N.CrossingEdge L.cell ↪ Fin (LabelIndex.layout frame (readings initialRAM)).cableCount)
-    (dataOrd : V.Operand ↪ Fin (LabelIndex.layout frame (readings initialRAM)).deliveryCount)
-    (traffic : RowPlacement (networkRows N L.cell V.recv V.dataWidth)
-      (fromTables (LabelIndex.layout frame (readings initialRAM)) (readings initialRAM) room.labels.endpoints)
-      number (edgeOrd.sumMap dataOrd))
-    (labels : L.label=meanPackedLabel N L.cell V.recv V.dataWidth
-      ((List.finRange (LabelIndex.layout frame (readings initialRAM)).cells).map number.symm)
-      L.dimension L.alphabet (by have h := room.alphabet; change 2 ≤ L.alphabet at h; omega))
-    (space : (task).after.packed ≤ 2^w) {es out after}
-    (running : Runs pub mac sch reg initialRAM es out after) :
-    ∃ selected : Returns (.seq LabelIndex.directoryProgram NativeIntervals.prepare) pub mac reg initialRAM,
-      let input := powerHeaderImage ar f.dst (readings selected.val.2.2)
-      let owner := (ar).receivingOwner frame axis R input
-      Nonempty (DeclarationReturn decl pub mac) ∧
-      ∃ H : WriterHistory L.dimension (selectorWidth L.dimension L.alternatives L.copies)
-          pub mac reg initialRAM es out after,
-        ReturnedWriters ar dirLayout pp lp owner decl group pins H ∧
-        SharedCubeWords task decl group f.team (readings pub) (readings H.sharedInput) (rows).length := by
-  obtain ⟨tr,next,selected,labelRun,_,_,source,full⟩ := V.field_schedule R header profile cells cables maxRows stride placement
-    f prev fresh gates outputs width off ell controls mac reg G claims pad X rawDecl room.boot room.geometry
-    room.frameSpace room.copied room.alphabet room.blocks room.bank room.arena room.labels room.cells room.teamCount
-    room.budget room.million room.scaled room.controlLow room.pointers room.processors room.payload room.fields
-    room.rawSpace room.records number edgeOrd dataOrd traffic labels
-  obtain ⟨_,H,written⟩ := full.2 running
-  obtain ⟨valid,parsed⟩ := DeclarationReturn.ofWriterHistory pub mac reg initialRAM ar G claims pad rawDecl f prev
-    fresh gates outputs width off ell room.boot room.geometry room.copied replay room.labels H
-  have same : axis = ⟨index,valid.1⟩ := Fin.ext (Nat.mod_eq_of_lt valid.1)
-  refine ⟨⟨(tr,next,selected),labelRun⟩,?_⟩
-  intro input owner
-  refine ⟨by rw [same]; exact parsed,H,written,?_⟩
-  exact H.shared_cube_words task old dirLayout origin cables cells raw f.team subtotal fresh G.length gates outputs width
-    off ell decl group written room.boot space room.frameSpace replay.axes controls f.team input source
-
-end FiniteDiagonal.FieldRawLayout
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
 -- SOURCE OAI.Computability.BorderVNP.FiniteEvaluatorPinnedRawInput
 section
 /-! # Computing the raw finite schedule inputs from the reached publication -/
@@ -991,181 +885,6 @@ theorem originalDescription_charged (positive : 0<(sh).sites) (base : RecordData
    originalDescriptionRows_payload compiled.machine bottom q dir count order base room⟩
 
 end PackedHistoryCircuit.TerminalCells
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.PackedTerminalCompiledNames
-section
-/-! # Original site selectors on the actual selected machine above the wired grid
-
-The bottom input is the physical grouped seed. The selected geometry
-compiler's own rectangular strides determine all retained port addresses.
-The immutable private-site selectors and the numeric names of both ends
-of each exterior cable are therefore fixed before the profile is supplied.
--/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule
-
-open Cover Crossing Shortening Shortening.Adaptive Shortening.PublicCapacity
-open BorderVNP.Epoch BorderVNP.Epoch.Round Packing Packing.DeckGrid TeamContraction
-open Diagonal.ExternalSew Diagonal.ExternalSew.GridHosts Diagonal.ExternalSew.RowTrace
-open EnrichedOuter EnrichedOuter.Boundary TerminalCells
-open scoped Classical BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-
-variable {D m : ℕ} [NeZero D] {K : Type} [Field K] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r t pins link inner n d copies w T : ℕ} {Edge : Type} (G : Wiring R r t pins link inner n Edge)
-    (order : Fin (tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2)))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    {budget : ℕ → ℕ} {cap : ℕ → ℕ → ℕ} {deep : S.floor+1+S.drop*T ≤ d+1}
-    (compiled : Compiled (fun _ : Fin (tileCount (Fintype.card (Cube D)) d) =>
-      copies*inputBlockWidth r n (Fintype.card (Cube D)) d) deep budget cap w)
-    (table : (seedBundle G (Fintype.card (Cube D)) d order position copies).Tables K)
-    (words : Pins S (d+1) (boundary S (d+1)) w 0 → Bool)
-    (good : Good budget 0 (seedState S G d order position copies table words))
-
-local notation "tiles" => tileCount (Fintype.card (Cube D)) d
-local notation "leaf" => (Subtype.mk (seedState S G d order position copies table words) good :
-  Admissible (Good (S:=S) (start:=d+1) (shape:=boundaryShape S (d+1)) (w:=w)
-    (bits:=fun _ : Fin (tileCount (Fintype.card (Cube D)) d) => copies*inputBlockWidth r n (Fintype.card (Cube D)) d) budget) 0)
-local notation "leaves" => repeatLeaf (fan S) leaf T
-local notation "off" => flatOffset (compiledOffset S (d+1)) T
-
-/-- On every true complete native histogram, the old-port pointer, original
-private selector and sewn endpoint name are simultaneously the same physical
-row. The immutable selectors only use public schedule data. -/
-theorem compiled_grid_names (count : (fan S)^T*copies = R+1)
-    (positive : 0<(boundaryShape S (d+1) T).sites)
-    (q : (compiled.machine.system.histories T le_rfl leaves).Index) :
-    let s := (state (S:=compiled.machine.system) T le_rfl leaves q).val
-    let L := (flattenPack T s.pack).layout
-    let h := attachedHosts G Fintype.card_pos count L
-    (∀ z : Fin ((fan S)^T) × Fin tiles, off z.1+z.2.val = (s.rows.site (L.attach z)).val) ∧
-    (∀ z : Fin ((fan S)^T) × Fin tiles, originalPins positive off (finProdFinEquiv z) = s.rows.site (L.attach z)) ∧
-    ∀ (u : Fin (R+1)) i, i<tiles → attachedName off copies u.val i = (s.rows.site (h.host (u,i))).val := by
-  intro s L h
-  have ids (z : Fin ((fan S)^T) × Fin tiles) :
-      (s.rows.site (L.attach z)).val = off z.1+z.2.val :=
-    compiledRepeated_gridRow compiled leaf (seedState_rows S G d order position copies table words).1 T le_rfl q z
-  exact ⟨fun z => (ids z).symm,fun z => originalPin_value positive off z _ (ids z).symm,
-    attached_name G Fintype.card_pos count L s.rows.site off ids⟩
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.PackedTerminalCompiledExport
-section
-/-! # Native geometry export of the selected outer machine above the true wired grid
-
-The original immutable description and exterior pointers are computed by
-the public schedule. The accepted histogram supplies the dynamic terminal
-routes, and its attached grouped ports identify all final cable endpoints.
--/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule
-
-open Cover Crossing Shortening Shortening.Adaptive Shortening.PublicCapacity Shortening.PreparedBins
-open BorderVNP.Epoch BorderVNP.Epoch.Round Packing TeamContraction
-open Diagonal.ExternalSew Diagonal.ExternalSew.GridHosts Diagonal.ExternalSew.RowTrace
-open EnrichedOuter EnrichedOuter.Boundary TerminalCells Inherited.WorkWords
-open VPVNP VPVNP.BurstRAM VPVNP.VerifierNetwork RoutingISA GeometryFrameEncoding DiagonalResidueRAM
-open scoped Classical BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-
-variable {D m : ℕ} [NeZero D] {K : Type} [Field K] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r t pins link inner n d copies w T : ℕ} {Edge : Type} (G : Wiring R r t pins link inner n Edge)
-    {budget : ℕ → ℕ} {cap : ℕ → ℕ → ℕ} {deep : S.floor+1+S.drop*T ≤ d+1}
-    (compiled : Compiled (fun _ : Fin (tileCount (Fintype.card (Cube D)) d) =>
-      copies*inputBlockWidth r n (Fintype.card (Cube D)) d) deep budget cap w)
-    (leaf : Admissible (Good (S:=S) (start:=d+1) (shape:=boundaryShape S (d+1)) (w:=w)
-      (bits:=fun _ : Fin (tileCount (Fintype.card (Cube D)) d) => copies*inputBlockWidth r n (Fintype.card (Cube D)) d)
-      budget) 0)
-    {X : Type} [Fintype X] (base : VerifierNetwork.Frame X (Boundary.Pins S (d+1) (boundary S (d+1)) w 0)) (x : X → Bool)
-    (baseValue : base.eval x = leaf.val.words)
-    (grid : ∀ i, (leaf.val.rows.site (leaf.val.pack.layout.attach i)).val = i.val)
-    {b C active reserve native o : ℕ}
-
-local notation "tileN" => tileCount (Fintype.card (Cube D)) d
-local notation "block" => inputBlockWidth r n (Fintype.card (Cube D)) d
-local notation "sh" => boundaryShape S (d+1) T
-local notation "leaves" => repeatLeaf (fan S) leaf T
-local notation "guess" => Slot (fan S) (Machine.Guess S (d+1) (fun _ _ => w)) T
-local notation "off" => flatOffset (compiledOffset S (d+1)) T
-local notation "Γ" => (X ⊕ Fin reserve) ⊕ Pins S (d+1) (boundaryShape S (d+1)) w T
-local notation "Z" => Wires (allowedMoves (Cube D) S.budget) (Fintype.card (Cube D))
-    (EnrichedOuter.depth S (d+1) T) (Shape.sites (boundaryShape S (d+1) T)) (Shape.edges (boundaryShape S (d+1) T)) w b
-
-include baseValue grid in
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1800000 in
-/-- All native row outputs for the true selected grid branch, with fixed
-source IDs and no separate field-correctness or endpoint oracle. -/
-theorem compiled_grid_export (count : (fan S)^T*copies = R+1)
-    (number : (Cube D → Deck (EnrichedOuter.depth S (d+1) T+1)) ≃ Fin C)
-    (positive : 0<(sh).sites) (vf : (sh).sites ≤ 2^w) (cf : C ≤ 2^b)
-    (blockPos : 0<block) (blockSmall : block≤link) (pw : copies*block<2^w) (hb : b≤w) (hw : w≤native)
-    (ord : guess ≃ Fin active) (fits : active ≤ reserve) (word : Fin reserve → Bool)
-    (aux : VerifierNetwork.Frame Γ (Fin (sh).sites × Fin w)) (rest : VerifierNetwork.Frame (Z ⊕ Bool) (Outputs o w))
-    (q : (compiled.machine.system.histories T le_rfl leaves).Index)
-    (selected : readProfile ord fits word = encode compiled.machine.codec T le_rfl leaves q)
-    {pub : Arg → Word native} {mac : TeamOpcode.Macros native 8} {bank after : Bank native}
-    {mem result : Memory native} {fresh dest clock : ℕ} {es : List (TeamRAM.Event native)} :
-    let s := (state (S:=compiled.machine.system) T le_rfl leaves q).val
-    let N := (flattenPack T s.pack).layout
-    let host := attachedHosts G Fintype.card_pos count N
-    let p : FieldExport.Params := ⟨R,r,G.program.length+t,link,block,tileN⟩
-    let hp : p.Valid := ⟨blockPos,blockSmall,gridRoom G Fintype.card_pos⟩
-    let original := originalPins (tiles:=tileN) positive off
-    let F := TerminalCells.fields (Move:=allowedMoves (Cube D) S.budget) (q:=Fintype.card (Cube D))
-      (d:=EnrichedOuter.depth S (d+1) T) (E:=(sh).edges) vf cf (groupRow (tiles:=tileN) off) (fun _ => copies*block)
-    let B := FieldExport.fields F p (attachedName off copies)
-    let src := FieldExport.withSewnFields (boundFrame (factorEnum D) number cf (VerifierNetwork.Frame.initial Sum.inr) aux)
-    let hist := compile compiled.machine.steps T le_rfl (repeatLeaf (fan S) base T)
-    let y := Sum.elim (Sum.elim x word) (fun j => hist.eval (Sum.elim x (readProfile ord fits word)) (.inl j))
-    let emit := terminalEmitter B hb original id rest src
-    ∀ size : N.Site → ℕ, Covers s.rows.site size aux y →
-    GeometryReturn pub mac bank mem fresh dest clock (emittedWords hist ord fits emit x word) es after result →
-      (∀ z : Fin ((fan S)^T) × Fin tileN, original (finProdFinEquiv z) = s.rows.site (N.attach z)) ∧
-      CellAddressPhysical.Represents (FieldExport.finalLayout p host)
-        (fun v => number (reduceMove (EnrichedOuter.depth S (d+1) T) (s.route.origin v))) size s.rows.site
-        (FieldExport.mergedEdges p hp s.rows.edge) finProdFinEquiv.toEmbedding B (src.eval y) ∧
-      RoutingISA.Runs pub mac GeometryAdvice.reconstruct bank mem es after result ∧ traceCost es ≤ clock ∧
-      RoutingOutputs.Image B original id (src.eval y) dest (readings result) ∧
-      (∀ i : Fin o, result (dest+((sh).edges+p.slots)*3+
-        RoutingOutputs.count ((sh).edges+p.slots) C ((fan S)^T*tileN) ((R+1)*tileN)+i.val) =
-        DiagonalResidueRAM.word native (ParseBatchSort.value fun j => rest.eval (src.eval y) (.inl (i,j)))) ∧
-      ∀ a < fresh, result a = mem a := by
-  intro s N host p hp original F B src hist y emit size covers run
-  have named (z : Fin ((fan S)^T) × Fin tileN) : (s.rows.site (N.attach z)).val = off z.1+z.2.val :=
-    compiledRepeated_gridRow compiled leaf grid T le_rfl q z
-  have orig (z : Fin ((fan S)^T) × Fin tileN) : original (finProdFinEquiv z) = s.rows.site (N.attach z) :=
-    originalPin_value positive off z _ (named z).symm
-  have labels := attached_name G Fintype.card_pos count N s.rows.site off named
-  have copiesPos : 0<copies := Nat.pos_of_ne_zero (fun h => by rw [h,Nat.mul_zero] at count; omega)
-  have blockFit : block < 2^w := (Nat.le_mul_of_pos_left _ copiesPos).trans_lt pw
-  exact ⟨orig,Machine.checked_sewn_image compiled.machine leaf base x baseValue number vf cf pw hb hw ord fits word
-    off aux q selected p hp blockFit (groupedLane G tileN Fintype.card_pos ((fan S)^T) copies count)
-    (attachedName off copies) original rest (fun z => (named z).symm) size covers host
-    (fun u i hi => (labels u i hi).trans (by rfl)) run⟩
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule
 
 end BorderVNP
 end Computability

@@ -1,17 +1,15 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0134
-public import OAI.Fused.B0074x0
+public import OAI.Compact.P011
+public import OAI.Compact.P013
 public import Mathlib.Tactic.DeriveFintype
-public import OAI.Fused.B0137
-public import OAI.Fused.B0080x4
+public import OAI.Compact.P017
 public import Mathlib.Data.List.FinRange
-public import OAI.Computability.VPVNP.RAMBitTranscript
-public import OAI.Fused.B0138
+public import OAI.Grouped.G002
 public import OAI.Fused.B0104
 public import Mathlib.Tactic.Linarith
-public import OAI.Fused.B0007x4
+public import OAI.Compact.P007
 
 @[expose] public section
 

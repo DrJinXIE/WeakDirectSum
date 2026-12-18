@@ -1,19 +1,17 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0173
-public import OAI.Fused.W0116
+public import OAI.Grouped.G072
+public import OAI.Grouped.G059
 public import OAI.Fused.W0156
-public import OAI.Fused.W0166
+public import OAI.Grouped.G061
 public import OAI.Fused.B0022
 public import OAI.Fused.W0174
 public import OAI.Fused.W0178
-public import OAI.Fused.W0175
-public import OAI.Fused.W0172
 public import OAI.Fused.W0167
 public import OAI.Fused.W0155
-public import OAI.Fused.W0147
-public import OAI.Fused.W0090
+public import OAI.Grouped.G066
+public import OAI.Compact.P118
 
 @[expose] public section
 
@@ -455,6 +453,7 @@ local notation3 (prettyPrint := false) "sz" => (S.pub 0).val
 local notation3 (prettyPrint := false) "chart(" u ")" => reportLayout t.before t.after sz (ctl(u)) t.p.parameters
   t.p.siteWidth t.p.bodyCap t.cube.stop
 
+section
 /-- Use the particular roster and opening stored by the recovered public
 candidate to continue its private report and full typed sparse-call return.
 The low sizes here come from the same native joint history, including branches
@@ -507,93 +506,12 @@ theorem ReturnedCandidateReports.finishOnPrefix {q : NativeAssignments.Routed (b
     proposed observed (tables(u)).ends (ctl(u)) (tables(u)).livePairs (d.teams*d.sites) d.entries b host hdr
     axis allocation frame copied prepared onPrefix (actual.space u).controlEnd rfl marks query guesses gates addresses
     memory patch locations extras roster ids⟩
-
-end RoutingISA.Evaluator.SignedPrep
-
-end BorderVNP
-end Computability
-end OAI
 end
 
-
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCandidateOriginalPrefixRun
-section
 /-! # The original selected finite report source at its literal returned prefix -/
 
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace RoutingISA.Evaluator.SignedPrep
-
-open Crossing _root_.OAI.Computability.BorderVNP.Cube Physical MeanChoice GroupWeights LabelIndex Tally
-open TeamContraction JointHeader LocalRow Transmission VPVNP.BurstRAM PackedHistoryCircuit
-open Packing.CellAddresses Packing.CellAddressCircuit Packing.CellAddressPhysical Packing.RoutingOutputs
-open VPVNP.VerifierNetwork Packing.Inherited Packing.BottomReports DiagonalTallyCellReports
-open DiagonalTallyAllocation ReportDirectory DiagonalResidueRAM FiniteEvaluator GeometryFrameEncoding
-open scoped Classical
-
-variable {D w R X : ℕ} {P A : Type} [Fintype P] [Fintype A] {bits : P → ℕ}
-    (N : Network D P bits) (t : SignedTaskArena.Layout) (cell : N.Site → Fin t.cube.cells)
-    (recv : A → Fin t.cube.cells) (size : A → ℕ) {d : Packing.Directory.Layout} {pp lp : ℕ → ℕ × ℕ}
-    {pub : Fin (R+1) → Arg → Word w} {mac : Fin (R+1) → TeamOpcode.Macros w 8}
-    {reg : Fin (R+1) → Bank w} {mem : Fin (R+1) → Memory w}
-    {initialBase receiving : ℕ} {pins : Fin (R+1) → Pins.Layout} {fields : (u : Fin (R+1)) → Pins.ProcessorFields (pins u)}
-    {f : Fin (R+1) → BroadcastFrame} {guess : Fin (R+1) → ℕ → Bool} {I : Type*} [Fintype I]
-    {resides : I → Fin t.cube.cells} {keyID : I ↪ ℕ} {sizes : I → ℕ}
-    {owner : ℕ → Fin (R+1)} {group : Fin t.cube.header.d → Fin (R+1)}
-    (raw : Broadcast t.cube.n t.cube.header.d t.cube.header.cap)
-    (site : ∀ u, CandidateSite (X:=X) t.cube d pp lp raw owner
-      (Prod.mk (Fin.ofNat (t.cube.n+1) (readCode (t.cube.n+1) raw.1))
-        (fun (p : Sym2 (Fin t.cube.header.d)) (j : Fin (t.cube.n+1)) => readCode (t.cube.header.cap+1) (raw.2 p j)))
-      group initialBase receiving (pins u) (fields u) (f u) (guess u) (pub u) (mac u) (reg u) (mem u)
-      resides keyID sizes N cell recv size)
-    (origin : Fin (R+1) → ℕ)
-local notation3 (prettyPrint := false) "base(" u ")" => (pub u 0).val
-local notation3 (prettyPrint := false) "tables(" u ")" => bases (origin u) t.cube.cables t.cube.cells d.entries
-local notation3 (prettyPrint := false) "ctl(" u ")" => controlsBase (origin u) t.cube.cables t.cube.cells d.entries (d.teams*d.sites)
-local notation3 (prettyPrint := false) "label" => meanPackedLabel N cell recv size (List.finRange t.cube.cells)
-  t.cube.n t.cube.header.d ((Nat.succ_pos 1).trans_le (site 0).input.alphabet)
-local notation3 (prettyPrint := false) "owns" => greedyOwner R t.cube.b t.cube.s label recv size
-variable {cb lb polyWord outputs ns np : ℕ} {σ : Type} [Fintype σ] (state : N.Site → Site)
-    (siteID : N.Site ↪ Fin ns) (edgeID : N.Edge ↪ Fin t.cube.cables) (portID : P ↪ Fin np)
-    (F : Fields ns t.cube.cables np t.cube.cells cb lb polyWord σ) {x : Fin (R+1) → σ → Bool}
-    (original : Fin d.entries → N.Site) (live : Fin (d.teams*d.sites) → P)
-    (host : Fin d.entries → Fin t.cube.cells) (hdr : Fin d.entries → BundleHeader)
-    (body factors : Fin d.entries → List CellSparse.Factor) (bank : Fin (R+1) → Fin d.entries → ℕ → Bool)
-    {b gap : ℕ} (slot : LiveBit N cell ↪ Slot t.cube.n t.cube.header.d t.cube.header.blocks (t.cube.h*t.cube.b))
-local notation3 (prettyPrint := false) "bodyAt(" u ")" => fun j : Fin d.entries => physicalBundle (hdr j) (body j) (factors j) (bank u j)
-local notation3 (prettyPrint := false) "frozen" => fun j : Fin d.entries => physicalBundle (hdr j) (body j) (factors j) (fun _ => false)
-local notation3 (prettyPrint := false) "key" => fun v : N.Site => (cell v).val
-local notation3 (prettyPrint := false) "aux" => fun v : N.Site => Site.size (state v)
-local notation3 (prettyPrint := false) "report(" u ")" => reportLayout t.before t.after (base(u)) (ctl(u)) t.p.parameters t.p.siteWidth t.p.bodyCap t.cube.stop
-local notation3 (prettyPrint := false) "source" => routedSourceReports t.cube N cell owns slot label (fun u => report(u))
-  host frozen (fun c => suppliedSize N key c) (fun c => guessedSize N key c+siteSize N key c aux)
-local notation3 (prettyPrint := false) "prog(" u ")" => t.openInputs (u).val (base(u)) (tables(u)).ends (ctl(u)) (tables(u)).livePairs
-  (d.teams*d.sites) d.entries b host hdr
-local notation3 (prettyPrint := false) "rows(" u ")" => t.controlRows (u).val (base(u)) (tables(u)).ends (ctl(u)) (tables(u)).livePairs (d.teams*d.sites)
-
-variable {ep : Fin (R+1) → Arg → Word w} {em : Fin (R+1) → TeamOpcode.Macros w 8}
-    {er : Fin (R+1) → Bank w} {out : Fin (R+1) → Memory w}
-    (counts : Fin (R+1) → ℕ → Fin t.p.report.gadgets → Fin t.p.report.countWidth → Bool)
-local notation3 (prettyPrint := false) "ret(" u ")" => OpenSuffix.hostImage (base(u)) (readings (out u))
-local notation3 (prettyPrint := false) "cs(" u ")" => directoryCells (t.bundleLayout (base(u)) (ctl(u)) d.entries)
-  (rows(u)) (report(u)) host (bodyAt(u)) (grouped (t.bundleLayout (base(u)) (ctl(u)) d.entries) host (bodyAt(u)) (ret(u))) (counts u)
-local notation3 (prettyPrint := false) "roster(" u "," c ")" => (Packing.BundleDirectory.sourceRows host (c).val).map (bodyAt(u))
-
-open CompactMachine CellMacro.Generator TeamContraction.JointHeader TeamContraction.ProcessorSlots
-open SignedTaskArena Physical.NativeLedger Physical.NativeAssignments
-
-set_option maxRecDepth 9000
-set_option maxHeartbeats 2200000
-set_option autoImplicit false
-
-variable {n : ℕ} (S : PositiveTeam t.id SparseExterior.driver n w) (pr : S.Prefix)
-local notation3 (prettyPrint := false) "V" => prefixVisits S pr
-local notation3 (prettyPrint := false) "sz" => (S.pub 0).val
-local notation3 (prettyPrint := false) "chart(" u ")" => reportLayout t.before t.after sz (ctl(u)) t.p.parameters
-  t.p.siteWidth t.p.bodyCap t.cube.stop
-
+section
 local notation3 (prettyPrint := false) "changeAt(" u "," h ")" =>
   congrArg (fun f => reportLayout t.before t.after f (ctl(u)) t.p.parameters t.p.siteWidth t.p.bodyCap t.cube.stop) h
 
@@ -645,6 +563,7 @@ theorem ReturnedCandidateReports.originalPrefixRun {q : NativeAssignments.Routed
     (r.atLayout (changeAt(u,fEq))) (r.assignmentsAtLayout (changeAt(u,fEq)) proposed) (startup nu)
     (header.withSubtotals cc) frame copied prepared axis allocation marks query guesses gates addresses
     observed patch locations extras roster ids
+end
 
 end RoutingISA.Evaluator.SignedPrep
 
@@ -1031,6 +950,7 @@ local notation3 (prettyPrint := false) "observedPath(" programs "," hidden ")" =
 set_option maxRecDepth 9000
 set_option maxHeartbeats 4000000
 
+section
 /-- Register the public writer and ordinary report/kernel continuation on one
 actually attained signed frame. Its public data, lookup deck, tally subtotal
 and owned return all come from the chosen site's chronological prefix. -/
@@ -1178,132 +1098,12 @@ theorem PreparationFrame.SelectedLookupSites.registerOriginalPrefix
     edgeID portID geom geometryInput original live reportHost hdr body factors slot builders agree q reports T pr
     snap charge tail chosen reached cube valid baseRoom values cubeRoom u teamCount sameReturn dest programs hidden
     gid ids fEq r proposed axis allocation marks query guesses gates addresses observed patch locations extras roster cap
-
-end TeamContraction
-
-end BorderVNP
-end Computability
-end OAI
 end
 
-
 -- SOURCE OAI.Computability.BorderVNP.DiagonalSelectedSourceIssuance
-section
 /-! # Issuing the original prefix from the selected frame's reached report operands -/
 
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace TeamContraction
-
-open VPVNP BurstRAM Diagonal.Layout Routing RoutingISA RoutingISA.Evaluator RoutingISA.Transmission RoutingISA.Evaluator.SignedPrep
-open BorderVNP.Cube Physical Physical.NativeAssignments Scatter Scatter.Assignment JointHeader PackedHistoryCircuit LocalRow Crossing
-open DiagonalTallyPacketEmit FiniteEvaluator
-open scoped BigOperators
-
-variable {R r t d link inner n w volume : ℕ} {Edge : Type} (G : Wiring R r t d link inner n Edge)
-    (skeleton : WireLayout (R+1) r link) (header : List Bool) (task : SignedTaskArena.Layout)
-    (D : Packing.Directory.Layout) (pp lp : ℕ → ℕ × ℕ)
-    (pin : Fin d → Bool) (guess : Fin (R+1) → ℕ → Bool) (dst ib hb sb : Fin (R+1) → ℕ)
-    (frame receivingBase : ℕ) (owner : ℕ → Fin (R+1)) (word : Broadcast task.cube.n task.cube.header.d task.cube.header.cap)
-    (pub : HeaderExterior skeleton header → Fin (R+1) → Arg → Word w)
-    (mac : HeaderExterior skeleton header → Fin (R+1) → TeamOpcode.Macros w 8)
-    (reg : HeaderExterior skeleton header → Fin (R+1) → Bank w) (mem : HeaderExterior skeleton header → Fin (R+1) → Memory w)
-    {I : Type*} [Fintype I] (host : I → Fin task.cube.cells) (key : I ↪ ℕ) (sizes : I → ℕ)
-    {dim : ℕ} {P A : Type} {bits : P → ℕ} [Fintype A] [Fintype P] (N : Network dim P bits) (cell : N.Site → Fin task.cube.cells)
-    (recv : A → Fin task.cube.cells) (amount : A → ℕ)
-
-variable (positive : 0<task.cube.header.d)
-open MotifBase MeanChoice GroupWeights
-open Packing.CellAddresses Packing.CellAddressCircuit Packing.CellAddressPhysical Packing.RoutingOutputs
-open Diagonal.ExternalSew.Fragments
-open Packing.BottomReports DiagonalTallyCellReports DiagonalTallyAllocation ReportDirectory
-open RoutingISA.CompactMachine CellMacro.Generator ProcessorSlots JointHeader Physical.NativeLedger
-open FiniteEvaluator Physical.NativeAssignments SignedTaskArena Packing.Inherited Packing.Inherited.Placement
-local notation3 (prettyPrint := false) "label" => meanPackedLabel N cell recv amount (List.finRange task.cube.cells)
-  task.cube.n task.cube.header.d positive
-
-set_option quotPrecheck false
-local notation "ar" => task.cube
-local notation3 (prettyPrint := false) "decl" => Prod.mk (Fin.ofNat (task.cube.n+1) (readCode (task.cube.n+1) word.1))
-  (fun (p : Sym2 (Fin task.cube.header.d)) (j : Fin (task.cube.n+1)) => readCode (task.cube.header.cap+1) (word.2 p j))
-local notation3 (prettyPrint := false) "grp" => declaredTeam ar decl label recv amount R
-local notation3 (prettyPrint := false) "own" => greedyOwner R task.cube.b task.cube.s label recv amount
-local notation "count" => (D.directory pp lp).length
-local notation "total" => count+task.cube.header.d.choose 2
-local notation "X" => HeaderExterior skeleton header
-local notation3 (prettyPrint := false) "PL" u => G.pinLayout u (ib u) (hb u) (sb u)
-local notation3 (prettyPrint := false) "BF" u => G.transferFrame u skeleton.header (dst u)
-
-variable (wire : WireLayout (R+1) r link) (same : wire.header=skeleton.header)
-local notation3 (prettyPrint := false) "back" => (HeaderExterior.changeLayout skeleton wire same header).symm
-
-
-set_option maxHeartbeats 1800000
-set_option maxRecDepth 7000
-
-local notation3 (prettyPrint := false) "atSite(" x "," u ")" => CandidateSite («X»:=volume) ar D pp lp word owner decl grp frame receivingBase
-    (PL u) (G.processorFields u pin (Subtype.val x) (ib u) (hb u) (sb u)) (BF u) (guess u) (pub x u) (mac x u)
-    (reg x u) (mem x u) host key sizes N cell recv amount
-
-open RoutingISA.SignedTaskArena Physical.NativeLedger RoutingISA.Evaluator.SignedPrep
-open DiagonalTallyCellReports
-
-variable (arena : StartupArena)
-    (headerData : PositiveFields task.cube.header.profile task.cube.n task.cube.header.d task.cube.header.cap
-      task.cube.teams task.dim w) (claim : Fin (task.cube.teams*task.dim*w) → Bool)
-    (previous : Fin 81 → VPVNP.BurstRAM.Word w) (origin fresh geomGates outputs field off ell literalCtl : ℕ)
-    (fixed : Routing.Block (R+1))
-    (F : PreparationFrame G wire task.cube (Prod.mk (Fin.ofNat (task.cube.n+1) (readCode (task.cube.n+1) word.1)) (fun (p : Sym2 (Fin task.cube.header.d)) (j : Fin (task.cube.n+1)) => readCode (task.cube.header.cap+1) (word.2 p j))) header pin (pub ∘ (HeaderExterior.changeLayout skeleton wire same header).symm) (mac ∘ (HeaderExterior.changeLayout skeleton wire same header).symm) (reg ∘ (HeaderExterior.changeLayout skeleton wire same header).symm) (mem ∘ (HeaderExterior.changeLayout skeleton wire same header).symm))
-    (origins : Fin (R+1) → ℕ)
-    {cb lb widthO outCount ns np : ℕ} {σ : Type} [Fintype σ] (progState : N.Site → Packing.Inherited.Site)
-    (siteID : N.Site ↪ Fin ns) (edgeID : N.Edge ↪ Fin task.cube.cables) (portID : P ↪ Fin np)
-    (geom : Fields ns task.cube.cables np task.cube.cells cb lb widthO σ)
-    (geometryInput : HeaderExterior wire header → Fin (R+1) → σ → Bool)
-    (original : Fin D.entries → N.Site) (live : Fin (D.teams*D.sites) → P)
-    (reportHost : Fin D.entries → Fin task.cube.cells) (hdr : Fin D.entries → BundleHeader)
-    (body factors : Fin D.entries → List CellSparse.Factor) {b gap : ℕ}
-    (slot : LiveBit N cell ↪ Slot task.cube.n task.cube.header.d task.cube.header.blocks (task.cube.h*task.cube.b))
-
-local notation3 (prettyPrint := false) "frozen" => fun j : Fin D.entries => physicalBundle (hdr j) (body j) (factors j) (fun _ => false)
-local notation3 (prettyPrint := false) "ctl(" u ")" => controlsBase (origins u) task.cube.cables task.cube.cells D.entries (D.teams*D.sites)
-local notation3 (prettyPrint := false) "report(" x "," u ")" => reportLayout task.before task.after x (ctl(u)) task.p.parameters task.p.siteWidth task.p.bodyCap task.cube.stop
-local notation3 (prettyPrint := false) "source" => routedSourceReports task.cube N cell own slot label
-  (fun u => report(frame,u)) reportHost frozen (fun c => suppliedSize N (fun v => (cell v).val) c)
-  (fun c => guessedSize N (fun v => (cell v).val) c+siteSize N (fun v => (cell v).val) c (fun v => ((progState v).size)))
-
-variable (builders : F.Builders fixed task.id (greedyOwner R task.cube.b task.cube.s (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive) recv amount)) (agree : F.SourceAgreement fixed (routedSourceReports task.cube N cell (greedyOwner R task.cube.b task.cube.s (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive) recv amount) slot (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive)
-    (fun u : Fin (R+1) => reportLayout task.before task.after frame (controlsBase (origins u) task.cube.cables task.cube.cells D.entries (D.teams*D.sites)) task.p.parameters task.p.siteWidth task.p.bodyCap task.cube.stop) reportHost (fun j : Fin D.entries => physicalBundle (hdr j) (body j) (factors j) (fun _ => false))
-    (fun c => suppliedSize N (fun v => (cell v).val) c) (fun c => guessedSize N (fun v => (cell v).val) c+siteSize N (fun v => (cell v).val) c (fun v => ((progState v).size)))) builders)
-  (q : {v : Declared task.cube (greedyOwner R task.cube.b task.cube.s (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive) recv amount) (Prod.mk (Fin.ofNat (task.cube.n+1) (readCode (task.cube.n+1) word.1)) (fun (p : Sym2 (Fin task.cube.header.d)) (j : Fin (task.cube.n+1)) => readCode (task.cube.header.cap+1) (word.2 p j))) // (routedSourceReports task.cube N cell (greedyOwner R task.cube.b task.cube.s (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive) recv amount) slot (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive)
-    (fun u : Fin (R+1) => reportLayout task.before task.after frame (controlsBase (origins u) task.cube.cables task.cube.cells D.entries (D.teams*D.sites)) task.p.parameters task.p.siteWidth task.p.bodyCap task.cube.stop) reportHost (fun j : Fin D.entries => physicalBundle (hdr j) (body j) (factors j) (fun _ => false))
-    (fun c => suppliedSize N (fun v => (cell v).val) c) (fun c => guessedSize N (fun v => (cell v).val) c+siteSize N (fun v => (cell v).val) c (fun v => ((progState v).size)))).pins v.val}) (reports : (routedSourceReports task.cube N cell (greedyOwner R task.cube.b task.cube.s (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive) recv amount) slot (meanPackedLabel N cell recv amount (List.finRange task.cube.cells) task.cube.n task.cube.header.d positive)
-    (fun u : Fin (R+1) => reportLayout task.before task.after frame (controlsBase (origins u) task.cube.cables task.cube.cells D.entries (D.teams*D.sites)) task.p.parameters task.p.siteWidth task.p.bodyCap task.cube.stop) reportHost (fun j : Fin D.entries => physicalBundle (hdr j) (body j) (factors j) (fun _ => false))
-    (fun c => suppliedSize N (fun v => (cell v).val) c) (fun c => guessedSize N (fun v => (cell v).val) c+siteSize N (fun v => (cell v).val) c (fun v => ((progState v).size)))).actual q.val.val)
-
-local notation3 (prettyPrint := false) "packet" => headerData.withSubtotals claim
-local notation3 (prettyPrint := false) "rawBase" => rawAddress arena task.cube.header.profile task.cube.n
-  task.cube.header.d task.cube.header.cap
-local notation3 (prettyPrint := false) "old(" u ")" => routingExtension (task.extension rawBase (Fin.val u) w previous)
-  D origin task.cube.cables task.cube.cells
-local notation3 (prettyPrint := false) "payload" => declaredWords ar own decl q.val
-local notation3 (prettyPrint := false) "replayed" => F.replay fixed payload
-local notation3 (prettyPrint := false) "full" => (F.sourceEquiv fixed source builders agree).symm ⟨q,reports⟩
-local notation3 (prettyPrint := false) "vis" => fun u => (visitsEquiv task.id ((pub ∘ back) full.1 u)
-  ((mac ∘ back) full.1 u) ((reg ∘ back) full.1 u) ((mem ∘ back) full.1 u)).symm (full.2 u)
-variable (T : PositiveTeam task.id SparseExterior.driver n w) (pr : T.Prefix)
-local notation3 (prettyPrint := false) "orig" => prefixVisits T pr
-local notation3 (prettyPrint := false) "fr" => (T.pub 0).val
-local notation3 (prettyPrint := false) "tables(" u ")" => bases (origins u) task.cube.cables task.cube.cells D.entries
-local notation3 (prettyPrint := false) "frameCast(" u "," h ")" => congrArg (fun v => report(v,u)) h
-local notation3 (prettyPrint := false) "ownedBy(" eqn ")" => (finCongr eqn) ∘ own q.val.val.1
-local notation3 (prettyPrint := false) "observedPath(" programs "," hidden ")" => rawPath N cell edgeID programs own q.val.val hidden
-
-set_option maxRecDepth 9000
-set_option maxHeartbeats 4000000
-
-
+section
 /-- Read the uncast source allocation, marked bits and report tape on the same
 physical layout that issued them. The selected site's public register gives the
 current processor frame when the decoded ownership return is identified. -/
@@ -1441,6 +1241,7 @@ theorem PreparationFrame.SelectedLookupSites.issueSourcePrefixAtFrame
     builders agree q reports T pr snap charge tail chosen reached cube valid baseRoom values cubeRoom u teamCount
     dest programs hidden gid ids atFrame r proposed axis allocated.1 allocated.2 query guesses gates addresses
     observed.some patch locations extras ⟨built,produced⟩ cap
+end
 
 end TeamContraction
 

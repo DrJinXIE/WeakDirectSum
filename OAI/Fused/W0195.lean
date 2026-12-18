@@ -1,21 +1,20 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0175
+public import OAI.Grouped.G072
 public import OAI.Fused.W0179
-public import OAI.Fused.W0173
-public import OAI.Fused.W0151
+public import OAI.Grouped.G067
 public import OAI.Fused.W0164
-public import OAI.Fused.W0161
+public import OAI.Grouped.G070
 public import OAI.Fused.W0181
 public import OAI.Fused.W0184
 public import OAI.Fused.W0153
-public import OAI.Fused.W0097
-public import OAI.Fused.W0158
-public import OAI.Fused.W0092
+public import OAI.Grouped.G058
+public import OAI.Grouped.G069
+public import OAI.Grouped.G056
 public import OAI.Fused.W0086
-public import OAI.Fused.W0148
-public import OAI.Fused.W0012
+public import OAI.Grouped.G066
+public import OAI.Grouped.G051
 
 @[expose] public section
 
@@ -541,31 +540,6 @@ theorem issuedReportFreeRoom :
     change 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+R*link≤k+1
     exact (Nat.le_add_right _ _).trans fit
   exact (Nat.mul_le_mul_left r source).trans ((ceilDiv_le_iff_le_mul (show 0<tiles by exact Fintype.card_pos)).mp le_rfl)
-
-/-- The actual report's supplied-count column is bounded by the original description
-slot on the selected signed wire history, including its reserved gap. -/
-theorem issuedPrivateAfter (out : ℕ → ℕ) (base : ℕ)
-    (counts : ∀ c : Fin cells,out (base+c.val)=suppliedSize net (B).cell c) (j : Fin (deliveries).entries) :
-    out (base+(privateRows j.val).1)+gap≤(privateRows j.val).2 :=
-  private_after_returned_supply net cell edge port deliveries original live gap out base counts j
-
-/-- Every canonical live entry, including one in an unused packet bin, reads the true
-supplied owner and the offset in this selected history's emitted physical directory. -/
-theorem issuedLivePlacement {levels ownerWidth word machineWord : ℕ} {σ : Type} [Fintype σ]
-    (fields : Fields (B).siteRows (B).edgeRows (B).portRows cells levels ownerWidth word σ)
-    (x : σ → Bool) (before after : ℕ → ℕ) (head base : ℕ)
-    (geom : Packing.CellAddressPhysical.Represents net cell (OAI.Computability.BorderVNP.Cube.Physical.NativeAssignments.placedSize net (B).programs) (B).siteID edge port fields x)
-    (ids : ∀ c,(fields.cells c).val=c.val)
-    (wordRoom : ∀ c,guessedSize net cell c+siteSize net cell c (OAI.Computability.BorderVNP.Cube.Physical.NativeAssignments.placedSize net (B).programs)+suppliedSize net cell c<2^word)
-    (image : Image fields ((B).siteID ∘ original) (port ∘ finProdFinEquiv.symm) x base before)
-    (run : (privateLayout head base (arena).cables cells (deliveries).entries desc gap).Image before (deliveries).entries after)
-    (room : (privateLayout head base (arena).cables cells (deliveries).entries desc gap).Fits machineWord before) :
-    LivePlacement net cell edge port liveRows := by
-  have census := plan.issuedReportCableCount p fit W position code sites edges ports table words good seeds free count pos num hp q
-    cube α ξ calibrated lit hd number parameters arenaBase profileBits
-  rw [←census] at run room
-  exact canonical_live_placement (r:=r) (w:=(G₁).program.length+(TeamContraction.cutWidth (k+1)+a)) (link:=link)
-    net cell edge port original gap (OAI.Computability.BorderVNP.Cube.Physical.NativeAssignments.placedSize net (B).programs) (B).siteID fields x geom ids wordRoom head base before after image run room
 
 /-- The team decoder for the original selected history is the greedy group owner that the
 native chooser computes at these very signed delivery widths. -/
@@ -1329,27 +1303,6 @@ local notation3 (prettyPrint := false) "issuedB" => plan.signedCoreDirectory p f
 local notation3 (prettyPrint := false) "cableCensus" =>
   (plan.signedReportArena_cables p fit W position code sites edges ports table words good seeds free count
     pos num hp q cube α ξ calibrated lit hd number parameters arenaBase profileBits).symm
-
-/-- The physical opening of the selected sparse cable table uses the issued
-slot of each crossing bit. Its owner labels are computed on the hardware's
-own transported row and receiver tables. -/
-theorem issuedOpeningSlots :
-    let hardware := (issuedB).edgeID.trans (finCongr cableCensus).toEmbedding
-    let rows := NativeDemands.rows net (issuedB).cell hardware (issuedB).portID deliveries original live gap
-    let recv := NativeDemands.receiver net (issuedB).cell hardware (issuedB).portID deliveries original live gap
-      (allRows).choose
-    let label := meanPackedLabel net (issuedB).cell recv (fun i : Fin rows.length => rows[i.val].width)
-      (List.finRange cells) cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd
-    let ord := NativeDemands.cableOrder net (issuedB).cell hardware
-    ∃ pack : ∀ g, load (cablePair ord (crossSrc net (issuedB).cell) (crossDst net (issuedB).cell) label)
-        (crossWidth net (issuedB).cell ∘ ord.symm) g ≤ (arena).header.blocks*(cube.h*cube.b),
-      packedSlotEmbedding net (issuedB).cell ord label (arena).header.blocks (cube.h*cube.b) pack = (issuedB).slot := by
-  let pack := plan.issuedReportPacking p fit W position code sites edges ports table words good free count hp q cube α ξ
-    calibrated lit hd number parameters arenaBase profileBits
-  exact NativeDemands.existsOpenedSlot_cast_cables net cell edge cableCensus port deliveries original live gap
-    (allRows).choose cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd (arena).header.blocks (cube.h*cube.b)
-    (issuedB).slot pack (plan.issuedReportSlot p fit W position code sites edges ports table words good seeds free count
-      pos num hp q cube α ξ calibrated lit hd number parameters arenaBase profileBits pack)
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 

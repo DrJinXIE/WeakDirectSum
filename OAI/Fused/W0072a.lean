@@ -1,17 +1,15 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Computability.BorderVNP.PackedFrozenRowCapacity
-public import OAI.Fused.W0049
+public import OAI.Grouped.G049
+public import OAI.Grouped.G048
 public import OAI.Fused.B0076x4
-public import OAI.Fused.W0053
-public import OAI.Fused.W0050
-public import OAI.Fused.W0051
+public import OAI.Grouped.G047
 public import OAI.Fused.W0030
-public import OAI.Fused.W0026b
-public import OAI.Fused.B0305x0
-public import OAI.Fused.W0045
-public import OAI.Fused.B0287x2
+public import OAI.Compact.P103
+public import OAI.Grouped.G017
+public import OAI.Grouped.G031
+public import OAI.Grouped.G001
 
 @[expose] public section
 

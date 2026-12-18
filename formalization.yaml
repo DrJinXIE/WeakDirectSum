@@ -141,13 +141,12 @@ review:
   status: "agent-reviewed"
   reviewers: ["OpenAI Codex (GPT-6)"]
   notes: >-
-    We compiled the Lean 4.36.0 sources locally in dependency order with
-    the pinned Mathlib revision. A separate Lean file imported Solution
-    and checked OMA.disproof against the explicit negation of the bound.
-    Lean reported only propext, Classical.choice and Quot.sound for the
-    main result, both intermediate theorems and matrix_spectral_plane.
-    These are local checks. Independent human review and the registry's
-    own verification remain outstanding.
+    Lean compiled all 340 proof modules from source into a fresh project
+    output directory, using the pinned Mathlib artifacts. The independent
+    specification and solution agree on the theorem type and tensor
+    definitions. The solution proves OMA.disproof and uses only propext,
+    Classical.choice and Quot.sound. Independent human review and registry
+    verification remain outstanding.
 
 alignment:
   namespace: "OMA"
@@ -157,13 +156,13 @@ alignment:
       module: "Solution"
       status: "proved"
       note: >-
-        The proof combines a reduction to a rectangular crossing bound
-        with a proof of that bound. If the block tensor had a short
-        decomposition, differentiation and restriction to one position
-        per block would give two pieces, each of matrix rank at most
-        k^84 across its designated cut. A common planar placement for
-        the two pairs of dimensions k^80 and k^39 rules this out for
-        sufficiently large k.
+        The local revision uses a shorter reduction for the same statement.
+        Differentiation, selection of distinct block indices and one common
+        linear projection reduce the conclusion to unbounded ratios of
+        crossing length to n^2 for the two dimensions n^2 and n. The planar
+        lower bound at dimensions k^80 and k^39 supplies this condition
+        by restriction and zero padding. The intermediate argument differs
+        from the saturation argument in the accompanying manuscript.
 
 acknowledgements: >-
   Jin Xie maintains the formalization under the GitHub account DrJinXIE.

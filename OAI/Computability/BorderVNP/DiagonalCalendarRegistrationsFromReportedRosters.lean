@@ -174,6 +174,12 @@ originalRegistrationTheorem SignedCalendarAt.originalRegistrationsFromReportedRo
     at [oper,values,hist,v.1,team,axis]
   have frame := originalCalibratedOperation% run through chargeFit using SignedCalendarAt.frozenSites_frame at [team]
   have planner := originalCalibratedOperation% run through chargeFit using SignedCalendarAt.frozenPlannerTask_eq at []
+  -- Use the same name for the number of cells as the concrete network snapshot.
+  conv_lhs at planner =>
+    arg 2
+    change CoverScale.sites (Epoch.Cube D) (EnrichedOuter.depth S
+      (CoverScale.initialDepth (Epoch.Cube D) (stretch b.ρ (l+1)) (l+1)-1+1)
+      (epochs scales.τ (l+1)))
   registerOriginalSource (exactNativeSourceIssuance% site, reached, identified, observation, roster, facts, axis, frame.symm, planner)
 
 end Diagonal

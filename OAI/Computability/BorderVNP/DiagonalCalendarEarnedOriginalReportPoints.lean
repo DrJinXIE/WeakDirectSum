@@ -11,16 +11,11 @@ public import OAI.Fused.W0249a
 public import OAI.Fused.W0220
 public import OAI.Computability.BorderVNP.DiagonalCalendarFundedDispatchOnOriginalReports
 public import OAI.Fused.W0228
-public import OAI.Fused.W0233
 public import OAI.Fused.W0244
 public import OAI.Fused.W0211
-public import OAI.Fused.W0233
 public import OAI.Fused.W0184
 public import OAI.Fused.W0226
-public import OAI.Fused.W0249a
-public import OAI.Fused.W0257p1
 public import OAI.Fused.W0249b
-public import OAI.Fused.W0190
 public import OAI.Computability.BorderVNP.DiagonalIssuedNetworkParameters
 public import OAI.Fused.B0357
 public import OAI.Computability.BorderVNP.DiagonalCalendarEmissionRowsOnOriginalReports
@@ -30,7 +25,6 @@ public import OAI.Fused.W0225
 public import OAI.Computability.BorderVNP.DiagonalCalendarWriterOnOriginalReports
 public import OAI.Fused.W0209
 public import OAI.Fused.W0218
-public import OAI.Fused.W0225
 public import OAI.Fused.W0191
 
 @[expose] public section
@@ -337,21 +331,38 @@ local elab "storedPointWitness% " report:ident : term <= expected => do
   let witness ← instantiateMVars <|
     mkApp2 (Lean.mkConst ``Nonempty.intro inhabited.getAppFn.constLevels!) site recorded
   if witness.hasMVar || witness.hasSorry then throwError "incomplete original stored report"
-  return ShareCommon.shareCommon witness
+  return ShareCommon.shareCommon' witness
 
+-- Quantify the same field and team as the stored family itself. Insert
+-- the header-size instance immediately before the concrete execution.
+open Lean Meta Elab Term Command in
 set_option maxRecDepth 23000 in
 set_option maxHeartbeats 24000000 in
-set_option cleanup.letToHave false in
-noncomputable def originalStoredPointRequirement
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed)
-    (f : nativeCheckedFieldType% (cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports))
-    (u : Fin (R₁+1)) : Prop :=
-  let _room := configuredHeader
-  Nonempty (cal.StoredReportPointOnOriginalInputs oper qpos position chart reader chargeFit values h reports f u)
+run_cmd liftTermElabM do
+  let field ← mkConstWithLevelParams ``SignedCalendarAt.StoredReportPointOnOriginalInputs
+  let value ← withLCtx {} {} <| forallBoundedTelescope (← inferType field) (some 54) fun args _ => do
+    unless args.size == 54 do throwError "unexpected stored field operands"
+    let find (key : Name) := do
+      let some i ← args.findIdxM? fun x => return (← x.fvarId!.getDecl).userName == key
+        | throwError "missing checked calendar parameter {key}"
+      return i
+    let op ← find `oper
+    let head := args[← find `header]!
+    let need ← mkAppM ``Fact #[← mkAppM ``LE.le #[mkNatLit 8,head]]
+    withLocalDecl `configuredHeader .instImplicit need fun cfg => do
+      let xs := (args.extract 0 op).push cfg ++ args.extract op 52
+      withLocalDeclD `f (← inferType args[52]!) fun f => do
+        withLocalDeclD `u ((← inferType args[53]!).replaceFVar args[52]! f) fun u => do
+          let point := mkAppN field (args.extract 0 52 ++ #[f,u])
+          let inhabited ← mkAppM ``Nonempty #[point]
+          mkLambdaFVars (xs ++ #[f,u]) inhabited
+  let value := ShareCommon.shareCommon (← instantiateMVars value)
+  if value.hasFVar || value.hasMVar || value.hasSorry then throwError "incomplete point predicate"
+  let type ← inferType value
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalStoredPointRequirement
+  addDecl (forceExpose := true) (.defnDecl {
+    name, type, value, levelParams := []
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 open Lean Meta Elab Term in
 /-- Reconnect the fresh calendar parameters to their section identifiers.
@@ -365,6 +376,17 @@ private meta def withOriginalSectionBinders {α : Type} (inputs : Array Expr) (e
     if let some uid := context.sectionVars.find? name then
       bound := bound.insert uid input
   withReader (fun ctx : Term.Context => {ctx with sectionFVars := bound}) execute
+
+open Lean Meta Elab Term in
+/-- Substitute the recorded local values in order. The closed proof reuses
+the expressions and no longer carries every inferred intermediate type. -/
+private meta def closeEarnedValues (locals : Array Expr) (result : Expr) : MetaM Expr := do
+  let mut values : Array Expr := #[]
+  for x in locals do
+    let some rhs := (← x.fvarId!.getDecl).value?
+      | throwError "expected a recorded original binding"
+    values := values.push (rhs.replaceFVars (locals.extract 0 values.size) values)
+  return result.replaceFVars locals values
 
 open Lean Meta Elab Term in
 /-- Elaborate the physical data under their original local definitions, then close
@@ -386,10 +408,10 @@ private meta partial def closeOriginalStoredBindings (syntaxTerm : Syntax) (expe
     synthesizeSyntheticMVarsNoPostponing
     let native ← instantiateMVars native
     if native.hasMVar || native.hasSorry then throwErrorAt syntaxTerm "incomplete result after the original bindings"
-    let actual ← mkLambdaFVars locals native (generalizeNondepLet := false)
+    let actual ← closeEarnedValues locals native
     let fn ← mkLambdaFVars parameters (compactOriginalProjections actual)
     if fn.hasFVar || fn.hasMVar || fn.hasSorry then throwErrorAt syntaxTerm "the closed proof retained an input"
-    return ShareCommon.shareCommon fn
+    return fn
 
 open Lean Meta Elab Command Term in
 /-- Bind the calibrated parameters and original physical field and team once.
@@ -410,11 +432,142 @@ local elab "originalStoredPointTheorem " target:ident " from " claim:ident " usi
       let value ← withOriginalSectionBinders inputs <| Term.withoutErrToSorry <|
         closeOriginalStoredBindings body point inputs #[]
       let type ← mkForallFVars inputs point
+      Lean.Meta.resetCache
       let (type,value) := ShareCommon.shareCommon' (type,value)
       unless !type.hasFVar && !value.hasFVar do throwError "an original operand escaped the calendar"
       addDecl (.thmDecl {name, levelParams := info.levelParams, type, value})
   addDeclarationRangesFromSyntax name source target
   addDocStringCore name "The issued report supplies its stored source and all funded facts at this original field and team."
+
+section
+open Lean Meta Elab Term
+
+-- Adapted from the original pretyped reader in OAI.Fused.W0110
+-- and its interpreter in OAI.Fused.W0108. See NOTICE and audit/.
+/-- Apply the same recorded operands as FundedNativeInputs.fill.
+An unapplied suffix may mention earlier binders. Instantiate those binders in
+one operation when a domain is needed or the next binder must be exposed. -/
+private meta partial def fillEarnedInputs (fn ty : Expr) (supplied : NameMap Syntax)
+    (cached : NameMap Expr) (hidden : FundedNativeInputs.Inputs)
+    (seenWriter : Bool := false) (data : Array Expr := #[]) (pending : Array Expr := #[]) :
+    TermElabM Expr := do
+  let (cursor, args) ← if ty.isForall then pure (ty, pending)
+    else do
+      let nextType ← whnf (ty.instantiateRev pending)
+      pure (nextType, #[])
+  let .forallE key domain rest bi := cursor | do
+    unless supplied.isEmpty do throwError "unused arguments at end of original funded reader"
+    synthesizeSyntheticMVarsNoPostponing
+    let native ← instantiateMVars (mkAppN fn data)
+    if native.hasMVar || native.hasSorry then throwError "incomplete original funded reader"
+    return native
+  let advance (value : Expr) (named : NameMap Syntax) :=
+    fillEarnedInputs fn rest named cached hidden (seenWriter || key == `I)
+      (data.push value) (args.push value)
+  if let some item := supplied.find? key then
+    if let some known := cached.find? key then
+      advance known (supplied.erase key)
+    else
+      advance (← elabTerm item (domain.instantiateRev args)) (supplied.erase key)
+  else if bi.isInstImplicit then
+    advance (if seenWriter then hidden.writerEnumeration else hidden.networkEnumeration) supplied
+  else if !bi.isExplicit then
+    advance (← FundedNativeInputs.findField hidden.values key) supplied
+  else
+    throwError "missing original input {key}"
+
+private meta def earnedPhysicalInputs :=
+  #[`repNet,`routingImage,`limit,`image,`rows,`scheduled,`observed₀,`writer,`keep]
+
+/-- These expressions name existing data. Dependent introductions and holes
+still need the original elaborator's expected type. -/
+private meta partial def earnedHasIndependentType (term : Syntax) : TermElabM Bool := do
+  if term.isOfKind ``Lean.Parser.Term.paren then return ← earnedHasIndependentType term[1]
+  if term.isOfKind ``Lean.Parser.Term.proj then return ← earnedHasIndependentType term[0]
+  if term.isIdent then
+    let name := term.getId
+    let ctx ← getLCtx
+    return (ctx.findFromUserName? name).isSome || (ctx.findFromUserName? name.getRoot).isSome
+  if term.isOfKind ``Lean.Parser.Term.app then
+    let fn := term[0]
+    let name := fn.getId.eraseMacroScopes
+    if fn.isIdent && #[`readings,`RoutingISA.readings,``RoutingISA.readings].contains name &&
+        term[1].getArgs.size == 1 then
+      return ← earnedHasIndependentType term[1][0]
+    return false
+  return #["issuedNetworkField%","capturedReportWidth%","issuedOpenBits%","issuedOpenHeader%"].contains
+    term[0].getAtomVal
+
+/-- Store the written positional arguments under their original parameter names.
+Only the explicit parameters consumed by the original call appear here. -/
+private meta def earnedNamePositions (head : Expr) (suppliedArgs : NameMap Syntax) (positions : Array Syntax) :
+    TermElabM (NameMap Syntax) := do
+  forallTelescopeReducing (← inferType head) fun binders _ => do
+    let mut named := suppliedArgs
+    let mut index := 0
+    let mut seen : NameSet := {}
+    for b in binders do
+      let decl ← b.fvarId!.getDecl
+      let key := decl.userName
+      if named.contains key && seen.contains key then throwError "ambiguous physical parameter {key}"
+      seen := seen.insert key
+      if decl.binderInfo.isExplicit && !named.contains key then
+        let some term := positions[index]? | throwError "missing original positional operand {key}"
+        named := named.insert key term
+        index := index+1
+    unless index == positions.size do throwError "unused positional operands for original source"
+    return named
+
+/-- Return the original nine data terms and every additional typed field which
+can be obtained directly from the written expression. -/
+private meta def earnedRecordedInputs (named : NameMap Syntax) : TermElabM (NameMap Expr) := do
+  let mut typed := {}
+  for key in earnedPhysicalInputs do
+    let some term := named.find? key | throwError "missing the original {key}"
+    typed := typed.insert key (← elabTerm term none)
+  for (key,term) in named.toList do
+    if !typed.contains key && (← earnedHasIndependentType term) then
+      let state ← saveState
+      try
+        let value ← withoutErrToSorry <| elabTerm term none
+        synthesizeSyntheticMVarsNoPostponing
+        let value ← instantiateMVars value
+        if value.hasMVar || value.hasSorry then state.restore
+        else typed := typed.insert key value
+      catch _ => state.restore
+  return typed
+
+/-- Assemble the original native reader using its recorded operand types.
+Explicitly dependent terms are elaborated at the reader's expected types. -/
+local elab "earnedTypedInputs% " call:term:max : term => do
+  let mut app := call.raw
+  while app.isOfKind ``Lean.Parser.Term.paren do app := app[1]
+  unless app.isOfKind ``Lean.Parser.Term.app do throwErrorAt call "expected an original funded reader application"
+  let head ← elabTerm app[0] none
+  let mut named : NameMap Syntax := {}
+  let mut pos := #[]
+  for term in app[1].getArgs do
+    if term.isOfKind ``Lean.Parser.Term.namedArgument then
+      let key := term[1].getId.eraseMacroScopes
+      if named.contains key then throwErrorAt term "repeated funded reader input {key}"
+      named := named.insert key term[3]
+    else pos := pos.push term
+  named ← earnedNamePositions head named pos
+  let typed ← earnedRecordedInputs named
+  let hidden ← FundedNativeInputs.fromEvidence typed
+  fillEarnedInputs head (← inferType head) named typed hidden
+
+/-- The supplied report observations all have the same original calendar
+and report inputs as the route check. Use those operands verbatim. -/
+local elab "earnedObservation% " checked:ident op:ident : term => do
+  let entry ← getLocalDeclFromUserName checked.getId
+  let some raw := entry.value? | throwError "expected the original route check"
+  let route := raw.consumeMData
+  unless route.isAppOf ``SignedCalendarAt.routeInputsOnOriginalReports do
+    throwError "unexpected source of the original route check"
+  let name ← realizeGlobalConstNoOverloadWithInfo op
+  let method ← mkConstWithLevelParams name
+  return mkAppN method route.getAppArgs
 
 set_option maxRecDepth 23000 in
 set_option maxHeartbeats 24000000 in
@@ -423,20 +576,20 @@ set_option Elab.async false in
 originalStoredPointTheorem SignedCalendarAt.existsStoredPointOnOriginalReports from originalStoredPointRequirement using
   let entries := frameEntries(values)
   let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let found := cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports
+  let found := earnedObservation% checks SignedCalendarAt.reportedCandidateOnOriginalReports
   let source := fundedSourceOfChecks% entries checks
   let earn := cal.frozenPrivateFunding oper.grid qpos position chart reader chargeFit oper.funding
   let prices := earn.2.2.2
   let clocks := prices.2.2
-  let physical := cal.fundedEmissionOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let markers := cal.fundedMarkersOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let sparseRows := cal.fundedEmissionRowsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let hosts := cal.fundedHostOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let ownerWords := cal.fundedOwnerWordsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let writer := cal.writerOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let geometry := cal.fundedGeometryOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let openFields := cal.fundedOpensOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let dispatch := cal.fundedDispatchOnOriginalReports oper qpos position chart reader chargeFit values h reports
+  let physical := earnedObservation% checks SignedCalendarAt.fundedEmissionOnOriginalReports
+  let markers := earnedObservation% checks SignedCalendarAt.fundedMarkersOnOriginalReports
+  let sparseRows := earnedObservation% checks SignedCalendarAt.fundedEmissionRowsOnOriginalReports
+  let hosts := earnedObservation% checks SignedCalendarAt.fundedHostOnOriginalReports
+  let ownerWords := earnedObservation% checks SignedCalendarAt.fundedOwnerWordsOnOriginalReports
+  let writer := earnedObservation% checks SignedCalendarAt.writerOnOriginalReports
+  let geometry := earnedObservation% checks SignedCalendarAt.fundedGeometryOnOriginalReports
+  let openFields := earnedObservation% checks SignedCalendarAt.fundedOpensOnOriginalReports
+  let dispatch := earnedObservation% checks SignedCalendarAt.fundedDispatchOnOriginalReports
   let small := cal.frozenArgumentScalars oper.grid qpos position chart reader chargeFit oper.routing
   let size := cal.frozenArgumentPublicationRoom oper.grid qpos position chart reader chargeFit oper.routing
   let directoryRoom := cal.frozenFundedDirectoryRoom oper.grid qpos position chart reader chargeFit oper.routing
@@ -486,7 +639,7 @@ originalStoredPointTheorem SignedCalendarAt.existsStoredPointOnOriginalReports f
   let paidHost := paidOriginalHost% hosts f u
   let nativeRow := originalDirectoryRows% (marked.1) (header*logWidth r₁ (l+1))
   let readerAtTeam := fundedReaderAt% source f u
-  let packet := compactIssuedInput% (originalFundedTypedInputs% (readerAtTeam (readings profileRAM)
+  let packet := compactIssuedInput% (earnedTypedInputs% (readerAtTeam (readings profileRAM)
     (issuedNetworkField% (net.1) edgeID) (issuedNetworkField% (net.1) portID)
     (issuedNetworkField% (net.1) F) (issuedNetworkField% (net.1) x)
     (issuedNetworkField% (net.1) aux) small.1 (initial₁).next
@@ -530,19 +683,29 @@ originalStoredPointTheorem SignedCalendarAt.existsStoredPointOnOriginalReports f
     traced.1 headerSize.1.symm g.directory
   storedPointWitness% report
 
+end
+
+-- The point theorem already fixes the physical operands and the same
+-- report family. Apply choice with those exact parameters.
+open Lean Meta Elab Term Command in
 set_option maxRecDepth 23000 in
 set_option maxHeartbeats 24000000 in
-include configuredHeader in
-/-- Choose the complete family of earned reports supplied by the original lookup service. -/
-noncomputable def SignedCalendarAt.earnedStoreOnOriginalReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) :
-    cal.StoredReportsAtOriginalInputs oper qpos position chart reader chargeFit values h reports :=
-  cal.storedReportsFromOriginalPoints oper qpos position chart reader chargeFit values h reports
-    (cal.existsStoredPointOnOriginalReports oper qpos position chart reader chargeFit values h reports)
+run_cmd liftTermElabM do
+  let point ← mkConstWithLevelParams ``SignedCalendarAt.existsStoredPointOnOriginalReports
+  let choose ← mkConstWithLevelParams ``SignedCalendarAt.storedReportsFromOriginalPoints
+  let value ← withLCtx {} {} <| forallBoundedTelescope (← inferType point) (some 53) fun xs _ => do
+    let some j ← xs.findIdxM? fun x => return (← x.fvarId!.getDecl).userName == `configuredHeader
+      | throwError "expected the header-size instance"
+    let rows := xs.extract 0 j ++ xs.extract (j+1) xs.size
+    mkLambdaFVars xs (mkAppN choose (rows.push (mkAppN point xs)))
+  let value := ShareCommon.shareCommon (← instantiateMVars value)
+  if value.hasFVar || value.hasMVar || value.hasSorry then throwError "incomplete report family"
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.earnedStoreOnOriginalReports
+  let type ← inferType value
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Choose the complete family of earned reports supplied by the original lookup service."
 
 end Diagonal
 

@@ -1,32 +1,25 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0107
+public import OAI.Compact.P132
 public import OAI.Fused.W0088
 public import OAI.Fused.B0357
-public import OAI.Fused.B0326
+public import OAI.Grouped.G025
 public import OAI.Fused.W0069
-public import OAI.Fused.W0092
-public import OAI.Fused.W0033
-public import OAI.Fused.W0079
+public import OAI.Grouped.G056
+public import OAI.Grouped.G048
 public import OAI.Fused.B0358
 public import OAI.Fused.B0342x1
-public import OAI.Fused.B0363x0
-public import OAI.Fused.W0075
-public import OAI.Fused.W0105
-public import OAI.Fused.W0077
-public import OAI.Fused.W0066
-public import OAI.Fused.W0049
-public import OAI.Fused.W0100
+public import OAI.Grouped.G026
+public import OAI.Grouped.G055
+public import OAI.Grouped.G058
+public import OAI.Grouped.G051
 public import OAI.Fused.W0099
 public import OAI.Fused.W0078
-public import OAI.Computability.BorderVNP.PackedBankSelectedWordRoom
-public import OAI.Fused.W0041
-public import OAI.Computability.BorderVNP.PackedFrozenHookSection
-public import OAI.Fused.W0064b
-public import OAI.Fused.W0101
-public import OAI.Fused.W0098
-public import OAI.Computability.BorderVNP.TeamProcessorLiteralScale
+public import OAI.Grouped.G044
+public import OAI.Grouped.G049
+public import OAI.Compact.P119
+public import OAI.Compact.P129
 
 @[expose] public section
 
@@ -103,86 +96,6 @@ theorem pointer_opaque (geo : RoutingOutputs.Image F (siteID ∘ host) (portID �
     ((place).owner before) own arena stride gap desc hd totals j address
 
 end CellPacketGeometry.History.Native.SignedFields
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.CellPacketGeometrySignedReceipt
-section
-/-! # The signed descriptor reads the original body received by the native processor -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace TeamContraction.ProcessorSlots
-
-open VPVNP BurstRAM RoutingISA RoutingISA.Transmission RoutingISA.Pins
-open CellSparse Packet CellPacketGeometry.History Packing Packing.Inherited Crossing
-open CellAddresses CellAddressCircuit CellAddressPhysical CellPacketGeometry.History.Native
-
-variable {pc reg k routines arity g R r w a d link n e : ℕ} {Q Γ : Type} [Fintype Q]
-variable (P : TeamOpcode.Program pc reg k routines) (lib : Fin routines → TeamSite.Macro Q Γ arity g)
-variable (S : SiteData R r reg k w a) (dir : Packing.Directory.Layout) (pack : Fin (R+1) → ReferencePacket w d)
-variable (boot geom : GeometryAdvice.Stripe) (bootBits geomBits : Fin (R+1) → List Bool)
-variable (header cap : ℕ) (fs : Fin dir.entries → List Factor) (tally : Fin dir.entries → List Bool)
-variable (fit : Fits P lib r w a R link n e) (pin : Fin d → Bool) (ext : Exterior R r link → Bool)
-variable (wire : Routing.WireLayout (R+1) r link) (lp : ℕ → ℕ × ℕ) (team : ℕ → Fin (R+1))
-variable (arena stride : ℕ) (H : Fin (R+1) → TeamHistory w) (ib hb sb : Fin (R+1) → ℕ)
-
-local notation3 "strings" => fun j : Fin dir.entries => Source.siteWithTally (description := dir.description) header cap (fs j) (tally j)
-local notation "start" => freeStart P lib r w n
-local notation3 "wired" => wiring P lib (S.joint dir start pack boot geom bootBits geomBits strings) d link n e fit
-local notation3 "PL" => fun u => Wiring.pinLayout (wired) u (ib u) (hb u) (sb u)
-
-variable {D sites edges ports C levels ownerBits L : ℕ} {Port σ O : Type} [Fintype Port] [Fintype σ] {bits : Port → ℕ}
-    (N : Network D Port bits) (cell : N.Site → Fin C) (state : N.Site → Site)
-    (sid : N.Site ↪ Fin sites) (edgeID : N.Edge ↪ Fin edges) (portID : Port ↪ Fin ports)
-    (F : Fields sites edges ports C levels ownerBits w σ) (x : σ → Bool)
-    (physical : Represents N cell (fun v => (state v).size) sid edgeID portID F x)
-    (codes : ∀ c, (F.cells c).val=c.val)
-    (sizeFit : ∀ c, guessedSize N cell c+siteSize N cell c (fun v => (state v).size)+suppliedSize N cell c<2^w)
-    (boxes : Fin sites → List (Source.Box O)) (entry : Fin dir.entries → Fin sites)
-    (host : Fin dir.entries → N.Site) (hosts : ∀ i, entry i=sid (host i))
-    (live : Fin L → Port) (frame origin gap digits : ℕ) (before placed : ℕ → ℕ)
-
-local notation3 "l" => RoutingOutputs.privateLayout frame origin edges C dir.entries dir.description gap
-local notation3 "pp" => Packing.Directory.ISA.placement placed (l).raw
-
-include physical codes sizeFit hosts in
-/-- The original pointer pin of the shared signed frame addresses the received
-private literal at the correct host team. Network geometry supplies the owning
-cell and the complete preceding bank width. -/
-theorem joint_signedPointer_delivered
-    (geo : RoutingOutputs.Image F (sid ∘ host) (portID ∘ live) x origin before)
-    (image : (l).Image before dir.entries placed) (placedFit : (l).Fits w before)
-    (delivery : ReturnedDelivery (wired) pin ext wire dir (pp) lp team arena stride H PL)
-    (jointRoom : JointRoom dir start a boot geom) (teams : dir.teams=R+1)
-    (tail : 0 < dir.literal/2) (short : dir.description ≤ dir.literal/2)
-    (volume : dir.entries*dir.description ≤ dir.teams*dir.processors*(dir.literal/2))
-    (j : Fin dir.entries) (bodyRoom : (Source.boxBody (fs j)).length ≤ cap)
-    (tallyRoom : header+cap+(tally j).length ≤ dir.description)
-    (address : opaquePointer (fun c => arena+c*stride) (fun c => before ((l).supplied+c))
-      ((l).owner before) gap dir.description j < 2^w) :
-    Source.Delivered (description := dir.description) (readings (H (team (cell (host j)).val)).history.val.2.2)
-      (ParseBatchSort.value fun b => (SignedFields.frame F boxes entry arena stride gap dir.description g digits).eval
-        x (.inr j,b)) header (fs j) := by
-  have facts := geo.placed N cell (fun v => (state v).size) sid edgeID portID F physical codes sizeFit host live origin before
-  have owns : (l).owner before j.val = (cell (host j)).val := by
-    simpa only [RoutingOutputs.privateLayout,PrivatePlacement.Layout.owner,Packing.Directory.ISA.placement,
-      Nat.mul_comm j.val 2] using congrArg Prod.fst (facts.1 j)
-  rw [SignedFields.pointer_opaque F N cell (fun v => (state v).size) sid edgeID portID physical codes sizeFit
-    boxes entry host hosts live frame origin arena stride gap dir.description before g digits geo placedFit j address]
-  have sent := joint_opaquePointer_delivered P lib S dir pack boot geom bootBits geomBits header cap fs tally fit pin ext wire
-    lp team arena stride H ib hb sb (l) before placed image placedFit rfl rfl delivery jointRoom teams tail short volume
-    j bodyRoom tallyRoom
-  rw [owns] at sent
-  exact sent
-
-end TeamContraction.ProcessorSlots
 
 end BorderVNP
 end Computability
@@ -943,65 +856,6 @@ theorem ChosenReader.frozenSignedData_frontOperands (u : Fin (R+1)) :
   exact ⟨reader.packetAt_length _,size,rfl,rfl,rfl,rfl⟩
 
 end Diagonal
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.PackedBankOuterInnerCaps
-section
-/-! # A single tile budget for all attained inner nodes of the outer history -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized
-
-open Crossing Cover Epoch Epoch.Round Shortening Shortening.Adaptive Packing Packing.Inherited InheritedBank PhysicalEpochs
-open scoped Classical BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-set_option maxHeartbeats 2200000
-
-variable {D m : ℕ} [NeZero D] {K : Type} [Field K] {e : PaidIdentity K D m} (S : SiteSchedule e)
-
-namespace EnrichedOuter.Machine
-
-universe u
-
-variable {S} {P : Type} [Fintype P] {bits : P → ℕ} {start T : ℕ} {shape : ℕ → PublicCapacity.Shape}
-    {W : ℕ → Type} [∀ j, Fintype (W j)] {good : ∀ t, State S start P bits shape W t → Prop}
-    {deep : S.floor+1+S.drop*T ≤ start} {V : ℕ → ℕ → Type} [∀ t i, Fintype (V t i)] {w : ℕ → ℕ → ℕ}
-    (M : Machine.{0,u} deep good V w) (rows : ∀ n hn, (M n hn).F.SiteRows) (number : e.Entry → ℕ)
-    (bottom : Admissible good 0) (base : Site.Programs bottom.val.pack.layout)
-    (t : ℕ) (ht : t<T) (ord : Fin (fan S) → (packHistory bottom M.epoch t).Index)
-
-local notation3 "children" => fun j => (packHistory bottom M.epoch t).term (ord j)
-local notation3 "old" => fun j => M.historyPrivatePrograms rows number bottom base t ht.le (ord j)
-
-/-- The complete outer horizon bounds every genuine stored node on any of its
-intermediate histograms, including the original subdivisions at inner depth zero. -/
-theorem partialPrivatePrograms_bankWithin_outer (ex : Bool) (B : ℕ) (hbase : SiteCap bottom.val.route base.bankFields ex B)
-    (n : ℕ) (hn : n≤S.rounds) (pick : Fin (S.fanIn^n) → Fin (fan S))
-    (q : (M t ht).F.FlatHist n hn (((M t ht).run children).flat ∘ pick)) :
-    let E := M t ht
-    let pr := E.partialPrivatePrograms (rows t ht) number children old n hn pick q
-    RecordsWithin (E.F.flatPack n hn ((E.run children).flat ∘ pick) q) pr.bankFields ex (S.publicProgramFactor^T*B) := by
-  intro E pr tile
-  let childB := S.publicProgramFactor^t*B
-  have caps (i : Fin (fan S)) : SiteCap (children i).val.route (old i).bankFields ex childB :=
-    M.historyPrivatePrograms_bankCap rows number bottom base ex B hbase t ht.le (ord i)
-  have actual := E.partialPrivatePrograms_bankWithin (rows t ht) number children old ex childB caps n hn pick q tile
-  have pos : 0 < S.publicProgramFactor := by unfold SiteSchedule.publicProgramFactor SiteSchedule.bankRecordFactor epochRecordFactor; positivity
-  apply (actual.trans (S.partialProgramFactor_le n hn childB)).trans
-  change S.publicProgramFactor*(S.publicProgramFactor^t*B) ≤ S.publicProgramFactor^T*B
-  rw [←Nat.mul_assoc,←pow_succ']
-  exact Nat.mul_le_mul_right B (Nat.pow_le_pow_right pos (Nat.succ_le_of_lt ht))
-
-end EnrichedOuter.Machine
-end PackedHistoryCircuit.Normalized
 
 end BorderVNP
 end Computability

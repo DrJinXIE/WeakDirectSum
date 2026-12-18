@@ -7,15 +7,14 @@ public import OAI.Fused.W0216
 public import OAI.Fused.W0203
 public import OAI.Fused.W0206
 public import OAI.Fused.W0213
-public import OAI.Fused.W0177
+public import OAI.Grouped.G071
 public import OAI.Fused.W0212
 public import OAI.Fused.W0198
-public import OAI.Fused.W0035
-public import OAI.Fused.W0165
+public import OAI.Grouped.G046
+public import OAI.Grouped.G068
 public import OAI.Fused.W0144
-public import OAI.Fused.W0154
 public import OAI.Fused.W0214
-public import OAI.Fused.B0374x0
+public import OAI.Grouped.G037
 public import OAI.Fused.W0190
 public import OAI.Fused.W0195
 public import OAI.Fused.W0178
@@ -256,6 +255,16 @@ open RoutingISA.Evaluator.SignedPrep
 
 set_option cleanup.letToHave false
 set_option maxRecDepth 20000
+-- The checked route has already fixed every implicit frame parameter.
+-- Assemble the four remaining explicit arguments without inferring them again.
+local elab "readbackAtFrame% " fn:term:max evidence:term:max q:term:max proposal:term:max u:term:max : term => do
+  let app ← Lean.Elab.Term.elabTerm fn none
+  let proof ← Lean.Elab.Term.elabTerm evidence none
+  let who ← Lean.Elab.Term.elabTerm q none
+  let rows ← Lean.Elab.Term.elabTerm proposal none
+  let slot ← Lean.Elab.Term.elabTerm u none
+  return Lean.mkApp4 app proof who rows slot
+
 set_option maxHeartbeats 200000
 
 /-- Every checked calendar route, on those same installed frames, gives
@@ -270,8 +279,8 @@ noncomputable def SignedCalendarAt.frozenSourceViewOnInputs
     (q : {v // ((sources(values,hist)) registeredFrames).pins v})
     (proposal : ((sources(values,hist)) registeredFrames).actual q.val) (u : Fin (R₁+1)) :
     TeamContraction.UniformOwnedReadback w₁ :=
-  checked.sites.uniformOwnedReadback (physical:=registeredFrames) planner₁ (sources(values,hist))
-    (cal.frozenSites_frames oper.grid qpos position chart reader chargeFit)
+  readbackAtFrame% (checked.sites.uniformOwnedReadback (physical:=registeredFrames) planner₁ (sources(values,hist))
+    (cal.frozenSites_frames oper.grid qpos position chart reader chargeFit))
     (cal.frozenRouteAllowedForOwner oper.grid qpos position chart reader chargeFit values hist) q proposal u
 
 end Diagonal

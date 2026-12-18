@@ -3,13 +3,12 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0120
 public import OAI.Fused.W0152
-public import OAI.Fused.W0133
-public import OAI.Fused.W0132
-public import OAI.Fused.W0102
-public import OAI.Fused.W0024
+public import OAI.Compact.P136
+public import OAI.Grouped.G057
+public import OAI.Grouped.G038
 public import OAI.Fused.W0136
-public import OAI.Fused.W0093
-public import OAI.Fused.W0050
+public import OAI.Grouped.G058
+public import OAI.Grouped.G048
 public import OAI.Fused.W0124
 public import OAI.Fused.W0069
 

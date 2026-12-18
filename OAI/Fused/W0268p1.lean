@@ -22,74 +22,47 @@ namespace Computability
 namespace BorderVNP
 
 namespace Diagonal
-
-open Diagonal.ExternalSew Cover Packing Packing.DeckGrid Crossing Branch Epoch PackedHistoryCircuit
-open PackedHistoryCircuit.Normalized SelectedSchedule EnrichedOuter TeamScales TeamContraction ProcessorSlots
-open VPVNP ParseBatch ParseBatchVerifier Prewire VPVNP.ParseGrammar
-open FieldProcessor RoutingISA RoutingISA.Evaluator RoutingISA.Transmission
-open GeometryAdvice GeometryFrameEncoding RoutingISA.Pins VPVNP.BurstRAM RoutingISA.CompactMachine TeamSite
-open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins
-open Diagonal.ExternalSew GridHosts
-open scoped Classical BorderVNP.Epoch.Cube
-
-open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round
-open ResidueIndex ResidueBox
-attribute [local instance] portFintype
-attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
-  FieldProcessor.freeWidth Fintype.equivFin
-set_option maxRecDepth 8200
-set_option maxHeartbeats 9000000
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
-variable (oper : FrozenExecutionAt cube b φ q adv c charge header (hm:=hm) (l+1)) (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-variable [Fact (8 ≤ header)]
-
 abbrev inputOf_W0268p1 {α : Sort*} {β : α → Sort*} (_ : (x : α) → β x) := α
 
-local notation3 (prettyPrint := false) "sourceOnReports" =>
-  cal.fundedGeometryOnOriginalReports oper qpos position chart reader chargeFit
+open Lean Meta Elab Term
+set_option maxRecDepth 24000
+set_option maxHeartbeats 24000000
 
-open Lean Meta Elab Term in
-local elab "packetAtStoredSite%" issuer:ident placement:ident field:ident team:ident original:term:max : term => do
-  let ii ← elabTerm issuer none
-  let place ← elabTerm placement none
-  let f ← elabTerm field none
-  let u ← elabTerm team none
-  let chosen ← elabTerm original none
-  let hist := mkProj ``Sigma 0 (mkProj ``Sigma 1 f)
-  SignedCalendarAt.originalStoredPacketValue ii (mkApp place hist) f u chosen
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 24000000 in
-set_option cleanup.letToHave false in
-/-- Each stored report itself supplies the sparse native call, the original owner
-and logical reads, and the saved placement used by the calibrated acquisition. -/
-noncomputable def SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs
-    (values : inputOf_W0268p1 (sourceOnReports)) (h : inputOf_W0268p1 ((sourceOnReports) values))
-    (reports : inputOf_W0268p1 ((sourceOnReports) values h))
-    (stored : cal.StoredReportsAtOriginalInputs oper qpos position chart reader chargeFit values h reports) :
-    inputOf_W0268p1 (cal.suppliedOnOriginalReports oper qpos position chart reader chargeFit values h reports) :=
-  let issuer := cal.suppliedOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let placement := cal.frozenOriginalPlacement_iff oper.grid qpos position chart reader chargeFit values
-  fun f u => packetAtStoredSite% issuer placement f u (stored f u)
+-- The stored family already fixes the field, pin, and report telescope.
+-- Preserve its declarations and use the local input abbreviation in the
+-- public signature. Take each packet from the issuer on those very inputs.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let family ← mkConstWithLevelParams ``SignedCalendarAt.StoredReportsAtOriginalInputs
+  let scope := (← inferType family).replace fun e => do
+    if e.isConstOf ``inputOf_W0268p0 then some (mkConst ``inputOf_W0268p1 e.constLevels!)
+    else none
+  let (type,value) ← forallTelescope scope fun xs _ => do
+    unless xs.size == 52 do throwError "unexpected stored report telescope"
+    let issuer := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.suppliedOnOriginalReports) xs
+    let grid ← mkProjection xs[39]! `grid
+    let placement := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenOriginalPlacement_iff)
+      ((xs.extract 0 50).set! 39 grid)
+    let .forallE arg packets codomain kind ← whnf (← inferType issuer) |
+      throwError "expected a family of native packets"
+    let domainLevel ← getLevel packets
+    let codomainLevel ← withLocalDeclD arg packets fun x => getLevel (codomain.instantiate1 x)
+    let cod := mkLambda arg kind packets codomain
+    let target := mkApp3 (mkConst ``inputOf_W0268p1 [domainLevel,codomainLevel]) packets cod issuer
+    withLocalDeclD `stored (mkAppN family xs) fun stored => do
+      let result ← forallBoundedTelescope packets (some 2) fun args _ => do
+        let #[f,u] := args | throwError "missing stored field and team"
+        let hist := mkProj ``Sigma 0 (mkProj ``Sigma 1 f)
+        let site ← SignedCalendarAt.originalStoredPacketValue issuer (mkApp placement hist) f u
+          (mkAppN stored args)
+        mkLambdaFVars args site
+      let inputs := xs.push stored
+      return (← mkForallFVars inputs target, ← mkLambdaFVars inputs result)
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs
+  let shared := ShareCommon.shareCommon' #[type,value]
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := shared[0]!, value := shared[1]!
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Each stored report itself supplies the sparse native call, the original owner and logical reads, and the saved placement used by the calibrated acquisition."
 
 end Diagonal
 
@@ -120,17 +93,22 @@ private meta def receivedStoredNative : MetaM Expr := do
 set_option maxRecDepth 26000
 set_option maxHeartbeats 18000000
 
-local elab "nativeOfTheSuppliedStoredReport%" : term => do inferType (← receivedStoredNative)
 
-/-- Equality to the native launch in the same stored physical report
-for each choice of the original field tuple and team. -/
-abbrev NativeAtTheOriginalStoredInputs : Prop := nativeOfTheSuppliedStoredReport%
+-- Build the equality only once. In particular, its left and right sides
+-- use the same stored field and team at the original launch.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let proof := ShareCommon.shareCommon (← receivedStoredNative)
+  let statement := ShareCommon.shareCommon (← inferType proof)
+  let signature := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.NativeAtTheOriginalStoredInputs
+  addDecl (forceExpose := true) (.defnDecl {
+    name := signature, levelParams := [], type := mkSort .zero, value := statement
+    hints := .abbrev, safety := .safe })
+  addDocStringCore signature "Equality to the native launch in the same stored physical report for each choice of the original field tuple and team."
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs_native
+  addDecl (.thmDecl {name, levelParams := [], type := mkConst signature, value := proof})
+  addDocStringCore name "The physical packet retains the native call actually issued in its source report."
 
-/-- The physical packet retains the native call actually issued in its source report. -/
-theorem siteDataOnStoredReportsAtOriginalInputs_native : NativeAtTheOriginalStoredInputs := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← receivedStoredNative)
-    Lean.Elab.Tactic.replaceMainGoal []
+attribute [reducible] NativeAtTheOriginalStoredInputs
 
 end Diagonal.SignedCalendarAt
 
@@ -288,16 +266,20 @@ private meta def registrationRoster (sites : Expr) : MetaM Expr := do
           mkLambdaFVars team (← rosterOfStoredSite (mkAppN atTeam team) site)
       mkLambdaFVars (all ++ measured) final
 
-local elab "storedRegistrationRoster%" : term => do
+
+-- Record the roster with the universe of its own dependent type.
+run_cmd Lean.Elab.Command.liftTermElabM do
   let sites ← mkConstWithLevelParams ``SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs
-  let value ← registrationRoster sites
-  let type ← inferType value
+  let value := ShareCommon.shareCommon (← registrationRoster sites)
+  let type := ShareCommon.shareCommon (← inferType value)
   let level ← getLevel type
   let domain := mkSort level
   let family := mkLambda `T .default domain (.bvar 0)
-  return mkApp4 (mkConst ``PSigma.mk [level.succ, level]) domain family type value
-
-noncomputable def originalStoredRoster : (R : Sort _) ×' R := storedRegistrationRoster%
+  let packet := mkApp4 (mkConst ``PSigma.mk [level.succ, level]) domain family type value
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalStoredRoster
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ← inferType packet, value := packet
+    hints := .regular (getMaxHeight (← getEnv) packet + 1), safety := .safe })
 
 /-- At every original field and team, the report retained by the stored family
 supplies the supported roster for the continuation measured on its own native sites. -/
@@ -322,91 +304,37 @@ namespace BorderVNP
 
 namespace Diagonal
 
-open Diagonal.ExternalSew Cover Packing Packing.DeckGrid Crossing Branch Epoch PackedHistoryCircuit
-open PackedHistoryCircuit.Normalized SelectedSchedule EnrichedOuter TeamScales TeamContraction ProcessorSlots
-open VPVNP ParseBatch ParseBatchVerifier Prewire VPVNP.ParseGrammar
-open FieldProcessor RoutingISA RoutingISA.Evaluator RoutingISA.Transmission
-open GeometryAdvice GeometryFrameEncoding RoutingISA.Pins VPVNP.BurstRAM RoutingISA.CompactMachine TeamSite
-open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins
-open Diagonal.ExternalSew GridHosts
-open scoped Classical BorderVNP.Epoch.Cube
-
-
-open Packing.Inherited Packing.Inherited.FrozenTape Shortening.PublicCapacity BorderVNP.Epoch.Round
-open ResidueIndex ResidueBox
-attribute [local instance] portFintype
-attribute [local irreducible] Nat.clog UniversalMachine.programPrefix logWidth prefixCapacity
-  FieldProcessor.freeWidth Fintype.equivFin
-set_option maxRecDepth 8200
-set_option maxHeartbeats 9000000
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
-local notation "r₁" => stretch b.ρ (l+1)
-local notation "size₁" => stretch b.σ (l+1)
-local notation "R₁" => b.physical.teamsPred (l+1)
-local notation "w₁" => b.physical.word (l+1)
-local notation "ξ₁" => (scales.τ:ℝ)/5
-local notation "ℓ₁" => TeamScales.link (ξ₁) (R₁+1) (l+1)
-local notation "ec₁" => Wires.sortExponent (block (ξ₁) (l+1))
-local notation "budget₁" => adv (adviceScale b.σ b.ρ (l+1))
-local notation "pins₁" => (pairedTableParameters (l+1) (size₁)+2)*(budget₁+6)
-local notation "d₁" => CoverScale.initialDepth (Cube D) (r₁) (l+1)-1
-local notation "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "order₁" => (Fintype.equivFin (Fin axes → Deck (d₁+2))).symm
-local notation3 (prettyPrint := false) "geo₁" => cal.sites.choose
-local notation3 (prettyPrint := false) "prog₁" => cube.signedSiteProgram paid
-local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r₁) (w₁) (l+1)
-local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
-local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
-  (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (oper : FrozenExecutionAt cube b φ q adv c charge header (hm:=hm) (l+1))
-    (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-local notation "copies₁" => TeamScales.width (l+1) scales.α
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-local notation3 (prettyPrint := false) "fullPin" h => (boxPinCodec (pairedTableParameters (l+1) size₁)
-  reader.rankFits reader.boxFits).encode h
-
-set_option maxRecDepth 14000 in
-set_option maxHeartbeats 11000000 in
-set_option cleanup.letToHave false in
-noncomputable def completionsOnStoredReports
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed)
-    (stored : cal.StoredReportsAtOriginalInputs oper qpos position chart reader chargeFit values h reports) : Prop :=
-  let entries := cal.frozenFrameEntries oper.grid qpos position chart reader chargeFit values
-  let valid := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let register := originalCalibratedOperation% entries through values using
-    SignedCalendarAt.frozenRegistrationAtNativeNext at [h,entries,valid]
-  let packets := cal.siteDataOnStoredReportsAtOriginalInputs oper qpos position chart reader chargeFit
-    values h reports stored
-  let source := (cal.suppliedOnOriginalReports oper qpos position chart reader chargeFit values h reports packets).2
-  ∀ measured,
-    let next := cal.frozenNativeNext oper.grid qpos position chart reader chargeFit (fullPin h) measured source
-    ∀ raw hist v, (register next raw hist v).runs
 
 open Lean Meta Elab Term
 open TeamContraction.ProcessorSlots.BootedPinStart
+set_option maxRecDepth 24000
+set_option maxHeartbeats 18000000
+
+-- Use the checked operands for both the registration and its continuation.
+-- In particular, recover the pin from the sparse source that records it.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let value ← SignedCalendarAt.withCheckedRouteOperands ``SignedCalendarAt.routeInputsOnOriginalReports
+    fun operative calibrated => do
+      let family := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.StoredReportsAtOriginalInputs) operative
+      withLocalDeclD `stored family fun stored => do
+        let register := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenRegistrationAtNativeNext) calibrated
+        let packets := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs)
+          (operative.push stored)
+        let issuer := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.suppliedOnOriginalReports) operative
+        let sparse := mkProj ``Prod 1 (mkApp issuer packets)
+        let native ← nativeNextAtCheckedReports calibrated sparse
+        lambdaTelescope native fun measured next => do
+          let onPrefix := mkApp register next
+          forallBoundedTelescope (← inferType onPrefix) (some 3) fun visits _ => do
+            unless measured.size == 1 && visits.size == 3 do throwError "expected a clock and three route inputs"
+            let completed := mkProj ``OriginalReportRule 1 (mkAppN onPrefix visits)
+            mkLambdaFVars #[stored] (← mkForallFVars (measured ++ visits) completed)
+  let shared := ShareCommon.shareCommon value
+  addDecl (forceExpose := true) (.defnDecl {
+    name := `OAI.Computability.BorderVNP.Diagonal.completionsOnStoredReports, levelParams := []
+    type := ← inferType shared, value := shared
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 
 set_option maxRecDepth 24000
 set_option maxHeartbeats 18000000
@@ -450,10 +378,19 @@ private meta def allStoredReportRuns : TermElabM Expr := do
     let proof ← storedOriginalRunBody expected
     mkLambdaFVars args (← mkExpectedTypeHint proof expected) (generalizeNondepLet := false)
 
-local elab "allStoredReportRuns%" : term => allStoredReportRuns
 
-noncomputable def completedStoredRuns : PSigma fun statement : Prop => statement :=
-  ⟨_, allStoredReportRuns%⟩
+-- Bundle the runs and their quantified completion predicate without
+-- resynthesizing the underlying stored inputs during elaboration.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let proof := ShareCommon.shareCommon (← allStoredReportRuns)
+  let statement := ShareCommon.shareCommon (← inferType proof)
+  let domain := mkSort .zero
+  let family := mkLambda `P .default domain (.bvar 0)
+  let packet := mkApp4 (mkConst ``PSigma.mk [.ofNat 1, .zero]) domain family statement proof
+  let name := `OAI.Computability.BorderVNP.Diagonal.completedStoredRuns
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ← inferType packet, value := packet
+    hints := .regular (getMaxHeight (← getEnv) packet + 1), safety := .safe })
 
 /-- For every proposed report and subtotal, each team finishes on the recovered native prefix.
 The packet and its funded roster come from the same returned report at that team. -/
@@ -466,3 +403,4 @@ end BorderVNP
 end Computability
 end OAI
 end
+

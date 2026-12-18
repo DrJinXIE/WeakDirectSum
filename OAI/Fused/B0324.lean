@@ -1,21 +1,17 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0283x0
-public import OAI.Fused.B0304a
-public import OAI.Fused.B0313
-public import OAI.Fused.B0222
+public import OAI.Grouped.G021
+public import OAI.Grouped.G001
+public import OAI.Grouped.G024
+public import OAI.Grouped.G009
 public import OAI.Computability.VPVNP.CircuitComposition
-public import OAI.Fused.B0281x1
-public import OAI.Fused.B0270x0
-public import OAI.Computability.BorderVNP.DiagonalTallyPacketLookup
-public import OAI.Computability.BorderVNP.DiagonalTallyMaterialize
+public import OAI.Grouped.G023
+public import OAI.Grouped.G022
 public import OAI.Fused.B0285x1
-public import OAI.Fused.B0267
-public import OAI.Fused.B0294x7
-public import OAI.Computability.BorderVNP.CubePhysicalNativeTally
+public import OAI.Grouped.G020
 public import OAI.Fused.B0312
-public import OAI.Fused.B0240
+public import OAI.Grouped.G014
 
 import all OAI.Computability.VPVNP.CircuitComposition
 

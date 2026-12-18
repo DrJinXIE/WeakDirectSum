@@ -1,7 +1,11 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Modified for the MO-444412 build. Imports and compatibility changes are recorded in audit/.
-public import OAI.Fused.W0250
+public import OAI.Fused.W0250Geometry
+public import OAI.Fused.W0250Lookup
+public import OAI.Fused.W0250Returned
+public import OAI.Fused.W0250Window
+public import OAI.Fused.W0250Writer
 public import OAI.Fused.W0209
 public import OAI.Fused.W0249a
 

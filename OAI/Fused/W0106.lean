@@ -3,17 +3,15 @@ import all OAI.Fused.W0038
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0084
-public import OAI.Fused.B0382x1
-public import OAI.Fused.W0062
-public import OAI.Fused.W0080
-public import OAI.Fused.W0046
-public import OAI.Fused.W0079
+public import OAI.Grouped.G046
+public import OAI.Grouped.G052
+public import OAI.Compact.P120
+public import OAI.Grouped.G051
+public import OAI.Grouped.G056
 public import OAI.Fused.W0038
-public import OAI.Fused.W0083
+public import OAI.Grouped.G055
 public import OAI.Fused.W0085
-public import OAI.Fused.W0067a
-public import OAI.Fused.W0055
-public import OAI.Fused.W0077
+public import OAI.Grouped.G047
 
 @[expose] public section
 

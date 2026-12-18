@@ -3,18 +3,17 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0170
 public import OAI.Fused.W0160
-public import OAI.Fused.W0107
-public import OAI.Fused.W0130
-public import OAI.Fused.W0157
+public import OAI.Compact.P132
+public import OAI.Grouped.G062
+public import OAI.Grouped.G067
 public import OAI.Fused.W0069
 public import OAI.Fused.W0088
-public import OAI.Fused.W0132
+public import OAI.Compact.P136
 public import OAI.Fused.W0136
-public import OAI.Fused.W0122
-public import OAI.Fused.W0126
+public import OAI.Grouped.G060
 public import OAI.Fused.W0169
 public import OAI.Fused.W0057
-public import OAI.Fused.W0131
+public import OAI.Grouped.G063
 
 @[expose] public section
 
@@ -144,14 +143,6 @@ variable (dir : Directory.Layout) (sitePos : 0<(boundaryShape S (d+1) T).sites) 
 local notation3 (prettyPrint := false) "owner₁" => TerminalTable.cell F₂ cellPos ((source₂).eval input₁)
 local notation3 (prettyPrint := false) "extent" => fun c =>
   guessedSize finalN cells₁ c+siteSize finalN cells₁ c (fun v => (rawState v).program.size)+suppliedSize finalN cells₁ c
-
-/-- Numerical record and count room on the actual decoded owners of this public history. -/
-def FrozenChosenOperandRecords (gadgets digits : ℕ) : Prop :=
-    (∀ c, extent c < 2^packetWidth) ∧ (∀ c, extent c+gadgets*digits ≤ 2^packetWidth) ∧
-    ∃ limit : Fin cells → ℕ, (∀ c, limit c<2^packetWidth) ∧
-      ∀ c : Fin cells, ∀ reports, ∀ rec ∈ (FinalCell.directory (fun i => (owner₁ i).val)
-        finalN (fun v => (cells₁ v).val) (s₁).rows.site edge₁ port₁ (fun v => (rawState v).program)
-        c.val reports).records, RecordFields rec (limit c)
 
 include pw room hook dir sitePos in
 /-- The real terminal's decoded owners give a field bound for every actual final-cell
@@ -577,29 +568,6 @@ theorem frozen_bundle_directory_return (fixed : control=37) (wide : 2^(tpl₁).c
   rw [start]
   exact split.2 run i
 
-include pw room hook in
-/-- The real placed cell retains the private width and report-vector addresses
-of this selected public history at its global ordinal in the deployed table. -/
-theorem frozen_placed_extent
-    (pl : Fin (cells+1) → RoutingISA.CellPacket.Placed (Fin J₁))
-    (shape : RoutingISA.TypedBatch.SourceShape pl directory₁)
-    (sizeFit : ∀ c, guessedSize finalN cells₁ c+siteSize finalN cells₁ c (fun v => (rawState v).program.size)
-      +suppliedSize finalN cells₁ c < 2^packetWidth)
-    (c : Fin cells)
-    (countRoom : guessedSize finalN cells₁ c+siteSize finalN cells₁ c (fun v => (rawState v).program.size)
-      +suppliedSize finalN cells₁ c+gadgets*digits ≤ 2^packetWidth) :
-    (Terminal.placeAt pl c.val).privateWires = externalBase finalN cells₁ c (fun v => (rawState v).program.size) ∧
-      (Terminal.placeAt pl c.val).reports = DiagonalTallyCellReports.countFields
-        (FinalCell.countBase finalN (fun v => (cells₁ v).val) (fun v => (rawState v).program) c.val) gadgets digits := by
-  have actual : (directory₁).privateWires c.castSucc = externalBase finalN cells₁ c (fun v => (rawState v).program.size) ∧
-      (directory₁).reports c.castSucc = DiagonalTallyCellReports.countFields
-        (FinalCell.countBase finalN (fun v => (cells₁ v).val) (fun v => (rawState v).program) c.val) gadgets digits := by
-    apply frozen_private_extent <;> assumption
-  have ordinal : Terminal.placeAt pl c.val=pl c.castSucc :=
-    congrArg pl (Fin.ext (Nat.min_eq_left c.isLt.le))
-  rw [ordinal,shape.privateWires,shape.reports]
-  exact actual
-
 local notation "loaded₁" => S.publicProgramFactor^T*initialMass (D:=D) n r d copies headerFactor
 local notation "birth₁" => max 2 (max copies (seedBoxCapacity n r axes d (Fintype.card (Direction axes))))
 local notation "coefficient₁" => (birthWordCoefficient e+8)*(BankCharges.bound e+1)*(S.populationFactor+2)
@@ -648,37 +616,6 @@ theorem frozen_packet_operands {H E A : ℕ}
     gadgets packetWidth le_rfl installed numbers.operands numbers.counts
   exact ⟨sizes,counts,Nat.pow_le_pow_right (by decide) (depth.trans (Nat.le_add_right ..)),boxes,rows,cap,three,words,
     reports,vectors,limit,limits,(fun c => bounds c _),loc⟩
-
-include pw room hook in
-/-- Reindex the attained private bank of the emitted directory by the
-original network's extents. The inverse leaves every submitted cell's
-ordered private bit string unchanged. -/
-theorem frozen_submitted_bank {Private : Type}
-    (bank : Private ≃ ((c : Fin cells) → Fin ((directory₁).privateWires c.castSucc) → Bool))
-    (read : Private → Fin cells → List Bool)
-    (original : ∀ bits c, read (bank.symm bits) c=List.ofFn (bits c))
-    (sizeFit : ∀ c, guessedSize finalN cells₁ c+siteSize finalN cells₁ c (fun v => (rawState v).program.size)
-      +suppliedSize finalN cells₁ c < 2^packetWidth)
-    (countRoom : ∀ c, guessedSize finalN cells₁ c+siteSize finalN cells₁ c (fun v => (rawState v).program.size)
-      +suppliedSize finalN cells₁ c+gadgets*digits ≤ 2^packetWidth) :
-    ∃ E : Private ≃ ((c : Fin cells) → Fin (externalBase finalN cells₁ c (fun v => (rawState v).program.size)) → Bool),
-      ∀ bits c, read (E.symm bits) c=List.ofFn (bits c) := by
-  have same (c : Fin cells) : (directory₁).privateWires c.castSucc = externalBase finalN cells₁ c (fun v => (rawState v).program.size) := by
-    have actual : (directory₁).privateWires c.castSucc = externalBase finalN cells₁ c (fun v => (rawState v).program.size) ∧
-        (directory₁).reports c.castSucc = DiagonalTallyCellReports.countFields
-          (FinalCell.countBase finalN (fun v => (cells₁ v).val) (fun v => (rawState v).program) c.val) gadgets digits := by
-      apply frozen_private_extent <;> first | assumption | exact countRoom c
-    exact actual.1
-  let reindex := Equiv.piCongrRight fun c : Fin cells => Equiv.arrowCongr (finCongr (same c)) (Equiv.refl Bool)
-  refine ⟨bank.trans reindex,?_⟩
-  intro bits c
-  change read (bank.symm (reindex.symm bits)) c=_
-  rw [original]
-  have eqBits {i j : ℕ} (h : i=j) (v : Fin j → Bool) :
-      List.ofFn (fun k => v (Fin.cast h k))=List.ofFn v := by
-    subst j
-    rfl
-  exact eqBits (same c) (bits c)
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 

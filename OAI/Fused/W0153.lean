@@ -1,19 +1,17 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0095
-public import OAI.Computability.BorderVNP.DiagonalOwnedControlReportSetup
-public import OAI.Fused.W0135
-public import OAI.Fused.B0374x0
-public import OAI.Fused.W0131
-public import OAI.Fused.W0134
+public import OAI.Compact.P118
+public import OAI.Grouped.G057
+public import OAI.Grouped.G064
+public import OAI.Grouped.G037
+public import OAI.Grouped.G063
 public import OAI.Fused.W0141
-public import OAI.Fused.W0060
-public import OAI.Fused.W0139
+public import OAI.Grouped.G047
 public import OAI.Fused.W0145
 public import OAI.Fused.W0124
-public import OAI.Fused.W0126
-public import OAI.Fused.B0339
+public import OAI.Grouped.G060
+public import OAI.Grouped.G033
 public import OAI.Fused.W0094
 
 @[expose] public section
@@ -297,16 +295,10 @@ set_option maxRecDepth 7500
 set_option maxHeartbeats 3200000
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {K K₀ : Type} [Field K] [Field K₀] {paid : PaidIdentity K D m}
-    {schedule : SiteSchedule paid} (cube : FixedCube K₀) (φ : K₀ →+* K)
-    {extra E deg Q₀ A B j cut : ℕ} (scales : EpochScales schedule (cube.pred+1) extra)
-    (b : JointSchedule.{0} scales (E+1) deg Q₀ A B j)
-    {R r k ec s copies T d header work pinWidth char : ℕ}
-    (ord : Fin (k+1) × Bool ≃ Fin (2*(k+1))) {C : CommonField paid (φ ∘ cube.table) char k s ord}
-    (chart : AdvisedBranch C) [Fact C.p.Prime] [Algebra (ZMod C.p) chart.E]
-    (reader : ChosenReader chart (R+1) r (b.physical.word (k+1)) (b.physical.word (k+1)) (b.physical.word (k+1)) pinWidth)
-    (plan : SeedPlan schedule (k+1) r d T copies header work)
-
+-- Define the local abbreviations once, before the large parameter context.
+-- They refer to the names bound immediately below and disappear at scope exit.
+set_option hygiene false
+set_option quotPrecheck false
 local notation "wordSize" => b.physical.word (k+1)
 local notation "alpha₀" => scales.α
 local notation "rate₀" => ((scales.τ:ℝ)/5)
@@ -321,28 +313,7 @@ local notation3 (prettyPrint := false) "physical" => cube.signedSiteProgram paid
 local notation3 (prettyPrint := false) "freeLen" => freeWidth (cube.signedSiteProgram paid) alpha₀ 32 64 r wordSize (k+1)
 local notation3 (prettyPrint := false) "ell" => link rate₀ (R+1) (k+1)
 
-variable (geo : Scale (cube.signedSiteProgram paid) ((withStartup (signedBody (cube.cubeID paid))).slots+1)
-    64 32 scales.α ((scales.τ:ℝ)/5) r (k+1) R (b.physical.word (k+1)) ec)
 local notation "indexWidth" => (pairedTableParameters (k+1) s+2)*pinWidth
-
-variable {gridOrder : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
-        (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1)))
-        (cube.signedSiteProgram paid) geo.fits ((pairedTableParameters (k+1) s+2)*pinWidth)) (Fin.last k) D (Fintype.card (Cube D)) d gridOrder
-        (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (pos : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1}) {ns ne np : ℕ}
-    (sites : (W.routedFine pos).Site ↪ Fin ns) (edges : (W.routedFine pos).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
-      (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1))) (cube.signedSiteProgram paid) geo.fits
-      ((pairedTableParameters (k+1) s+2)*pinWidth))) ↪ Fin np)
-    (L : Routing.WireLayout (R+1) r (TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)))
-    {reserve o field : ℕ} (sourceTable : Table (Fin reserve ⊕ Fin 0) o field)
-    (task : SignedTaskArena.Layout)
-    (seedTable : (seedBundle (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
-      (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1)))
-      (cube.signedSiteProgram paid) geo.fits ((pairedTableParameters (k+1) s+2)*pinWidth))
-      (Fintype.card (Cube D)) d gridOrder pos copies).Tables K) {σ : Type} [Fintype σ] (input : σ → Bool)
-    (count : (fan schedule)^T*copies=R+1)
 
 local notation "tiles" => GridHosts.tileCount axes₀ d
 local notation "boxCap" => seedBoxCapacity (k+1) r axes₀ d (Fintype.card (Direction axes₀))
@@ -376,7 +347,6 @@ local notation3 (prettyPrint := false) "adOff" => adviceOffsetWith physical r 32
 local notation3 (prettyPrint := false) "live" j => (boxPinCodec (pairedTableParameters (k+1) s) reader.rankFits reader.boxFits).encode j
 local notation3 (prettyPrint := false) "mac" => TeamSiteEvents.macros (w:=wordSize) lib ((k+1)^25+1)
 
-
 local notation3 (prettyPrint := false) "deployed" => reader.deployedFrozenSites physical P blank geo.fits W pos sites edges ports copies bundles
   headerFactor L sourceTable task (exterior rate₀ r (k+1))
 local notation3 (prettyPrint := false) "G₀" => tapeTemplate (r:=r) (R:=R) (link:=ell) (regs:=64) (w:=wordSize)
@@ -386,6 +356,40 @@ local notation3 (prettyPrint := false) "tag" => ParseTable.signedLiteralCode ord
 local notation3 (prettyPrint := false) "words" => (plan.execute G₀ gridOrder pos σ).choose.eval input
 local notation3 (prettyPrint := false) "leaf" => plan.frozenLeaf G₀ gridOrder pos W tag sites edges ports seedTable input
 local notation3 (prettyPrint := false) "addresses" => fun u => (arena).unitAddresses adOff (packets₀ u)
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {K K₀ : Type} [Field K] [Field K₀] {paid : PaidIdentity K D m}
+    {schedule : SiteSchedule paid} (cube : FixedCube K₀) (φ : K₀ →+* K)
+    {extra E deg Q₀ A B j cut : ℕ} (scales : EpochScales schedule (cube.pred+1) extra)
+    (b : JointSchedule.{0} scales (E+1) deg Q₀ A B j)
+    {R r k ec s copies T d header work pinWidth char : ℕ}
+    (ord : Fin (k+1) × Bool ≃ Fin (2*(k+1))) {C : CommonField paid (φ ∘ cube.table) char k s ord}
+    (chart : AdvisedBranch C) [Fact C.p.Prime] [Algebra (ZMod C.p) chart.E]
+    (reader : ChosenReader chart (R+1) r (b.physical.word (k+1)) (b.physical.word (k+1)) (b.physical.word (k+1)) pinWidth)
+    (plan : SeedPlan schedule (k+1) r d T copies header work)
+
+variable (geo : Scale (cube.signedSiteProgram paid) ((withStartup (signedBody (cube.cubeID paid))).slots+1)
+    64 32 scales.α ((scales.τ:ℝ)/5) r (k+1) R (b.physical.word (k+1)) ec)
+
+variable {gridOrder : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
+    (W : WiredWitness (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
+        (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1)))
+        (cube.signedSiteProgram paid) geo.fits ((pairedTableParameters (k+1) s+2)*pinWidth)) (Fin.last k) D (Fintype.card (Cube D)) d gridOrder
+        (0 : ParseTable.State (Fin (k+1) × Bool) s))
+    (pos : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1}) {ns ne np : ℕ}
+    (sites : (W.routedFine pos).Site ↪ Fin ns) (edges : (W.routedFine pos).Edge ↪ Fin ne)
+    (ports : Fin r × Fin (publicWidth (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
+      (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1))) (cube.signedSiteProgram paid) geo.fits
+      ((pairedTableParameters (k+1) s+2)*pinWidth))) ↪ Fin np)
+    (L : Routing.WireLayout (R+1) r (TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)))
+    {reserve o field : ℕ} (sourceTable : Table (Fin reserve ⊕ Fin 0) o field)
+    (task : SignedTaskArena.Layout)
+    (seedTable : (seedBundle (tapeTemplate (R:=R) (r:=r) (link:=TeamScales.link ((scales.τ:ℝ)/5) (R+1) (k+1)) (regs:=64) (w:=(b.physical.word (k+1))) (e:=ec) (width:=(b.physical.word (k+1))+1)
+      (k:=k) (a:=setupWidth ((b.physical.word (k+1))+1) (k+1)+(prefixCapacity r 32 64 (b.physical.word (k+1)) (k+1)+1+freeWidth (cube.signedSiteProgram paid) scales.α 32 64 r (b.physical.word (k+1)) (k+1)))
+      (cube.signedSiteProgram paid) geo.fits ((pairedTableParameters (k+1) s+2)*pinWidth))
+      (Fintype.card (Cube D)) d gridOrder pos copies).Tables K) {σ : Type} [Fintype σ] (input : σ → Bool)
+    (count : (fan schedule)^T*copies=R+1)
 
 /-- Supply actual live runs on the fixed original verifier. The reference contribution,
 failed-exterior cancellation, all bounds, the ordered routed packet family, and its
@@ -407,579 +411,6 @@ noncomputable def deployedRealizationOfRuns
   plan.realizationOfFrozenPacketRuns cube φ scales b ord chart reader physical P geo.fits deployed W pos tag sites edges ports
     seedTable input count length room batch candidate groups depthEq time small calibrated lit hd hp number task.p.privateGap
     addresses mac (fun j => (columns.2 j).1) (fun j ext => (columns.2 j).2 ext)
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.DiagonalCompiledGuardedDirectory
-section
-/-! # The concrete cell directory of the selected signed evaluator
-
-The public seed plan fixes the original rows, the compiler, the physical
-program and the packet. A pin fills the already placed free words. A
-complete guarded choice then reconstructs its original verifier witnesses
-and one passing path of that very packet. -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-open Crossing Cover BorderVNP.Epoch BorderVNP.Epoch.Round Shortening Shortening.Adaptive Shortening.PublicCapacity
-open Packing Packing.Inherited Packing.DeckGrid Packing.PhysicalEpochs Diagonal Diagonal.CellEntries
-open Diagonal.ExternalSew Diagonal.ExternalSew.RowTrace TeamContraction ParseBatch ParseBatchVerifier Prewire VPVNP
-open VPVNP.ParseGrammar EnrichedOuter TeamScales BorderVNP.Cube.Physical.NativeAssignments
-open scoped Classical BigOperators BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-set_option maxHeartbeats 3200000
-set_option maxRecDepth 7200
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
-local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
-local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
-local notation3 (prettyPrint := false) "C" => plan.compiled
-local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
-local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
-local notation3 (prettyPrint := false) "word₀" => 60*logWidth r (k+1)
-local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth r (k+1) axes d
-local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
-local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
-
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
-      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
-local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
-  (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
-  (shape := boundary S (d+1)) (w := word₀) budget
-local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState S G₀ d order position copies table words) good : Admissible goodState 0)
-local notation3 (prettyPrint := false) "baseProg" => Boundary.wiredSeedStatePrograms S W position code sites edges ports copies table words
-local notation3 (prettyPrint := false) "source" => EnrichedTape.base (Gadget := Gadget) p fit W position leaf rfl
-local notation3 (prettyPrint := false) "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
-local notation3 (prettyPrint := false) "M" => (C).machine
-local notation3 (prettyPrint := false) "rows" => (C).privateSiteRows key seeds
-local notation3 (prettyPrint := false) "oldPorts" => privatePorts S key
-local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
-local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
-local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
-local notation3 (prettyPrint := false) "host" => ((Equiv.sigmaEquivProd (Fin ((fan S)^T)) (Fin axes → Deck (d+2))).symm.toEmbedding.trans
-  (enrichedOuterHosts M leaf q).site)
-local notation3 (prettyPrint := false) "lastProgs" => (C).machine.terminalPrivatePrograms rows (num ∘ pos) leaf baseProg q
-local notation3 (prettyPrint := false) "programs" => enrichedSewnPrograms G₁ axes d order position count M leaf rfl (Flat.portRows T (oldPorts T))
-  hp q lastProgs
-local notation3 (prettyPrint := false) "slabs" => fun j : Fin ((fan S)^T) × (Fin axes → Deck (d+2)) => W.seedSlab position code sites edges ports j.2
-local notation3 (prettyPrint := false) "hidden" => W.bottomChoicesEquiv position edges slabs (fun _ => rfl)
-
-open BorderVNP.Cube (TableEntry)
-open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
-open BorderVNP.Packing.RoutingOutputs.NativeDemands
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
-
-local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
-  link tiles seedBlock ((fan S)^T*tiles) desc
-local notation3 (prettyPrint := false) "cell" => fun v : (net).Site => number (reduceMove (depth S (d+1) T) ((lastState).route.origin v))
-local notation3 (prettyPrint := false) "edge" => FieldExport.mergedEdges (fieldSewParams G₁ axes d) hp (lastState).rows.edge
-local notation3 (prettyPrint := false) "port" => (finProdFinEquiv.toEmbedding : FreeBlock R tiles ↪ Fin ((R+1)*tiles))
-local notation3 (prettyPrint := false) "original" => originalDescriptionRows M leaf q deliveries rfl order
-local notation3 (prettyPrint := false) "live" => (Equiv.refl (FreeBlock R tiles)).toEmbedding
-local notation3 (prettyPrint := false) "packed" => plan.signedPackets count G₀ order position W code sites edges ports table
-  words good cube α ξ calibrated lit hd hp number gap q
-local notation3 (prettyPrint := false) "allRows" => calibrated G₀ lit order position W code sites edges ports table words good
-local notation3 (prettyPrint := false) "rowBudget" => (allRows).choose_spec q number edge port gap
-local notation3 (prettyPrint := false) "demandRows" => RoutingOutputs.NativeDemands.rows net cell edge port deliveries original live gap
-local notation3 (prettyPrint := false) "recv" => RoutingOutputs.NativeDemands.receiver net cell edge port deliveries original live gap (allRows).choose
-local notation3 (prettyPrint := false) "weight" => fun z : Fin (demandRows).length => (demandRows)[z.val].width
-
-/-- The selected machine's true named terminal cells, padded cube routing,
-originally inherited work programs, and wire and free-port address spaces. -/
-noncomputable def signedCoreDirectory :
-    CoreDirectory net cube.pred (BorderVNP.Cube.alphabet α (k+1)) (packed).blocks cube.b cube.h cube.copies R :=
-  checkedDirectory net cell (lastState).rows.site edge port programs deliveries original live gap (allRows).choose cube hd rowBudget
-
-local notation3 (prettyPrint := false) "B" => signedCoreDirectory plan p fit W position code sites edges ports table words
-  good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
-local notation3 (prettyPrint := false) "terms" => EnrichedTape.tags p fit W position free count M leaf rfl y hy pos hp.block q
-local notation3 (prettyPrint := false) "guards" => signedSewn_wellFormed W position code sites edges ports table C words good seeds key
-  (num ∘ pos) G₁ count hp rfl q
-
-/-- Each originally retained or newly created program on this physical
-history satisfies the signed private cell checks. -/
-theorem signedCore_wellFormed (v : (net).Site) :
-    let L := (B).programs v
-    L.birth.Local ∧ L.program.Schema ∧ L.program.RelativeBoxes ∧ L.program.SignFree := guards v
-
-
-/-- The directory's occupied pad bits are exactly the crossing slots of the
-packet in the numbered expansion. -/
-theorem signedCore_slot : (B).slot = (packed).slot := rfl
-
-/-- The native greedy group owner is the corresponding original-team ordinal
-of the selected packet. -/
-theorem signedCore_team (sel : BorderVNP.Cube.Packet cube.pred (BorderVNP.Cube.alphabet α (k+1)) (packed).blocks →
-      BorderVNP.Cube.Selector cube.pred cube.copies cube.h) (g : Fin (BorderVNP.Cube.alphabet α (k+1))) :
-    SewnTape.teamNumber (fan S) T copies R count ((packed).team sel g) = (B).owners sel g :=
-  (SewnTape.teamNumber (fan S) T copies R count).apply_symm_apply _
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.DiagonalSelectedPairCapacity
-section
-/-! # True selected cable-bin capacity before native reports and task publication -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-open Crossing Cover BorderVNP.Epoch BorderVNP.Epoch.Round Shortening Shortening.Adaptive Shortening.PublicCapacity
-open Packing Packing.Inherited Packing.DeckGrid Packing.PhysicalEpochs Diagonal Diagonal.CellEntries
-open Diagonal.ExternalSew Diagonal.ExternalSew.RowTrace TeamContraction ParseBatch ParseBatchVerifier Prewire VPVNP
-open VPVNP.ParseGrammar EnrichedOuter TeamScales BorderVNP.Cube.Physical.NativeAssignments
-open scoped Classical BigOperators BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-set_option maxHeartbeats 3200000
-set_option maxRecDepth 7200
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
-local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
-local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
-local notation3 (prettyPrint := false) "C" => plan.compiled
-local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
-local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
-local notation3 (prettyPrint := false) "word₀" => 60*logWidth r (k+1)
-local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth r (k+1) axes d
-local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
-local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
-
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
-      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
-local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
-  (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
-  (shape := boundary S (d+1)) (w := word₀) budget
-local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState S G₀ d order position copies table words) good : Admissible goodState 0)
-local notation3 (prettyPrint := false) "baseProg" => Boundary.wiredSeedStatePrograms S W position code sites edges ports copies table words
-local notation3 (prettyPrint := false) "source" => EnrichedTape.base (Gadget := Gadget) p fit W position leaf rfl
-local notation3 (prettyPrint := false) "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
-local notation3 (prettyPrint := false) "M" => (C).machine
-local notation3 (prettyPrint := false) "rows" => (C).privateSiteRows key seeds
-local notation3 (prettyPrint := false) "oldPorts" => privatePorts S key
-local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
-local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
-local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
-local notation3 (prettyPrint := false) "host" => ((Equiv.sigmaEquivProd (Fin ((fan S)^T)) (Fin axes → Deck (d+2))).symm.toEmbedding.trans
-  (enrichedOuterHosts M leaf q).site)
-local notation3 (prettyPrint := false) "lastProgs" => (C).machine.terminalPrivatePrograms rows (num ∘ pos) leaf baseProg q
-local notation3 (prettyPrint := false) "programs" => enrichedSewnPrograms G₁ axes d order position count M leaf rfl (Flat.portRows T (oldPorts T))
-  hp q lastProgs
-local notation3 (prettyPrint := false) "slabs" => fun j : Fin ((fan S)^T) × (Fin axes → Deck (d+2)) => W.seedSlab position code sites edges ports j.2
-local notation3 (prettyPrint := false) "hidden" => W.bottomChoicesEquiv position edges slabs (fun _ => rfl)
-
-open BorderVNP.Cube (TableEntry)
-open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
-open BorderVNP.Packing.RoutingOutputs.NativeDemands
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
-
-local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
-  link tiles seedBlock ((fan S)^T*tiles) desc
-local notation3 (prettyPrint := false) "cell" => fun v : (net).Site => number (reduceMove (depth S (d+1) T) ((lastState).route.origin v))
-local notation3 (prettyPrint := false) "edge" => FieldExport.mergedEdges (fieldSewParams G₁ axes d) hp (lastState).rows.edge
-local notation3 (prettyPrint := false) "port" => (finProdFinEquiv.toEmbedding : FreeBlock R tiles ↪ Fin ((R+1)*tiles))
-local notation3 (prettyPrint := false) "original" => originalDescriptionRows M leaf q deliveries rfl order
-local notation3 (prettyPrint := false) "live" => (Equiv.refl (FreeBlock R tiles)).toEmbedding
-local notation3 (prettyPrint := false) "packed" => plan.signedPackets count G₀ order position W code sites edges ports table
-  words good cube α ξ calibrated lit hd hp number gap q
-local notation3 (prettyPrint := false) "allRows" => calibrated G₀ lit order position W code sites edges ports table words good
-local notation3 (prettyPrint := false) "rowBudget" => (allRows).choose_spec q number edge port gap
-local notation3 (prettyPrint := false) "demandRows" => RoutingOutputs.NativeDemands.rows net cell edge port deliveries original live gap
-local notation3 (prettyPrint := false) "recv" => RoutingOutputs.NativeDemands.receiver net cell edge port deliveries original live gap (allRows).choose
-local notation3 (prettyPrint := false) "weight" => fun z : Fin (demandRows).length => (demandRows)[z.val].width
-
-local notation3 (prettyPrint := false) "B" => signedCoreDirectory plan p fit W position code sites edges ports table words
-  good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
-
-open BorderVNP.Cube.Physical in
-/-- Each original ordered pair of product labels fits its physical block
-reservation on the selected network, in the actual signed cable order. -/
-theorem signedCore_pairCapacity :
-    ∀ pair, load (cablePair (cableOrder net (B).cell (B).edgeID) (crossSrc net (B).cell)
-      (crossDst net (B).cell) (packed).label) (crossWidth net (B).cell ∘ (cableOrder net (B).cell (B).edgeID).symm) pair
-      ≤ (packed).blocks*(cube.h*cube.b) := by
-  intro pair
-  exact load_le_blocks (cableOrder net cell edge) (crossSrc net cell) (crossDst net cell) (crossWidth net cell)
-    _ (fun e => e.property) (Nat.cast_nonneg _) cube.block_pos (pow_pos hd _)
-    (meanPackedLoads net cell recv weight (List.finRange cells) (List.nodup_finRange cells) (by ext; simp)
-      cube.pred _ hd (rowBudget)).1 pair
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.DiagonalSignedCoreMeanPairCapacity
-section
-/-! # The capacity of the original native rows on a selected signed history -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-open Crossing Cover BorderVNP.Epoch BorderVNP.Epoch.Round Shortening Shortening.Adaptive Shortening.PublicCapacity
-open Packing Packing.Inherited Packing.DeckGrid Packing.PhysicalEpochs Diagonal Diagonal.CellEntries
-open Diagonal.ExternalSew Diagonal.ExternalSew.RowTrace TeamContraction ParseBatch ParseBatchVerifier Prewire VPVNP
-open VPVNP.ParseGrammar EnrichedOuter TeamScales BorderVNP.Cube.Physical.NativeAssignments
-open scoped Classical BigOperators BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-set_option maxHeartbeats 3200000
-set_option maxRecDepth 7200
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
-local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
-local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
-local notation3 (prettyPrint := false) "C" => plan.compiled
-local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
-local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
-local notation3 (prettyPrint := false) "word₀" => 60*logWidth r (k+1)
-local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth r (k+1) axes d
-local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
-local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
-
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
-      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
-local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
-  (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
-  (shape := boundary S (d+1)) (w := word₀) budget
-local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState S G₀ d order position copies table words) good : Admissible goodState 0)
-local notation3 (prettyPrint := false) "baseProg" => Boundary.wiredSeedStatePrograms S W position code sites edges ports copies table words
-local notation3 (prettyPrint := false) "source" => EnrichedTape.base (Gadget := Gadget) p fit W position leaf rfl
-local notation3 (prettyPrint := false) "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
-local notation3 (prettyPrint := false) "M" => (C).machine
-local notation3 (prettyPrint := false) "rows" => (C).privateSiteRows key seeds
-local notation3 (prettyPrint := false) "oldPorts" => privatePorts S key
-local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
-local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
-local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
-local notation3 (prettyPrint := false) "host" => ((Equiv.sigmaEquivProd (Fin ((fan S)^T)) (Fin axes → Deck (d+2))).symm.toEmbedding.trans
-  (enrichedOuterHosts M leaf q).site)
-local notation3 (prettyPrint := false) "lastProgs" => (C).machine.terminalPrivatePrograms rows (num ∘ pos) leaf baseProg q
-local notation3 (prettyPrint := false) "programs" => enrichedSewnPrograms G₁ axes d order position count M leaf rfl (Flat.portRows T (oldPorts T))
-  hp q lastProgs
-local notation3 (prettyPrint := false) "slabs" => fun j : Fin ((fan S)^T) × (Fin axes → Deck (d+2)) => W.seedSlab position code sites edges ports j.2
-local notation3 (prettyPrint := false) "hidden" => W.bottomChoicesEquiv position edges slabs (fun _ => rfl)
-
-open BorderVNP.Cube (TableEntry)
-open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
-open BorderVNP.Packing.RoutingOutputs.NativeDemands
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
-
-local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
-  link tiles seedBlock ((fan S)^T*tiles) desc
-local notation3 (prettyPrint := false) "cell" => fun v : (net).Site => number (reduceMove (depth S (d+1) T) ((lastState).route.origin v))
-local notation3 (prettyPrint := false) "edge" => FieldExport.mergedEdges (fieldSewParams G₁ axes d) hp (lastState).rows.edge
-local notation3 (prettyPrint := false) "port" => (finProdFinEquiv.toEmbedding : FreeBlock R tiles ↪ Fin ((R+1)*tiles))
-local notation3 (prettyPrint := false) "original" => originalDescriptionRows M leaf q deliveries rfl order
-local notation3 (prettyPrint := false) "live" => (Equiv.refl (FreeBlock R tiles)).toEmbedding
-local notation3 (prettyPrint := false) "packed" => plan.signedPackets count G₀ order position W code sites edges ports table
-  words good cube α ξ calibrated lit hd hp number gap q
-local notation3 (prettyPrint := false) "allRows" => calibrated G₀ lit order position W code sites edges ports table words good
-local notation3 (prettyPrint := false) "rowBudget" => (allRows).choose_spec q number edge port gap
-local notation3 (prettyPrint := false) "demandRows" => RoutingOutputs.NativeDemands.rows net cell edge port deliveries original live gap
-local notation3 (prettyPrint := false) "recv" => RoutingOutputs.NativeDemands.receiver net cell edge port deliveries original live gap (allRows).choose
-local notation3 (prettyPrint := false) "weight" => fun z : Fin (demandRows).length => (demandRows)[z.val].width
-
-local notation3 (prettyPrint := false) "B" => signedCoreDirectory plan p fit W position code sites edges ports table words
-  good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
-
-open BorderVNP.Cube.Physical in
-/-- Any enumeration of the crossings charges the same native edge widths.
-The word emitter may supply its actual cable order directly. -/
-theorem signedCore_meanPairCapacityForOrder :
-    let label := meanPackedLabel net cell recv weight (List.finRange cells) cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd
-    ∀ (order₀ : (net).CrossingEdge cell ≃ Fin (Fintype.card ((net).CrossingEdge cell))) pair, load (cablePair order₀ (crossSrc net cell) (crossDst net cell) label)
-      (crossWidth net cell ∘ order₀.symm) pair ≤ (packed).blocks*(cube.h*cube.b) := by
-  intro label order₀ pair
-  exact load_le_blocks order₀ (crossSrc net cell) (crossDst net cell) (crossWidth net cell)
-    label (fun e => e.property) (Nat.cast_nonneg _) cube.block_pos (pow_pos hd _)
-    (meanPackedLoads net cell recv weight (List.finRange cells) (List.nodup_finRange cells) (by ext; simp)
-      cube.pred _ hd (rowBudget)).1 pair
-
-open BorderVNP.Cube.Physical in
-/-- Charge crossing bits on the actual native receiving list before projecting
-through the semantic core directory. This is the same checked packet order. -/
-theorem signedCore_meanPairCapacity :
-    let label := meanPackedLabel net cell recv weight (List.finRange cells) cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd
-    let order₀ := cableOrder net cell edge
-    ∀ pair, load (cablePair order₀ (crossSrc net cell) (crossDst net cell) label)
-      (crossWidth net cell ∘ order₀.symm) pair ≤ (packed).blocks*(cube.h*cube.b) := by
-  intro label order₀ pair
-  exact plan.signedCore_meanPairCapacityForOrder p fit W position code sites edges ports table words good free count hp
-    q cube α ξ calibrated lit hd number gap order₀ pair
-
-end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-end BorderVNP
-end Computability
-end OAI
-end
-
-
--- SOURCE OAI.Computability.BorderVNP.DiagonalCompiledGuardedHistory
-section
-/-! # The concrete positive-core fiber of the selected signed evaluator
-
-The public seed plan fixes the original rows, the compiler, the physical
-program and the packet. A pin fills the already placed free words. A
-complete guarded choice then reconstructs its original verifier witnesses
-and one passing path of that very packet. -/
-
-namespace OAI
-namespace Computability
-namespace BorderVNP
-
-namespace PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
-
-open Crossing Cover BorderVNP.Epoch BorderVNP.Epoch.Round Shortening Shortening.Adaptive Shortening.PublicCapacity
-open Packing Packing.Inherited Packing.DeckGrid Packing.PhysicalEpochs Diagonal Diagonal.CellEntries
-open Diagonal.ExternalSew Diagonal.ExternalSew.RowTrace TeamContraction ParseBatch ParseBatchVerifier Prewire VPVNP
-open VPVNP.ParseGrammar EnrichedOuter TeamScales BorderVNP.Cube.Physical.NativeAssignments
-open scoped Classical BigOperators BorderVNP.Epoch.Cube
-attribute [local instance] portFintype
-set_option maxHeartbeats 3200000
-set_option maxRecDepth 7200
-set_option synthInstance.maxSize 4000
-
-variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
-local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
-local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
-local notation3 (prettyPrint := false) "C" => plan.compiled
-local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
-local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
-local notation3 (prettyPrint := false) "word₀" => 60*logWidth r (k+1)
-local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth r (k+1) axes d
-local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
-local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
-
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
-      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
-local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
-  (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
-  (shape := boundary S (d+1)) (w := word₀) budget
-local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState S G₀ d order position copies table words) good : Admissible goodState 0)
-local notation3 (prettyPrint := false) "baseProg" => Boundary.wiredSeedStatePrograms S W position code sites edges ports copies table words
-local notation3 (prettyPrint := false) "source" => EnrichedTape.base (Gadget := Gadget) p fit W position leaf rfl
-local notation3 (prettyPrint := false) "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
-local notation3 (prettyPrint := false) "M" => (C).machine
-local notation3 (prettyPrint := false) "rows" => (C).privateSiteRows key seeds
-local notation3 (prettyPrint := false) "oldPorts" => privatePorts S key
-local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
-local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
-local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
-local notation3 (prettyPrint := false) "host" => ((Equiv.sigmaEquivProd (Fin ((fan S)^T)) (Fin axes → Deck (d+2))).symm.toEmbedding.trans
-  (enrichedOuterHosts M leaf q).site)
-local notation3 (prettyPrint := false) "lastProgs" => (C).machine.terminalPrivatePrograms rows (num ∘ pos) leaf baseProg q
-local notation3 (prettyPrint := false) "programs" => enrichedSewnPrograms G₁ axes d order position count M leaf rfl (Flat.portRows T (oldPorts T))
-  hp q lastProgs
-local notation3 (prettyPrint := false) "slabs" => fun j : Fin ((fan S)^T) × (Fin axes → Deck (d+2)) => W.seedSlab position code sites edges ports j.2
-local notation3 (prettyPrint := false) "hidden" => W.bottomChoicesEquiv position edges slabs (fun _ => rfl)
-
-open BorderVNP.Cube (TableEntry)
-open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
-open BorderVNP.Packing.RoutingOutputs.NativeDemands
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
-
-local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
-  link tiles seedBlock ((fan S)^T*tiles) desc
-local notation3 (prettyPrint := false) "cell" => fun v : (net).Site => number (reduceMove (depth S (d+1) T) ((lastState).route.origin v))
-local notation3 (prettyPrint := false) "edge" => FieldExport.mergedEdges (fieldSewParams G₁ axes d) hp (lastState).rows.edge
-local notation3 (prettyPrint := false) "port" => (finProdFinEquiv.toEmbedding : FreeBlock R tiles ↪ Fin ((R+1)*tiles))
-local notation3 (prettyPrint := false) "original" => originalDescriptionRows M leaf q deliveries rfl order
-local notation3 (prettyPrint := false) "live" => (Equiv.refl (FreeBlock R tiles)).toEmbedding
-local notation3 (prettyPrint := false) "packed" => plan.signedPackets count G₀ order position W code sites edges ports table
-  words good cube α ξ calibrated lit hd hp number gap q
-local notation3 (prettyPrint := false) "allRows" => calibrated G₀ lit order position W code sites edges ports table words good
-local notation3 (prettyPrint := false) "rowBudget" => (allRows).choose_spec q number edge port gap
-local notation3 (prettyPrint := false) "demandRows" => RoutingOutputs.NativeDemands.rows net cell edge port deliveries original live gap
-local notation3 (prettyPrint := false) "recv" => RoutingOutputs.NativeDemands.receiver net cell edge port deliveries original live gap (allRows).choose
-local notation3 (prettyPrint := false) "weight" => fun z : Fin (demandRows).length => (demandRows)[z.val].width
-
-local notation3 (prettyPrint := false) "B" => signedCoreDirectory plan p fit W position code sites edges ports table words
-  good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
-local notation3 (prettyPrint := false) "terms" => EnrichedTape.tags p fit W position free count M leaf rfl y hy pos hp.block q
-local notation3 (prettyPrint := false) "guards" => signedSewn_wellFormed W position code sites edges ports table C words good seeds key
-  (num ∘ pos) G₁ count hp rfl q
-
-/-- The monomial words use the independent, row-major original batch indices. -/
-noncomputable local instance signedCoreBatchFinite {fan copies T : ℕ} : Fintype (Port fan (Fin copies × Unit) T) :=
-  Replay.batchFinite fan (Fin copies × Unit) T
-
-/-- The same selected data are observed on the native sparse address space
-used by the routed core. -/
-theorem signedCore_model (z : BottomChoices slabs (fun _ => copies)) :
-    Site.Programs.TagModels net (B).edgeID (B).portID (B).programs (terms (hidden z)).tags num
-      (Site.Programs.carryPred host (birthPredicate slabs (fun _ => copies) z)) :=
-  frozenSigned_tagModels p fit W position code sites edges ports table C words good seeds free count y hy pos num hp q z
-
-/-- Each original work slab has the retained copy width on this addressed array. -/
-theorem signedCore_widths (j : Fin ((fan S)^T) × (Fin axes → Deck (d+2))) :
-    ((B).programs (host j)).birth.work = copies*(slabs j).stride :=
-  frozenSigned_birthWidth p fit W position code sites edges ports table C words good seeds free count pos num hp q j
-
-/-- The packet in the monomial expansion and the private checker have one
-identical passing predicate, including on a selected entry of value zero. -/
-theorem signedCore_passing (z : Fin ((fan S)^T) → Fin copies → W.Hidden position)
-    (cubePos : TableEntry cube.pred cube.b cube.h cube.copies cube.width → Gadget)
-    (pin : Ports (fun _ : FreeBlock R tiles => GridHosts.inputBlockWidth r (k+1) axes d)) :
-    (B).Passing (terms z).tags pin cubePos = (packed).Passing (terms z) pin cubePos := rfl
-
-/-- Both directions of the actual selected public-history fiber. The bank
-and routed assignments use the current owned cells, and the output indices
-are the independently guessed original verifier witnesses and the physical
-cube path on the fixed packet of this public history. -/
-noncomputable def signedPinnedPaths
-    (cubePos : TableEntry cube.pred cube.b cube.h cube.copies cube.width → Gadget)
-    (pin : Ports (fun _ : FreeBlock R tiles => GridHosts.inputBlockWidth r (k+1) axes d)) :
-    {v : (B).Route cube.width × (B).Bank // (B).Guard pin v} ≃
-      (Σ z : Fin ((fan S)^T) → Fin copies → W.Hidden position, (packed).Passing (terms z) pin cubePos) :=
-  let widthAt := signedCore_widths plan p fit W position code sites edges ports table words good seeds free count pos num hp q
-    cube α ξ calibrated lit hd number gap
-  let modelAt := signedCore_model plan p fit W position code sites edges ports table words good seeds free count y hy pos num hp q
-    cube α ξ calibrated lit hd number gap
-  let legal := signedCore_wellFormed plan p fit W position code sites edges ports table words good seeds free count pos num hp q
-    cube α ξ calibrated lit hd number gap
-  let decode := (B).guardedPathEquiv host slabs (fun _ => copies) widthAt num hidden (fun z => (terms z).tags)
-    modelAt (fun v => ⟨(legal v).1,(legal v).2.1,(legal v).2.2.1⟩) pin cubePos
-  decode.trans (Equiv.sigmaCongrRight fun z => Equiv.cast (signedCore_passing plan p fit W position code sites edges ports
-    table words good seeds free count y hy pos num hp q cube α ξ calibrated lit hd number gap z cubePos pin))
 
 end PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 
@@ -1033,6 +464,25 @@ theorem guardedPathEquiv_readsThrough (num : Gadget ↪ ℕ)
 
 end Cube.Physical.NativeAssignments.CoreDirectory
 
+end BorderVNP
+end Computability
+end OAI
+end
+
+
+-- SOURCE OAI.Computability.BorderVNP.DiagonalCompiledGuardedDirectory
+section
+/-! # The concrete cell directory of the selected signed evaluator
+
+The public seed plan fixes the original rows, the compiler, the physical
+program and the packet. A pin fills the already placed free words. A
+complete guarded choice then reconstructs its original verifier witnesses
+and one passing path of that very packet. -/
+
+namespace OAI
+namespace Computability
+namespace BorderVNP
+
 namespace PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
 
 open Crossing Cover BorderVNP.Epoch BorderVNP.Epoch.Round Shortening Shortening.Adaptive Shortening.PublicCapacity
@@ -1045,23 +495,13 @@ set_option maxHeartbeats 3200000
 set_option maxRecDepth 7200
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+-- Define the local abbreviations once, before the large parameter context.
+-- They refer to the names bound immediately below and disappear at scope exit.
+set_option hygiene false
+set_option quotPrecheck false
 local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
 local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount (Fintype.card (Cube D)) d
 local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
 local notation3 (prettyPrint := false) "C" => plan.compiled
 local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
 local notation3 (prettyPrint := false) "budget" => boundaryBudget S mass
@@ -1070,14 +510,6 @@ local notation3 (prettyPrint := false) "seedBlock" => GridHosts.inputBlockWidth 
 local notation3 (prettyPrint := false) "seedCap" => seedBoxCapacity (k+1) r axes d (Fintype.card (Direction axes))
 local notation3 (prettyPrint := false) "desc" => seedDescriptionWidth (k+1) r axes d (header*logWidth r (k+1)) (BottomGridBank.bodyBudget seedCap)
 
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
-    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
-      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
-    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
 local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
   (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
   (shape := boundary S (d+1)) (w := word₀) budget
@@ -1089,9 +521,6 @@ local notation3 (prettyPrint := false) "M" => (C).machine
 local notation3 (prettyPrint := false) "rows" => (C).privateSiteRows key seeds
 local notation3 (prettyPrint := false) "oldPorts" => privatePorts S key
 local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
-    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
-      plan.compiled.machine.epoch T).Index)
 local notation3 (prettyPrint := false) "lastState" => ((packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).term q).val
 local notation3 (prettyPrint := false) "net" => EnrichedTape.network (pins := pins) p fit position free count M leaf rfl q
 local notation3 (prettyPrint := false) "host" => ((Equiv.sigmaEquivProd (Fin ((fan S)^T)) (Fin axes → Deck (d+2))).symm.toEmbedding.trans
@@ -1105,12 +534,6 @@ local notation3 (prettyPrint := false) "hidden" => W.bottomChoicesEquiv position
 open BorderVNP.Cube (TableEntry)
 open BorderVNP.Cube.Physical Packing.CellAddresses Packing.BottomReports
 open BorderVNP.Packing.RoutingOutputs.NativeDemands
-
-variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
-    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
 
 local notation3 (prettyPrint := false) "deliveries" => freeDirectory R r ((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))
   link tiles seedBlock ((fan S)^T*tiles) desc
@@ -1126,6 +549,51 @@ local notation3 (prettyPrint := false) "rowBudget" => (allRows).choose_spec q nu
 local notation3 (prettyPrint := false) "demandRows" => RoutingOutputs.NativeDemands.rows net cell edge port deliveries original live gap
 local notation3 (prettyPrint := false) "recv" => RoutingOutputs.NativeDemands.receiver net cell edge port deliveries original live gap (allRows).choose
 local notation3 (prettyPrint := false) "weight" => fun z : Fin (demandRows).length => (demandRows)[z.val].width
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {K E Gadget : Type} [Field K] [Field E] {e : PaidIdentity K D m} {S : SiteSchedule e}
+    {R r pins link k d a regs rw ec width s copies T header work : ℕ}
+    (plan : SeedPlan S (k+1) r d T copies header work)
+    (p : UniversalMachine.Program)
+    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
+      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+
+variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
+    (W : WiredWitness (tapeTemplate p fit pins) (Fin.last k) D (Fintype.card (Cube D)) d order
+      (0 : ParseTable.State (Fin (k+1) × Bool) s))
+    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
+    (code : PairedParameters k s ↪ ℕ) {ns ne np : ℕ}
+    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
+    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit pins)) ↪ Fin np)
+    (table : (seedBundle (tapeTemplate p fit pins) (Fintype.card (Cube D)) d order position copies).Tables K)
+
+variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
+    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words))
+    (seeds : ∀ h, ∀ i : Fin S.rounds,
+      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
+    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
+    (y : e.Entry → E) (hy : ∀ f : MvPolynomial e.Entry ℤ, MvPolynomial.eval₂Hom (Int.castRingHom K) e.entry f = 0 →
+      MvPolynomial.eval₂Hom (Int.castRingHom E) y f = 0)
+    (pos : e.Entry → Gadget) (num : Gadget ↪ ℕ)
+
+variable (hp : (fieldSewParams (SewnTape.wiring p fit free pins) (Fintype.card (Cube D)) d).Valid)
+    (q : (packHistory (Subtype.mk (Boundary.seedState S (tapeTemplate p fit pins) d order position copies table words) good)
+      plan.compiled.machine.epoch T).Index)
+
+variable {F : Type} [Field F] (cube : FixedCube F) (α ξ : ℝ)
+    (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
+    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
+    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
+    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
+
+-- Use the original program expression throughout all these projections.
+attribute [local irreducible] UniversalMachine.programPrefix Nat.clog
+/-- The selected machine's true named terminal cells, padded cube routing,
+originally inherited work programs, and wire and free-port address spaces. -/
+noncomputable def signedCoreDirectory :
+    CoreDirectory net cube.pred (BorderVNP.Cube.alphabet α (k+1)) (packed).blocks cube.b cube.h cube.copies R :=
+  checkedDirectory net cell (lastState).rows.site edge port programs deliveries original live gap (allRows).choose cube hd rowBudget
 
 -- Pass the frozen dimensions directly when selecting the named circuit.
 local notation3 (prettyPrint := false) "atSeed(" f ")" => f
@@ -1143,9 +611,110 @@ local notation3 (prettyPrint := false) "terms" => EnrichedTape.tags (D:=D) (m:=m
 local notation3 (prettyPrint := false) "guards" => signedSewn_wellFormed W position code sites edges ports table C words good seeds key
   (num ∘ pos) G₁ count hp rfl q
 
-attribute [local instance] signedCoreBatchFinite
+/-- Each originally retained or newly created program on this physical
+history satisfies the signed private cell checks. -/
+theorem signedCore_wellFormed (v : (net).Site) :
+    let L := (B).programs v
+    L.birth.Local ∧ L.program.Schema ∧ L.program.RelativeBoxes ∧ L.program.SignFree := guards v
+
+
+/-- The directory's occupied pad bits are exactly the crossing slots of the
+packet in the numbered expansion. -/
+theorem signedCore_slot : (B).slot = (packed).slot := rfl
+
+/-- The native greedy group owner is the corresponding original-team ordinal
+of the selected packet. -/
+theorem signedCore_team (sel : BorderVNP.Cube.Packet cube.pred (BorderVNP.Cube.alphabet α (k+1)) (packed).blocks →
+      BorderVNP.Cube.Selector cube.pred cube.copies cube.h) (g : Fin (BorderVNP.Cube.alphabet α (k+1))) :
+    SewnTape.teamNumber (fan S) T copies R count ((packed).team sel g) = (B).owners sel g :=
+  (SewnTape.teamNumber (fan S) T copies R count).apply_symm_apply _
+
+-- SOURCE OAI.Computability.BorderVNP.DiagonalSelectedPairCapacity
+open BorderVNP.Cube.Physical in
+/-- Each original ordered pair of product labels fits its physical block
+reservation on the selected network, in the actual signed cable order. -/
+theorem signedCore_pairCapacity :
+    ∀ pair, load (cablePair (cableOrder net (B).cell (B).edgeID) (crossSrc net (B).cell)
+      (crossDst net (B).cell) (packed).label) (crossWidth net (B).cell ∘ (cableOrder net (B).cell (B).edgeID).symm) pair
+      ≤ (packed).blocks*(cube.h*cube.b) := by
+  intro pair
+  exact load_le_blocks (cableOrder net cell edge) (crossSrc net cell) (crossDst net cell) (crossWidth net cell)
+    _ (fun e => e.property) (Nat.cast_nonneg _) cube.block_pos (pow_pos hd _)
+    (meanPackedLoads net cell recv weight (List.finRange cells) (List.nodup_finRange cells) (by ext; simp)
+      cube.pred _ hd (rowBudget)).1 pair
+
+-- SOURCE OAI.Computability.BorderVNP.DiagonalSignedCoreMeanPairCapacity
+open BorderVNP.Cube.Physical in
+/-- Any enumeration of the crossings charges the same native edge widths.
+The word emitter may supply its actual cable order directly. -/
+theorem signedCore_meanPairCapacityForOrder :
+    let label := meanPackedLabel net cell recv weight (List.finRange cells) cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd
+    ∀ (order₀ : (net).CrossingEdge cell ≃ Fin (Fintype.card ((net).CrossingEdge cell))) pair, load (cablePair order₀ (crossSrc net cell) (crossDst net cell) label)
+      (crossWidth net cell ∘ order₀.symm) pair ≤ (packed).blocks*(cube.h*cube.b) := by
+  intro label order₀ pair
+  exact load_le_blocks order₀ (crossSrc net cell) (crossDst net cell) (crossWidth net cell)
+    label (fun e => e.property) (Nat.cast_nonneg _) cube.block_pos (pow_pos hd _)
+    (meanPackedLoads net cell recv weight (List.finRange cells) (List.nodup_finRange cells) (by ext; simp)
+      cube.pred _ hd (rowBudget)).1 pair
+
+open BorderVNP.Cube.Physical in
+/-- Charge crossing bits on the actual native receiving list before projecting
+through the semantic core directory. This is the same checked packet order. -/
+theorem signedCore_meanPairCapacity :
+    let label := meanPackedLabel net cell recv weight (List.finRange cells) cube.pred (BorderVNP.Cube.alphabet α (k+1)) hd
+    let order₀ := cableOrder net cell edge
+    ∀ pair, load (cablePair order₀ (crossSrc net cell) (crossDst net cell) label)
+      (crossWidth net cell ∘ order₀.symm) pair ≤ (packed).blocks*(cube.h*cube.b) := by
+  intro label order₀ pair
+  exact plan.signedCore_meanPairCapacityForOrder p fit W position code sites edges ports table words good free count hp
+    q cube α ξ calibrated lit hd number gap order₀ pair
+
+-- SOURCE OAI.Computability.BorderVNP.DiagonalCompiledGuardedHistory
+/-- The monomial words use the independent, row-major original batch indices. -/
+noncomputable local instance signedCoreBatchFinite {fan copies T : ℕ} : Fintype (Port fan (Fin copies × Unit) T) :=
+  Replay.batchFinite fan (Fin copies × Unit) T
+
+/-- The same selected data are observed on the native sparse address space
+used by the routed core. -/
+theorem signedCore_model (z : BottomChoices slabs (fun _ => copies)) :
+    Site.Programs.TagModels net (B).edgeID (B).portID (B).programs (terms (hidden z)).tags num
+      (Site.Programs.carryPred host (birthPredicate slabs (fun _ => copies) z)) :=
+  frozenSigned_tagModels p fit W position code sites edges ports table C words good seeds free count y hy pos num hp q z
+
+/-- Each original work slab has the retained copy width on this addressed array. -/
+theorem signedCore_widths (j : Fin ((fan S)^T) × (Fin axes → Deck (d+2))) :
+    ((B).programs (host j)).birth.work = copies*(slabs j).stride :=
+  frozenSigned_birthWidth p fit W position code sites edges ports table C words good seeds free count pos num hp q j
+
+/-- The packet in the monomial expansion and the private checker have one
+identical passing predicate, including on a selected entry of value zero. -/
+theorem signedCore_passing (z : Fin ((fan S)^T) → Fin copies → W.Hidden position)
+    (cubePos : TableEntry cube.pred cube.b cube.h cube.copies cube.width → Gadget)
+    (pin : Ports (fun _ : FreeBlock R tiles => GridHosts.inputBlockWidth r (k+1) axes d)) :
+    (B).Passing (terms z).tags pin cubePos = (packed).Passing (terms z) pin cubePos := rfl
+
+/-- Both directions of the actual selected public-history fiber. The bank
+and routed assignments use the current owned cells, and the output indices
+are the independently guessed original verifier witnesses and the physical
+cube path on the fixed packet of this public history. -/
+noncomputable def signedPinnedPaths
+    (cubePos : TableEntry cube.pred cube.b cube.h cube.copies cube.width → Gadget)
+    (pin : Ports (fun _ : FreeBlock R tiles => GridHosts.inputBlockWidth r (k+1) axes d)) :
+    {v : (B).Route cube.width × (B).Bank // (B).Guard pin v} ≃
+      (Σ z : Fin ((fan S)^T) → Fin copies → W.Hidden position, (packed).Passing (terms z) pin cubePos) :=
+  let widthAt := atSeed(signedCore_widths) plan p fit W position code sites edges ports table words good seeds free count pos num hp q
+    cube α ξ calibrated lit hd number gap
+  let modelAt := atSeed(signedCore_model) plan p fit W position code sites edges ports table words good seeds free count y hy pos num hp q
+    cube α ξ calibrated lit hd number gap
+  let legal := atSeed(signedCore_wellFormed) plan p fit W position code sites edges ports table words good seeds free count pos num hp q
+    cube α ξ calibrated lit hd number gap
+  let decode := (B).guardedPathEquiv host slabs (fun _ => copies) widthAt num hidden (fun z => (terms z).tags)
+    modelAt (fun v => ⟨(legal v).1,(legal v).2.1,(legal v).2.2.1⟩) pin cubePos
+  decode.trans (Equiv.sigmaCongrRight fun z => Equiv.cast (atSeed(signedCore_passing) plan p fit W position code sites edges ports
+    table words good seeds free count y hy pos num hp q cube α ξ calibrated lit hd number gap z cubePos pin))
+
 -- Keep the stored program and its binary count width symbolic during conversion.
-attribute [local irreducible] CoreDirectory.ReadsThrough UniversalMachine.programPrefix Nat.clog
+attribute [local irreducible] CoreDirectory.ReadsThrough
 local notation3 (prettyPrint := false) "widthAt" => atSeed(signedCore_widths) plan p fit W position code sites edges ports table words
   good seeds free count pos num hp q cube α ξ calibrated lit hd number gap
 local notation3 (prettyPrint := false) "present" => atSeed(signedCore_passing) plan p fit W position code sites edges ports table
@@ -1219,14 +788,10 @@ set_option maxHeartbeats 2400000
 set_option maxRecDepth 7000
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {K F : Type} [Field K] [Field F] {e : PaidIdentity K D m} {S : SiteSchedule e}
-    {R r pin link k d a regs rw ec width s copies T header work : ℕ}
-    (plan : SeedPlan S (k+1) r d T copies header work) (cube : FixedCube F) (φ : F →+* K)
-    (ord : Fin (k+1) × Bool ≃ Fin (2*(k+1))) {qchar : ℕ}
-    {common : CommonField e (φ ∘ cube.table) qchar k s ord} (chart : AdvisedBranch common)
-    (p : UniversalMachine.Program)
-    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
-      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+-- Define the local abbreviations once, before the large parameter context.
+-- They refer to the names bound immediately below and disappear at scope exit.
+set_option hygiene false
+set_option quotPrecheck false
 local notation3 (prettyPrint := false) "pins" => (pairedTableParameters (k+1) s+2)*pin
 local notation3 (prettyPrint := false) "scalarIDs" => e.Entry ⊕ TableEntry cube.pred cube.b cube.h cube.copies cube.width
 local notation3 (prettyPrint := false) "code" => (ParseTable.numberedLabelEquiv ord k s).toEmbedding.trans Fin.valEmbedding
@@ -1234,37 +799,15 @@ local notation3 (prettyPrint := false) "num" => (Fintype.equivFin (scalarIDs)).t
 local notation3 (prettyPrint := false) "axes" => Fintype.card (Cube D)
 local notation3 (prettyPrint := false) "tiles" => GridHosts.tileCount axes d
 local notation3 (prettyPrint := false) "G₀" => tapeTemplate p fit pins
-variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
-    (W : WiredWitness (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) (Fin.last k) D (Fintype.card (Cube D)) d order
-      (0 : ParseTable.State (Fin (k+1) × Bool) s))
-    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-    {ns ne np : ℕ}
-    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
-    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin))) ↪ Fin np)
-    (table : (seedBundle (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) (Fintype.card (Cube D)) d order position copies).Tables K)
 local notation3 (prettyPrint := false) "M" => plan.compiled.machine
 local notation3 (prettyPrint := false) "mass" => initialMass (D:=D) (k+1) r d copies header
 local notation3 (prettyPrint := false) "goodState" => Boundary.Good (S := S) (start := d+1) (P := Fin tiles)
   (bits := fun _ => copies*GridHosts.inputBlockWidth r (k+1) axes d)
   (shape := boundary S (d+1)) (w := 60*logWidth r (k+1)) (boundaryBudget S mass)
-variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
-    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) d order position copies table words))
-    (seeds : ∀ h, ∀ i : Fin S.rounds,
-      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
-    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
 local notation3 (prettyPrint := false) "leaf" => (Subtype.mk (Boundary.seedState S G₀ d order position copies table words) good : Admissible goodState 0)
 local notation3 (prettyPrint := false) "G₁" => SewnTape.wiring p fit free pins
 local notation3 (prettyPrint := false) "Y" => chart.gadgets ∘ Sum.inl
 local notation3 (prettyPrint := false) "Hist" => (packHistory (Pack := Admissible goodState) (K := fan S) leaf (M).epoch T).Index
-variable (hp : (fieldSewParams (SewnTape.wiring p fit free ((pairedTableParameters (k+1) s+2)*pin)) (Fintype.card (Cube D)) d).Valid)
-    (α ξ : ℝ) (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
-    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
-    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
-    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
-
-/-- The source indexes a tuple of independent original copies under each outer history. -/
-noncomputable local instance selectedBatchFinite {fan copies T : ℕ} : Fintype (Port fan (Fin copies × Unit) T) :=
-  Replay.batchFinite fan (Fin copies × Unit) T
 
 local notation3 (prettyPrint := false) "packets" => plan.signedPackets count G₀ order position W code sites edges ports table
   words good cube α ξ calibrated lit hd hp number gap
@@ -1275,6 +818,44 @@ local notation3 (prettyPrint := false) "dir" => signedCoreDirectory plan p fit W
   good seeds free count Sum.inl num hp
 local notation3 (prettyPrint := false) "rawWidth" => Fin ((pairedTableParameters (k+1) s+2)*pin) → Bool
 local notation3 (prettyPrint := false) "put" => (Sum.inr : TableEntry cube.pred cube.b cube.h cube.copies cube.width → scalarIDs)
+set_option quotPrecheck true
+set_option hygiene true
+
+variable {D m : ℕ} [NeZero D] {K F : Type} [Field K] [Field F] {e : PaidIdentity K D m} {S : SiteSchedule e}
+    {R r pin link k d a regs rw ec width s copies T header work : ℕ}
+    (plan : SeedPlan S (k+1) r d T copies header work) (cube : FixedCube F) (φ : F →+* K)
+    (ord : Fin (k+1) × Bool ≃ Fin (2*(k+1))) {qchar : ℕ}
+    {common : CommonField e (φ ∘ cube.table) qchar k s ord} (chart : AdvisedBranch common)
+    (p : UniversalMachine.Program)
+    (fit : 2*((UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a))+
+      R*link+Wires.innerWidth r regs rw ec width ≤ k+1)
+
+variable {order : Fin (GridHosts.tileCount (Fintype.card (Cube D)) d) ≃ (Fin (Fintype.card (Cube D)) → Deck (d+2))}
+    (W : WiredWitness (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) (Fin.last k) D (Fintype.card (Cube D)) d order
+      (0 : ParseTable.State (Fin (k+1) × Bool) s))
+    (position : (Fin (Fintype.card (Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
+    {ns ne np : ℕ}
+    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
+    (ports : Fin r × Fin (publicWidth (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin))) ↪ Fin np)
+    (table : (seedBundle (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) (Fintype.card (Cube D)) d order position copies).Tables K)
+
+variable (words : Boundary.Pins S (d+1) (boundary S (d+1)) (60*logWidth r (k+1)) 0 → Bool)
+    (good : Boundary.Good (boundaryBudget S (initialMass (D:=D) (k+1) r d copies header)) 0 (Boundary.seedState S (tapeTemplate p fit ((pairedTableParameters (k+1) s+2)*pin)) d order position copies table words))
+    (seeds : ∀ h, ∀ i : Fin S.rounds,
+      ((Cube D → Deck (S.level (offset S (d+1) h) (i.val+1)+1)) × (S.source.pattern i).bins.Bin) → ℕ)
+    (free : Fin (R+1) → Fin r → Fin a → Bool) (count : (fan S)^T*copies = R+1)
+
+variable (hp : (fieldSewParams (SewnTape.wiring p fit free ((pairedTableParameters (k+1) s+2)*pin)) (Fintype.card (Cube D)) d).Valid)
+    (α ξ : ℝ) (calibrated : plan.SignedLabelRows count link (cube.pred+1) α ξ)
+    (lit : (UniversalMachine.programPrefix p).length+(TeamContraction.cutWidth (k+1)+a) = literal α (k+1))
+    (hd : 0 < BorderVNP.Cube.alphabet α (k+1)) {cells : ℕ}
+    (number : (Cube D → Deck (depth S (d+1) T+1)) ≃ Fin cells) (gap : ℕ)
+
+attribute [local irreducible] UniversalMachine.programPrefix Nat.clog
+
+/-- The source indexes a tuple of independent original copies under each outer history. -/
+noncomputable local instance selectedBatchFinite {fan copies T : ℕ} : Fintype (Port fan (Fin copies × Unit) T) :=
+  Replay.batchFinite fan (Fin copies × Unit) T
 
 /-- A single term in the selected row and history. Its original witnesses,
 public packet, substituted free lanes and table-entry coordinates are those

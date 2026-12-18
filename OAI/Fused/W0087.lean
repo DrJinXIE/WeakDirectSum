@@ -1,13 +1,13 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0036
-public import OAI.Computability.BorderVNP.FragmentRowsOwnedFit
-public import OAI.Fused.W0071
+public import OAI.Grouped.G040
+public import OAI.Grouped.G054
+public import OAI.Grouped.G050
 public import OAI.Fused.W0032
-public import OAI.Fused.W0029
-public import OAI.Fused.W0047
-public import OAI.Fused.W0063
+public import OAI.Grouped.G046
+public import OAI.Grouped.G031
+public import OAI.Grouped.G051
 
 @[expose] public section
 

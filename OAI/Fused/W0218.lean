@@ -5,12 +5,12 @@ public import OAI.Fused.W0205
 public import OAI.Fused.W0191
 public import OAI.Fused.W0209
 public import OAI.Fused.W0170
-public import OAI.Fused.W0050
-public import OAI.Fused.W0132
+public import OAI.Grouped.G048
+public import OAI.Compact.P136
 public import OAI.Fused.W0203
-public import OAI.Fused.W0138
-public import OAI.Computability.BorderVNP.FragmentRowsOwnedFit
-public import OAI.Fused.W0157
+public import OAI.Grouped.G065
+public import OAI.Grouped.G054
+public import OAI.Grouped.G067
 public import OAI.Fused.W0206
 
 @[expose] public section
@@ -358,16 +358,6 @@ theorem SignedCalendarAt.frozenSites_publication_hosts
       (plan₁).compiled.machine (seed₁[values]) (installedAt[values]) history :=
   enrichedBlockHosts_attached wired₁ axes d₁ order₁ position grid.count
     (plan₁).compiled.machine (seed₁[values]) (installedAt[values]) history
-
-set_option maxHeartbeats 3000000 in
-/-- Terminal publication attaches the same actual block hosts as the enriched
-verifier retains on this history. Hence the two crossing networks agree. -/
-theorem SignedCalendarAt.frozenSites_publication_network
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (history : (packHistory (seed₁[values]) (plan₁).compiled.machine.epoch T₁).Index) :
-    nativeNet[values,history] = netAt[values,history] := by
-  exact congrArg (FieldExport.finalLayout nativeParams)
-    (cal.frozenSites_publication_hosts grid qpos position chart reader chargeFit values history)
 
 set_option maxHeartbeats 3000000 in
 /-- The local and global memory bounds in the exact order expected by the

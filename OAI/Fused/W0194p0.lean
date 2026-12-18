@@ -3,13 +3,13 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0179
 public import OAI.Fused.W0141
-public import OAI.Fused.W0128
-public import OAI.Fused.W0066
+public import OAI.Grouped.G059
+public import OAI.Grouped.G051
 public import OAI.Fused.W0185
 public import OAI.Fused.W0180
 public import OAI.Fused.W0183
 public import OAI.Fused.W0167
-public import OAI.Fused.W0161
+public import OAI.Grouped.G070
 public import OAI.Fused.W0076
 
 @[expose] public section
@@ -754,28 +754,6 @@ local notation3 (prettyPrint := false) "staticCells(" i "," h "," v ")" =>
   signedAssignedCells plan p fit W position code sites edges ports table words good seeds free count Sum.inl num hp
     h cube α ξ calibrated lit hd number params arenaBase profileBits (fun _ => frame) (fun _ => origin)
     (banks i) v (dirsOf h).owner
-
-/-- The issued candidate reads its family's common public frame on every
-returned report and subtotal at the original prepared exterior. -/
-theorem signedIssuedFrameOfPhysicalFrames
-    {X₀ : Type} {w digits : ℕ}
-    (physicalFrames : Fin (R+1) → ℕ)
-    (teams : X₀ → Fin (R+1) → PositiveTeam (cube.cubeID e) SparseExterior.driver (k+1) w)
-    (prep : JointBeforeCells teams ≃ fieldsAt(physicalFrames,digits))
-    (base : fieldsAt(physicalFrames,digits) → Fin (R+1) → ℕ)
-    (ownerTable : ∀ (f : fieldsAt(physicalFrames,digits)) t, let start := prep.symm f
-      OwnerTable (teams start.1 t).pub ((teams start.1 t).postMemory (start.2 t))
-        ⟨t.val,base f t,(dirsOf f.2.1).cells⟩ (PositiveTeam.ownerWord (teamOf f.2.1 f.2.2.1)))
-    (issued : ∀ f,CoreDirectory.Issued dirsOf banks cellOwner original (shapeAt(physicalFrames))
-      (rowsAt(physicalFrames)) teams prep f)
-    (i : Raw) (q : Hist) (v : (dirsOf q).Route cube.width × (dirsOf q).Bank)
-    (stable : ∀ x u,((teams x u).pub 0).val=frame) :
-    let A := (CoreDirectory.preparedRoutedRows dirsOf banks cellOwner original (shapeAt(physicalFrames))
-      (rowsAt(physicalFrames)) teams prep teamOf (ownsAt(physicalFrames)) base ownerTable issued i q v).candidate
-    ∀ (rr : NativeReports A.assigned) (cc : Fin ((R+1)*dim*digits) → Bool) (u : Fin (R+1)),
-      frame=((A.team rr cc u).pub 0).val :=
-  CoreDirectory.preparedRoutedRows_frame dirsOf banks cellOwner original (shapeAt(physicalFrames))
-    (rowsAt(physicalFrames)) teams prep teamOf (ownsAt(physicalFrames)) base ownerTable issued i q v frame stable
 
 /-- Canonical passing reports carry the same original frame at every subtotal. -/
 theorem signedIssuedCanonicalFrameOfPhysicalFrames

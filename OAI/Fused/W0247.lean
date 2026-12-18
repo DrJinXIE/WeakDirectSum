@@ -60,18 +60,50 @@ meta def measuredIssuedColumn : MetaM Expr := do
       let rows ← mkLambdaFVars #[f] (mkProj ``Prod 0 retained)
       mkLambdaFVars xs (mkApp measured rows)
 
-local elab "measuredIssuedColumnType%" : term => do inferType (← measuredIssuedColumn)
 
-/-- The guarded return required after the measured calendar has acquired and issued each private row. -/
-noncomputable abbrev SignedCalendarAt.MeasuredFundedIssuedResult : Type _ := measuredIssuedColumnType%
+open Lean.Elab.Term
 
-/-- Continue the calendar column with the private rows issued on the same packet and continuation
-whose owner table was installed. The remaining input is the original guarded execution. -/
-noncomputable def SignedCalendarAt.measuredFundedIssuedColumn :
-    SignedCalendarAt.MeasuredFundedIssuedResult := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← measuredIssuedColumn)
-    Lean.Elab.Tactic.replaceMainGoal []
+set_option maxRecDepth 18000
+set_option maxHeartbeats 10000000
+
+-- The measured column is shared by its result type and its implementation.
+-- Type-check the complete term in the kernel once, preserving the original
+-- transparent result and all native coordinates.
+private meta def installProgram247 (name : Name) (type value : Expr) (doc : String := "") :
+    TermElabM Unit := do
+  let (type,value) := ShareCommon.shareCommon' (type,value)
+  if value.hasMVar || value.hasFVar || value.hasSorry || type.hasMVar || type.hasFVar then
+    throwError "incomplete registered program"
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe})
+  if !doc.isEmpty then addDocStringCore name doc
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let body := ShareCommon.shareCommon (← measuredIssuedColumn)
+  let target := ShareCommon.shareCommon (← inferType body)
+  let tyName := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.MeasuredFundedIssuedResult
+  addDecl (forceExpose := true) (.defnDecl {
+    name := tyName, levelParams := [], type := ← inferType target,
+    value := target, hints := .abbrev, safety := .safe})
+  setReducibleAttribute tyName
+  addDocStringCore tyName "The guarded return required after the measured calendar has acquired and issued each private row."
+  installProgram247 `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.measuredFundedIssuedColumn
+    (Lean.mkConst tyName) body
+    "Continue the calendar column with the private rows issued on the same packet and continuation whose owner table was installed. The remaining input is the original guarded execution."
+
+-- Preserve the original pair of an execution type and its actual program.
+-- Its public execution is the second projection of that very pair.
+private meta def installExecution247 (packet projection : Name) (data : Expr × Expr)
+    (doc : String) : TermElabM Unit := do
+  let (result,program) := data
+  let level ← getLevel result
+  let resultSort := mkSort level
+  let id := mkLambda `Result .default resultSort (.bvar 0)
+  let value := mkAppN (Lean.mkConst ``PSigma.mk [level.succ,level]) #[resultSort,id,result,program]
+  installProgram247 packet (← inferType value) value
+  let source := Lean.mkConst packet
+  installProgram247 projection (mkProj ``PSigma 0 source) (mkProj ``PSigma 1 source) doc
 
 end Diagonal
 
@@ -113,80 +145,6 @@ set_option maxRecDepth 8200
 set_option maxHeartbeats 9000000
 set_option synthInstance.maxSize 4000
 
-variable {D m : ℕ} [NeZero D] {F K : Type} [Field F] [Field K] {paid : PaidIdentity F D m}
-    {S : SiteSchedule paid} {cube : FixedCube K} {extra E p Q breadth sourcePower : ℕ}
-    {scales : EpochScales S (cube.pred+1) extra}
-    {b : JointSchedule.{0} scales (E+1) (max (5*(E+2)) p) Q 3076 (breadth+10) (sourcePower+1)}
-    {φ : K →+* F} {q : ℕ} {hm : 0 < «m»} {header C A₀ a B₀ b₀ J j coeff addr power cut : ℕ}
-    {adv : ℕ → ℕ} {c charge factor l : ℕ}
-    (cal : SignedCalendarAt cube b φ q hm header C A₀ a B₀ b₀ J j coeff addr power cut adv c charge factor (l+1))
-
-local notation "r₁" => stretch b.ρ (l+1)
-local notation "size₁" => stretch b.σ (l+1)
-local notation "R₁" => b.physical.teamsPred (l+1)
-local notation "w₁" => b.physical.word (l+1)
-local notation "ξ₁" => (scales.τ:ℝ)/5
-local notation "ℓ₁" => TeamScales.link (ξ₁) (R₁+1) (l+1)
-local notation "ec₁" => Wires.sortExponent (block (ξ₁) (l+1))
-local notation "budget₁" => adv (adviceScale b.σ b.ρ (l+1))
-local notation "pins₁" => (pairedTableParameters (l+1) (size₁)+2)*(budget₁+6)
-local notation "d₁" => CoverScale.initialDepth (Cube D) (r₁) (l+1)-1
-local notation "axes" => Fintype.card (Cube D)
-local notation3 (prettyPrint := false) "order₁" => (Fintype.equivFin (Fin axes → Deck (d₁+2))).symm
-local notation3 (prettyPrint := false) "geo₁" => cal.sites.choose
-local notation3 (prettyPrint := false) "prog₁" => cube.signedSiteProgram paid
-local notation "a₁" => FieldProcessor.freeWidth (prog₁) scales.α 32 64 (r₁) (w₁) (l+1)
-local notation "extra₁" => setupWidth (w₁+1) (l+1)+(prefixCapacity (r₁) 32 64 (w₁) (l+1)+1+a₁)
-local notation3 (prettyPrint := false) "tape₁" => tapeTemplate (R:=R₁) (r:=r₁) (link:=ℓ₁) (regs:=64) (w:=w₁)
-  (e:=ec₁) (width:=w₁+1) (k:=l) (a:=extra₁) (prog₁) (geo₁).fits (pins₁)
-
-variable (oper : FrozenExecutionAt cube b φ q adv c charge header (hm:=hm) (l+1))
-    (qpos : 1 ≤ Q)
-    (position : (Fin (Fintype.card (Cube D)) → Deck (CoverScale.initialDepth (Cube D)
-      (stretch b.ρ (l+1)) (l+1)-1+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1})
-local notation "T₁" => epochs scales.τ (l+1)
-local notation "copies₁" => TeamScales.width (l+1) scales.α
-variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
-    {common : CommonField paid (φ ∘ cube.table) q l (stretch b.σ (l+1)) ord}
-    (chart : AdvisedBranch common) [Fact common.p.Prime] [Algebra (ZMod common.p) chart.E]
-    (reader : ChosenReader chart (b.physical.teamsPred (l+1)+1) (stretch b.ρ (l+1))
-      (b.physical.multBits (l+1)) (b.physical.tally (l+1)) (b.physical.word (l+1))
-      (adv (adviceScale b.σ b.ρ (l+1))+6))
-    (chargeFit : reader.charge ≤ c*(adv (adviceScale b.σ b.ρ (l+1))+1)^charge)
-
-
-local notation3 (prettyPrint := false) "plan₁" => cal.seed.choose
-local notation3 (prettyPrint := false) "W₁" => cal.frozenWitness
-local notation3 (prettyPrint := false) "sites₁" => (Fintype.equivFin (((W₁).routedFine position).Site)).toEmbedding
-local notation3 (prettyPrint := false) "edges₁" => (Fintype.equivFin (((W₁).routedFine position).Edge)).toEmbedding
-local notation3 (prettyPrint := false) "ports₁" => (Fintype.equivFin (Fin (r₁) × Fin (publicWidth (tape₁)))).toEmbedding
-local notation3 (prettyPrint := false) "tag₁" => ParseTable.signedLiteralCode (s:=size₁) ord
-local notation3 (prettyPrint := false) "x₁" => fun _ : Unit => false
-
-local notation3 (prettyPrint := false) "selectedTask" => cal.frozenTask oper.grid qpos position chart reader chargeFit
-local notation3 (prettyPrint := false) "leaf(" v ")" => (plan₁).frozenLeaf tape₁ order₁ position W₁ tag₁ sites₁ edges₁ ports₁ v x₁
-local notation3 (prettyPrint := false) "history(" v ")" => (packHistory (leaf(v)) (plan₁).compiled.machine.epoch T₁).Index
-local notation "identifiers" => paid.Entry ⊕ BorderVNP.Cube.TableEntry cube.pred cube.b cube.h cube.copies cube.width
-local notation "qdim" => pairedTableParameters (l+1) size₁+Fintype.card identifiers
-local notation3 (prettyPrint := false) "fullPin" h => (boxPinCodec (pairedTableParameters (l+1) size₁) reader.rankFits reader.boxFits).encode h
-
-local notation3 (prettyPrint := false) "frameEntries(" vs ")" =>
-  cal.frozenFrameEntries oper.grid qpos position chart reader chargeFit vs
-
-local notation "outside₁" => TeamScales.exterior (ξ₁) (r₁) (l+1)
-open RoutingISA.Evaluator.ScheduleClock TeamContraction.JointHeader
-local notation "public₁" => ⌈publicWork (cube.pred+1) scales.α (r₁) (l+1) (R₁+1)⌉₊
-local notation "local₁" => ⌈localWork (cube.pred+1) (E+2) scales.α (ξ₁) (r₁) (l+1) (R₁+1)⌉₊
-local notation "route₁" => 512*(cube.pred+1+BorderVNP.Cube.Tally.selectorWidth cube.pred cube.copies cube.h+1)
-local notation3 (prettyPrint := false) "fixed₁" => (CubeConstants.install (cube.cubeID paid)).slots
-local notation "argWidth" => BorderVNP.Cube.Tally.argumentWidth cube.pred cube.b cube.h cube.copies cube.width
-local notation "finish₁" => ScheduleClock.cubeCoefficient cube.pred cube.b cube.h cube.copies cube.width argWidth
-local notation "read₁" => BorderVNP.Cube.TeamRowClock.physicalCoefficient cube.pred cube.b cube.h cube.copies cube.width
-
-local notation "selectedCost" => uniformWindows r₁ (R₁+1) outside₁ public₁ local₁ route₁ fixed₁ finish₁ read₁
-
-
-
 structure PhysicalPrices where
   calls : Nat
   coordinate : Nat
@@ -196,14 +154,42 @@ structure PhysicalPrices where
   finish : Nat
   read : Nat
 
-set_option cleanup.letToHave false in
-noncomputable def originalWindowPrices
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁))
-    (_valid : ∀ (i : Fin pins₁ → Bool) (hist : history(values)) (claim : Fin ((R₁+1)*qdim*w₁) → Bool),
-      cal.FrozenRouteChecks oper.grid qpos position chart reader chargeFit values h (frameEntries(values)) i hist claim) :
-    PhysicalPrices := ⟨(selectedCost).argumentsCalls,qdim,w₁,public₁,local₁,finish₁,read₁⟩
+
+open RoutingISA.Evaluator.ScheduleClock TeamContraction.JointHeader
+open Lean Meta Elab Term
+
+-- The measured dispatch and these prices use exactly the same pin, public
+-- calendar, and route predicate. Reuse its formal parameters, with the
+-- original unused price-validity binder retained.
+local elab "priceOfDispatch247 " body:term : command => Lean.Elab.Command.liftTermElabM do
+  let source ← mkConstWithLevelParams ``SignedCalendarAt.measuredPreparedColumn
+  let result ← forallBoundedTelescope (← inferType source) (some 51) fun xs rest => do
+    let .forallE `valid predicate _ _ := rest | throwError "missing measured route predicate"
+    withLocalDeclD `_valid predicate fun valid => do
+      let val ← elabTerm body (some (Lean.mkConst ``PhysicalPrices))
+      synthesizeSyntheticMVarsNoPostponing
+      mkLambdaFVars (xs.push valid) (← instantiateMVars val)
+  installProgram247 `OAI.Computability.BorderVNP.Diagonal.originalWindowPrices (← inferType result) result
+
+priceOfDispatch247
+  let n := l+1
+  let r := stretch b.ρ n
+  let w := b.physical.word n
+  let t := b.physical.teamsPred n + 1
+  let ξ := (scales.τ:ℝ)/5
+  let outside := TeamScales.exterior ξ r n
+  let pub := ⌈publicWork (cube.pred+1) scales.α r n t⌉₊
+  let localBudget := ⌈localWork (cube.pred+1) (E+2) scales.α ξ r n t⌉₊
+  let route := 512*(cube.pred+1+BorderVNP.Cube.Tally.selectorWidth cube.pred cube.copies cube.h+1)
+  let fixed := (CubeConstants.install (cube.cubeID paid)).slots
+  let argWidth := BorderVNP.Cube.Tally.argumentWidth cube.pred cube.b cube.h cube.copies cube.width
+  let finish := ScheduleClock.cubeCoefficient cube.pred cube.b cube.h cube.copies cube.width argWidth
+  let read := BorderVNP.Cube.TeamRowClock.physicalCoefficient cube.pred cube.b cube.h cube.copies cube.width
+  let selected := uniformWindows r t outside pub localBudget route fixed finish read
+  let dim := pairedTableParameters n (stretch b.σ n)+Fintype.card
+    (paid.Entry ⊕ BorderVNP.Cube.TableEntry cube.pred cube.b cube.h cube.copies cube.width)
+  ⟨selected.argumentsCalls,dim,w,pub,localBudget,finish,read⟩
+
 
 -- The native source operations above determine the physical prices.
 open Lean Meta Elab Term
@@ -255,7 +241,7 @@ private meta def realProgram : MetaM (Expr × Expr) := do
     let prices := (List.range 7).toArray.map (fun i => mkProj ``PhysicalPrices i price)
     let some oi ← originalInputs.findIdxM? (fun v => do pure ((← v.fvarId!.getDecl).userName.eraseMacroScopes == `oper))
       | throwError "missing actual operational calendar"
-    let rateProof ← mkAppM ``FrozenExecutionAt.post #[originalInputs[oi]!]
+    let rateProof ← mkProjection originalInputs[oi]! `post
     let .forallE _ guarded _ _ ← whnf (← inferType firstFive) | throwError "the fifth native field did not request the guarded returns"
     let reports ← forallBoundedTelescope guarded (some 4) (whnfType:=true) fun xs _ => do
       let .forallE _ registration _ _ ← whnf (← inferType (mkAppN hrule xs))
@@ -282,21 +268,14 @@ private meta def realProgram : MetaM (Expr × Expr) := do
         let all := inputs ++ #[registered,charged]
         return ShareCommon.shareCommon' (← mkForallFVars all result, ← mkLambdaFVars all program)
 
-local elab "trueRegisteredExecution%" : term => do
-  let (result, program) ← realProgram
-  let level ← getLevel result
-  let resultSort := mkSort level
-  let id := mkLambda `Result .default resultSort (.bvar 0)
-  return mkAppN (mkConst ``PSigma.mk [level.succ,level]) #[resultSort,id,result,program]
 
-set_option maxHeartbeats 9000000 in
-set_option maxRecDepth 16000 in
-set_option Elab.async false in
-noncomputable def completedProgram : (Result : Type 1) ×' Result := trueRegisteredExecution%
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 18000
 
-/-- Execute the selected native column using the physical registration at each guarded input
-and the reader state returned by the charged original program. -/
-noncomputable def SignedCalendarAt.fundedRegisteredExecution : completedProgram.1 := completedProgram.2
+run_cmd Lean.Elab.Command.liftTermElabM do
+  installExecution247 `OAI.Computability.BorderVNP.Diagonal.completedProgram
+    `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.fundedRegisteredExecution (← realProgram)
+    "Execute the selected native column using the physical registration at each guarded input and the reader state returned by the charged original program."
 end Diagonal
 
 end BorderVNP
@@ -360,7 +339,7 @@ private meta def executionOnObservedReports : MetaM (Expr × Expr) := do
       return (input, cast)
     let some oi ← prefixArgs.findIdxM? (fun x => do pure ((← x.fvarId!.getDecl).userName.eraseMacroScopes == `oper))
       | throwError "the funded program has no operative calendar"
-    let rate ← mkAppM ``FrozenExecutionAt.post #[prefixArgs[oi]!]
+    let rate ← mkProjection prefixArgs[oi]! `post
     let post := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.issuedClockOfPostRequests)
       (calInputs.pop ++ #[rate,valid])
     let .forallE _ requestsType _ _ ← whnf (← inferType post) | throwError "the original writer has no registered request"
@@ -384,19 +363,12 @@ private meta def executionOnObservedReports : MetaM (Expr × Expr) := do
         unless !proof.hasFVar && !conclusion.hasFVar do throwError "an independent registered source remained"
         return ShareCommon.shareCommon' (conclusion,proof)
 
-local elab "observedRegisteredExecution%" : term => do
-  let (claim,execution) ← executionOnObservedReports
-  let level ← getLevel claim
-  let resultSort := mkSort level
-  let id := mkLambda `Result .default resultSort (mkBVar 0)
-  return mkAppN (mkConst ``PSigma.mk [level.succ,level]) #[resultSort,id,claim,execution]
 
-set_option Elab.async false in
-noncomputable def observedProgram : (Result : Type 1) ×' Result := observedRegisteredExecution%
+run_cmd Lean.Elab.Command.liftTermElabM do
+  installExecution247 `OAI.Computability.BorderVNP.Diagonal.observedProgram
+    `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.fundedExecutionAtReportedPost (← executionOnObservedReports)
+    "The registered source reports at the measured continuation and the actual writer requests on the selected fields furnish the original wired pin execution."
 
-/-- The registered source reports at the measured continuation and the actual writer requests
-on the selected fields furnish the original wired pin execution. -/
-noncomputable def SignedCalendarAt.fundedExecutionAtReportedPost : observedProgram.1 := observedProgram.2
 
 end Diagonal
 

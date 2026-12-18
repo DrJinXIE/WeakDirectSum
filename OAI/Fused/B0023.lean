@@ -1,7 +1,12 @@
 module
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import Mathlib
+public import Mathlib.Computability.TuringMachine.Computable
+public import Mathlib.Tactic
+public import Std.Sat.AIG.RefVec
+public import Std.Tactic.BVDecide.Normalize.Bool
+public import Std.Tactic.BVDecide.Normalize.Prop
 import all Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Udiv
 
 @[expose] public section

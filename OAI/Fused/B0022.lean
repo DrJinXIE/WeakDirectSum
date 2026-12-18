@@ -824,7 +824,8 @@ theorem Factor.observe_sign {f : Factor} (h : f.SignFree) (bank : ℕ → Bool) 
   | gadget ws rs =>
     simp only [observe] at ho
     cases he : rs[word bank (ws.map (off+·))]? <;> simp only [he,Option.map_none,Option.map_some] at ho
-    all_goals cases ho <;> rfl
+    all_goals cases ho
+    rfl
 
 private theorem occurrence_factor {D : Directory} (h : D.SignFree) {o : Occurrence} (hm : o ∈ D.occurrences) :
     o.factor.SignFree := by

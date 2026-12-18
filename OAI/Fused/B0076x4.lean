@@ -1,11 +1,11 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0005x0
+public import OAI.Compact.P007
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import OAI.Fused.B0009x0
+public import OAI.Compact.P009
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import OAI.Fused.B0026
+public import OAI.Compact.P005
 public import OAI.Fused.B0021
 
 @[expose] public section

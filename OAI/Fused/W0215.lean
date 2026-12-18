@@ -7,7 +7,7 @@ public import OAI.Fused.W0206
 public import OAI.Fused.W0205
 public import OAI.Fused.W0185
 public import OAI.Fused.W0191
-public import OAI.Fused.W0131
+public import OAI.Grouped.G063
 public import OAI.Fused.W0194p0
 public import OAI.Fused.W0170
 
@@ -347,28 +347,6 @@ theorem SignedCalendarAt.frozenSites_reached_readbacks
       (OAI.Computability.BorderVNP.Diagonal.profilePaths_eq read Iff.rfl rfl dest rfl) run
   · intro z hz
     exact (code₁ values).injective (Subtype.ext (hz.1.trans code.symm))
-
-set_option maxHeartbeats 18500000 in
-set_option maxRecDepth 10000 in
-/-- A returning team on a concrete header identifies one original history. Its own
-returned memory and the memory of every return on every pin with that same public
-profile contain the complete signed packet of that history. -/
-theorem SignedCalendarAt.frozenSites_reached_packet
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    (p : headers₁) (first : HeaderExterior layout₁ p.bits) (team : Fin (R₁+1)) (live : Fin pins₁ → Bool)
-    (ret : Returns (withStartup pinGeometry) ((physical₁).publicWords team) mac₁ (registers₁ team)
-      (memAt(team,live,first.val))) :
-    ∃! h : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index,
-      ((code₁ values) h).val=p.profile ∧
-      cal.frozenPacketImage grid qpos position chart reader chargeFit values h (readings ret.val.2.2) ∧
-      ∀ (other : headers₁), other.profile=p.profile → ∀ (wire : HeaderExterior layout₁ other.bits) (u : Fin (R₁+1))
-        (pin : Fin pins₁ → Bool) (mac : TeamOpcode.Macros w₁ 8) (bank : Bank w₁)
-        (run : Returns (withStartup pinGeometry) ((physical₁).publicWords u) mac bank (memAt(u,pin,wire.val))),
-        cal.frozenPacketImage grid qpos position chart reader chargeFit values h (readings run.val.2.2) := by
-  refine cal.frozenSites_reached_readbacks grid qpos position chart reader chargeFit values
-    (cal.frozenPacketImage grid qpos position chart reader chargeFit values) ?_ p first team live ret
-  intro h guess clock body pub mac bank mem ok resident paths run
-  exact cal.frozenSites_prepared_packet grid qpos position chart reader chargeFit values h paths run
 
 end Diagonal
 
@@ -1097,19 +1075,6 @@ theorem SignedCalendarAt.frozenPacket_original_receiver
     (Nat.le_of_lt (Nat.lt_trans (Nat.lt_succ_self cells₁) size.2.2.2.2.1)) grid.block_pos (grid.block_le.trans_eq grid.link_eq) source.1 size.2.2.2.1 source.2
     cal.seed.choose_spec.choose_spec.2.2.2.1 history dir₁ grid.sites_pos Fintype.card_pos (packetTask).cube.cellBank
     (packetTask).cube.cellStride (packetTask).p.privateGap description hooks₁ w₁ tags.1 tags.2 c₀ j₀
-
-/-- A successful geometry run publishes a packet with the same original cells at every private entry. -/
-theorem SignedCalendarAt.frozenSites_prepared_original_packet
-    (values : (seedBundle tape₁ axes d₁ order₁ position copies₁).Tables F)
-    (history : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index)
-    {guess clock : ℕ} {body : Code} {pub : Arg → Word w₁} {macros : TeamOpcode.Macros w₁ 8}
-    {reg : RoutingISA.Bank w₁} {mem : Memory w₁} {ok : Prop} {resident : (Fin guess → Bool) → Memory w₁ → Prop}
-    (paths : ProfilePaths body guess pub macros reg mem ok clock dest₁
-      (nativeTableWords ((located₁).raw.reserve ceiling₁) (((code₁ values) history).val)) resident)
-    (run : Returns body pub macros reg mem) :
-    cal.frozenOriginalPacketImage grid qpos position chart reader chargeFit values history (readings run.val.2.2) :=
-  cal.frozenPacket_original_receiver grid qpos position chart reader chargeFit values history _
-    (cal.frozenSites_prepared_packet grid qpos position chart reader chargeFit values history paths run)
 
 end Diagonal
 

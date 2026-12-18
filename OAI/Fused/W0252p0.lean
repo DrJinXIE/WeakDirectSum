@@ -6,7 +6,7 @@ public import OAI.Fused.W0232
 public import OAI.Computability.BorderVNP.DiagonalSelectedCalendarObservation
 public import OAI.Fused.W0057
 public import OAI.Fused.W0181
-public import OAI.Computability.BorderVNP.DiagonalHostPublicationAtSiteTerm
+public import OAI.Grouped.G073
 
 import all OAI.Computability.BorderVNP.DiagonalSelectedCalendarObservation
 

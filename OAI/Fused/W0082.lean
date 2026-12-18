@@ -1,19 +1,16 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0060
-public import OAI.Computability.BorderVNP.CubeLabelCommonTeams
-public import OAI.Fused.W0043
-public import OAI.Fused.W0015
-public import OAI.Computability.BorderVNP.PackedNativeDemandPlacement
+public import OAI.Grouped.G047
+public import OAI.Grouped.G046
+public import OAI.Grouped.G041
 public import OAI.Fused.B0371x1b
-public import OAI.Fused.W0012
-public import OAI.Fused.W0068
-public import OAI.Fused.B0381x1
-public import OAI.Fused.W0045
-public import OAI.Fused.W0073
-public import OAI.Fused.W0013
-public import OAI.Fused.W0064b
+public import OAI.Grouped.G051
+public import OAI.Grouped.G053
+public import OAI.Grouped.G039
+public import OAI.Grouped.G031
+public import OAI.Grouped.G040
+public import OAI.Compact.P119
 
 @[expose] public section
 

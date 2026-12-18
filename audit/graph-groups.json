@@ -1,0 +1,1271 @@
+{
+ "FixedPointTheorems.BrouwerProof": [
+  "FixedPointTheorems.convex_homeos",
+  "FixedPointTheorems.cubical_sperner_prep",
+  "FixedPointTheorems.cubical_sperner",
+  "FixedPointTheorems.apply_cubical_sperner",
+  "FixedPointTheorems.brouwer"
+ ],
+ "Lemmata.FockCircuits.Core": [
+  "Lemmata.FockCircuits.Laplace",
+  "Lemmata.FockCircuits.Exterior",
+  "Lemmata.FockCircuits.Circuit",
+  "Lemmata.FockCircuits.Asymptotics",
+  "Lemmata.FockCircuits.BasisAction",
+  "Lemmata.FockCircuits.Partition",
+  "Lemmata.FockCircuits.Pascal",
+  "Lemmata.FockCircuits.Compiler",
+  "Lemmata.FockCircuits.Matrix.CircuitBuilders",
+  "Lemmata.FockCircuits.SparseCircuit",
+  "Lemmata.FockCircuits.Shear",
+  "Lemmata.FockCircuits.PartitionAnalysis",
+  "Lemmata.FockCircuits.Modes",
+  "Lemmata.FockCircuits.EnergyProjection",
+  "Lemmata.FockCircuits.PascalShears",
+  "Lemmata.FockCircuits.Wick",
+  "Lemmata.FockCircuits.FiniteShearCircuit",
+  "Lemmata.FockCircuits.Kernel",
+  "Lemmata.FockCircuits.Matching",
+  "Lemmata.FockCircuits.FiniteIdentity",
+  "Lemmata.FockCircuits.NormalSymbol",
+  "Lemmata.FockCircuits.CrossingCircuit",
+  "Lemmata.FockCircuits.KernelCoevaluation",
+  "Lemmata.FockCircuits.KernelOrientation",
+  "Lemmata.FockCircuits.PartialCancellation",
+  "Lemmata.FockCircuits.ExteriorMatching",
+  "Lemmata.FockCircuits.KernelOperators",
+  "Lemmata.FockCircuits.KernelRectangle",
+  "Lemmata.FockCircuits.LaurentExterior",
+  "Lemmata.FockCircuits.MatchingResidue",
+  "Lemmata.FockCircuits.OperatorMatrix",
+  "Lemmata.FockCircuits.KernelScaling",
+  "Lemmata.FockCircuits.Duality",
+  "Lemmata.FockCircuits.SignedKernel",
+  "Lemmata.FockCircuits.MarkedIdentity",
+  "Lemmata.FockCircuits.StateIdentity",
+  "Lemmata.FockCircuits.Families"
+ ],
+ "OAI.Compact.P001": [
+  "OAI.Computability.BorderVNP.BranchChart",
+  "OAI.Computability.BorderVNP.BranchCurveDimension",
+  "OAI.Computability.BorderVNP.BranchCurveSeparable",
+  "OAI.Computability.BorderVNP.BranchCurveDegreeBound",
+  "OAI.Computability.BorderVNP.BranchCurveParameterCoefficients",
+  "OAI.Computability.BorderVNP.BranchDegreeGraph",
+  "OAI.Computability.VPVNP.MonicGraphRelation",
+  "OAI.Computability.BorderVNP.HittingSetHybrid",
+  "OAI.Computability.VPVNP.SmallPrime",
+  "OAI.Computability.VPVNP.NullstellensatzGraph",
+  "OAI.Fused.B0033x0",
+  "OAI.Computability.VPVNP.LinearNormalizationLine",
+  "OAI.Computability.BorderVNP.BranchCurveAffineDimension",
+  "OAI.Computability.BorderVNP.BranchDegreeExtraction",
+  "OAI.Computability.VPVNP.CertificateReduction",
+  "OAI.Computability.VPVNP.PerronRelation",
+  "OAI.Computability.VPVNP.GraphCertificateExtraction",
+  "OAI.Computability.VPVNP.SliceGeometryPencil",
+  "OAI.Computability.VPVNP.LinearNormalizationRoot",
+  "OAI.Computability.BorderVNP.DecisionDeformationCurve",
+  "OAI.Computability.BorderVNP.BranchJacobianGeneric",
+  "OAI.Computability.VPVNP.MacaulayRelations",
+  "OAI.Computability.BorderVNP.BranchDegreeRational",
+  "OAI.Fused.B0145"
+ ],
+ "OAI.Compact.P002": [
+  "OAI.Fused.B0032",
+  "OAI.Fused.B0017",
+  "OAI.Fused.B0016",
+  "OAI.Fused.B0018"
+ ],
+ "OAI.Compact.P003": [
+  "OAI.Computability.BorderVNP.BranchCurveLaurentOrder",
+  "OAI.Computability.BorderVNP.BranchJacobian",
+  "OAI.Fused.B0034x0",
+  "OAI.Computability.BorderVNP.BranchJacobianDegree",
+  "OAI.Computability.BorderVNP.CoverDeckTower",
+  "OAI.Computability.BorderVNP.CoverHeckeDenominators",
+  "OAI.Computability.BorderVNP.CoverProductSamples",
+  "OAI.Fused.B0084x4",
+  "OAI.Fused.B0084x0",
+  "OAI.Fused.B0060x3",
+  "OAI.Computability.BorderVNP.CoverHeckeCoverDegree",
+  "OAI.Computability.BorderVNP.ResidueBranchJet",
+  "OAI.Fused.B0061x2",
+  "OAI.Fused.B0084x2",
+  "OAI.Computability.BorderVNP.TeamRecords",
+  "OAI.Fused.B0102x1"
+ ],
+ "OAI.Compact.P004": [
+  "OAI.Fused.B0020x0",
+  "OAI.Fused.B0024x3",
+  "OAI.Computability.VPVNP.ScalarDescent",
+  "OAI.Fused.B0028",
+  "OAI.Computability.VPVNP.MacaulayRows",
+  "OAI.Computability.VPVNP.BooleanTranscript",
+  "OAI.Computability.VPVNP.CircuitDescent",
+  "OAI.Fused.B0083",
+  "OAI.Fused.B0061x1",
+  "OAI.Fused.B0070x4"
+ ],
+ "OAI.Compact.P005": [
+  "OAI.Fused.B0026",
+  "OAI.Fused.B0024x0",
+  "OAI.Computability.VPVNP.GrassmannTypes",
+  "OAI.Fused.B0015x1",
+  "OAI.Fused.B0015x3"
+ ],
+ "OAI.Compact.P006": [
+  "OAI.Fused.B0025",
+  "OAI.Fused.B0014"
+ ],
+ "OAI.Compact.P007": [
+  "OAI.Fused.B0005x0",
+  "OAI.Fused.B0006",
+  "OAI.Computability.VPVNP.QueryProgram",
+  "OAI.Computability.VPVNP.RAMExecution",
+  "OAI.Computability.VPVNP.UniversalMachine",
+  "OAI.Fused.B0019x3",
+  "OAI.Computability.VPVNP.HardnessCNF",
+  "OAI.Computability.VPVNP.RAMRecords",
+  "OAI.Computability.VPVNP.RAMTape",
+  "OAI.Computability.VPVNP.RAMRecordBlocks",
+  "OAI.Fused.B0007x4",
+  "OAI.Fused.B0087",
+  "OAI.Fused.B0072x13"
+ ],
+ "OAI.Compact.P008": [
+  "OAI.Computability.BorderVNP.TransferRate",
+  "OAI.Computability.BorderVNP.ModelInterpretedGate",
+  "OAI.Computability.BorderVNP.SignedPaths",
+  "OAI.Computability.BorderVNP.ModelGateExtension",
+  "OAI.Computability.BorderVNP.ModelSubstitute",
+  "OAI.Fused.B0099x5",
+  "OAI.Fused.B0115",
+  "OAI.Computability.BorderVNP.ModelHomogenizeGate",
+  "OAI.Computability.BorderVNP.ModelBaseChange",
+  "OAI.Computability.BorderVNP.ModelOrdinary",
+  "OAI.Fused.B0099x9",
+  "OAI.Computability.BorderVNP.ModelHomogenize",
+  "OAI.Computability.BorderVNP.ModelSpecialization",
+  "OAI.Fused.B0130x0",
+  "OAI.Fused.B0131x0",
+  "OAI.Computability.BorderVNP.OrderedRankDescent",
+  "OAI.Fused.B0131x3"
+ ],
+ "OAI.Compact.P009": [
+  "OAI.Computability.VPVNP.Circuits",
+  "OAI.Fused.B0009x0",
+  "OAI.Fused.B0033x4",
+  "OAI.Fused.B0010",
+  "OAI.Fused.B0013x4"
+ ],
+ "OAI.Compact.P010": [
+  "OAI.Fused.B0013x0",
+  "OAI.Fused.B0070x0"
+ ],
+ "OAI.Compact.P011": [
+  "OAI.Computability.VPVNP.Evaluator",
+  "OAI.Fused.B0109",
+  "OAI.Computability.VPVNP.RAMTapeSuccessorRecord",
+  "OAI.Fused.B0134"
+ ],
+ "OAI.Compact.P012": [
+  "OAI.Computability.VPVNP.SpectralPolynomialBound",
+  "OAI.Fused.B0019x0",
+  "OAI.Computability.VPVNP.RAMProgram",
+  "OAI.Computability.VPVNP.RAMPrivateLog",
+  "OAI.Fused.B0077x1"
+ ],
+ "OAI.Compact.P013": [
+  "OAI.Fused.B0047",
+  "OAI.Computability.VPVNP.RAMChain",
+  "OAI.Fused.B0007x2",
+  "OAI.Computability.VPVNP.RAMSuccessor",
+  "OAI.Fused.B0073",
+  "OAI.Fused.B0080x4",
+  "OAI.Fused.B0074x0",
+  "OAI.Computability.VPVNP.RAMTranscript",
+  "OAI.Computability.VPVNP.TallyPrograms",
+  "OAI.Fused.B0098x2",
+  "OAI.Computability.VPVNP.TallyConstants",
+  "OAI.Computability.VPVNP.RAMBitTranscript",
+  "OAI.Computability.VPVNP.RAMTapeInputParametersWidth",
+  "OAI.Fused.B0098x0"
+ ],
+ "OAI.Compact.P014": [
+  "OAI.Computability.BorderVNP.CoverHeckeDensity",
+  "OAI.Fused.B0071x5a",
+  "OAI.Computability.BorderVNP.ParseBooleanRows",
+  "OAI.Fused.B0103x4",
+  "OAI.Fused.B0108x0",
+  "OAI.Fused.B0106x0",
+  "OAI.Computability.VPVNP.RAMTapeSuccessorCap",
+  "OAI.Computability.VPVNP.RAMTapeNamed",
+  "OAI.Fused.B0153x2"
+ ],
+ "OAI.Compact.P015": [
+  "OAI.Computability.BorderVNP.ResidueApproximation",
+  "OAI.Computability.BorderVNP.CoverDeckProductRoute",
+  "OAI.Computability.BorderVNP.CoverLorentzPlaneTile",
+  "OAI.Computability.BorderVNP.ResidueApproximationPlace",
+  "OAI.Fused.B0107x0",
+  "OAI.Computability.BorderVNP.CoverFramePositionLaw",
+  "OAI.Fused.B0107x1",
+  "OAI.Fused.B0103x2",
+  "OAI.Computability.BorderVNP.ResidueChartFormula",
+  "OAI.Computability.BorderVNP.CoverFrameTangentAngle",
+  "OAI.Fused.B0136",
+  "OAI.Fused.B0176"
+ ],
+ "OAI.Compact.P016": [
+  "OAI.Computability.BorderVNP.StackFrameMachine",
+  "OAI.Computability.BorderVNP.CrossingSplitQuery",
+  "OAI.Computability.BorderVNP.UnsignedTranscript",
+  "OAI.Fused.B0121",
+  "OAI.Fused.B0274",
+  "OAI.Fused.B0275"
+ ],
+ "OAI.Compact.P017": [
+  "OAI.Computability.VPVNP.CircuitGrammarSpan",
+  "OAI.Computability.VPVNP.HCForwardSpanning",
+  "OAI.Computability.VPVNP.TableCompiler",
+  "OAI.Computability.VPVNP.ExteriorLevels",
+  "OAI.Computability.VPVNP.CircuitGrammar",
+  "OAI.Computability.VPVNP.AdviceCircuitCompiler",
+  "OAI.Fused.B0086",
+  "OAI.Computability.VPVNP.QueryControl",
+  "OAI.Computability.VPVNP.QueryScan",
+  "OAI.Fused.B0137",
+  "OAI.Computability.VPVNP.QueryMachine",
+  "OAI.Computability.VPVNP.RAMTapeSortGatherWord",
+  "OAI.Computability.VPVNP.QueryPrefix",
+  "OAI.Computability.VPVNP.RAMTapeSortGatherScan",
+  "OAI.Computability.VPVNP.HardnessQuery",
+  "OAI.Computability.VPVNP.RAMTapeSortGather",
+  "OAI.Fused.B0110x2"
+ ],
+ "OAI.Compact.P018": [
+  "OAI.Computability.VPVNP.VerifierMachineDecodeCanonical",
+  "OAI.Fused.B0175x0a",
+  "OAI.Fused.B0175x0b",
+  "OAI.Fused.B0264"
+ ],
+ "OAI.Compact.P019": [
+  "OAI.Fused.B0068",
+  "OAI.Fused.B0095",
+  "OAI.Fused.B0096",
+  "OAI.Fused.B0125"
+ ],
+ "OAI.Compact.P020": [
+  "OAI.Fused.B0085",
+  "OAI.Computability.BorderVNP.ResidueEntryFieldTranscript",
+  "OAI.Fused.B0106x1"
+ ],
+ "OAI.Compact.P021": [
+  "OAI.Fused.B0108x10",
+  "OAI.Computability.VPVNP.LinearNormalizationStep",
+  "OAI.Computability.BorderVNP.BranchCurvePoleBound",
+  "OAI.Computability.VPVNP.MacaulayReduction",
+  "OAI.Computability.BorderVNP.BranchBadLocus",
+  "OAI.Computability.VPVNP.LinearNormalization",
+  "OAI.Computability.BorderVNP.BranchSliceTable",
+  "OAI.Computability.BorderVNP.DecisionTests",
+  "OAI.Computability.VPVNP.SliceGeometryProjection",
+  "OAI.Computability.BorderVNP.BranchRationalSubstitution",
+  "OAI.Computability.BorderVNP.BranchDegreeNormalization",
+  "OAI.Computability.BorderVNP.GeneratorNormalization",
+  "OAI.Computability.VPVNP.EffectiveNullstellensatz",
+  "OAI.Computability.BorderVNP.HittingSetHasseCircuit",
+  "OAI.Computability.BorderVNP.BranchSpecializationRelations",
+  "OAI.Computability.BorderVNP.DecisionRecipe",
+  "OAI.Computability.BorderVNP.BranchCurveBoxPole",
+  "OAI.Computability.VPVNP.SliceGeometry",
+  "OAI.Computability.BorderVNP.ResidueEntryCircuitTable",
+  "OAI.Computability.BorderVNP.BranchDegree",
+  "OAI.Computability.BorderVNP.DecisionDeformationIncidence",
+  "OAI.Computability.BorderVNP.BranchPoleEliminant",
+  "OAI.Fused.B0129x2",
+  "OAI.Computability.BorderVNP.DecisionComponents",
+  "OAI.Computability.BorderVNP.BranchGraph",
+  "OAI.Computability.BorderVNP.BranchFiberPins",
+  "OAI.Computability.BorderVNP.DecisionDeformationMotion",
+  "OAI.Computability.BorderVNP.BranchIncidenceRelation",
+  "OAI.Computability.BorderVNP.BranchSpecializationClosure",
+  "OAI.Fused.B0129x4",
+  "OAI.Fused.B0129x6",
+  "OAI.Computability.BorderVNP.BranchCone",
+  "OAI.Computability.BorderVNP.BranchCurveGraphDimension",
+  "OAI.Computability.BorderVNP.DecisionDeformationFractionField",
+  "OAI.Computability.BorderVNP.BranchCurveArithmeticPlace",
+  "OAI.Computability.BorderVNP.BranchCurveModel",
+  "OAI.Computability.BorderVNP.BranchCurveRealization",
+  "OAI.Computability.BorderVNP.BranchRationalDegree",
+  "OAI.Computability.BorderVNP.BranchCurveGraphCoordinates",
+  "OAI.Computability.BorderVNP.BranchGraphBadLocus",
+  "OAI.Computability.BorderVNP.BranchCurveComponentField",
+  "OAI.Computability.BorderVNP.BranchCurveArithmeticDescent",
+  "OAI.Computability.BorderVNP.BranchGraphFiber",
+  "OAI.Computability.BorderVNP.BranchCurveGraphPlace",
+  "OAI.Computability.BorderVNP.BranchChartIndependent",
+  "OAI.Computability.BorderVNP.BranchWeightedGraph",
+  "OAI.Computability.BorderVNP.BranchCurveIsolated",
+  "OAI.Computability.BorderVNP.BranchAffineJacobian",
+  "OAI.Computability.BorderVNP.BranchRelationsBaseChange",
+  "OAI.Computability.BorderVNP.BranchTarget",
+  "OAI.Computability.BorderVNP.GeneratorSliceComponents",
+  "OAI.Computability.BorderVNP.BranchMixture",
+  "OAI.Computability.BorderVNP.BranchTargetBaseChange",
+  "OAI.Computability.BorderVNP.BranchNonsingularFiber",
+  "OAI.Computability.BorderVNP.BranchFiniteCuts",
+  "OAI.Computability.BorderVNP.BranchAffineTarget"
+ ],
+ "OAI.Compact.P022": [
+  "OAI.Computability.VPVNP.PrimedInputRAMChoices",
+  "OAI.Computability.VPVNP.PrimedInputRAMCopy",
+  "OAI.Computability.VPVNP.PrimedInputRAMFlow",
+  "OAI.Computability.VPVNP.RAMTapeAddressLogStore",
+  "OAI.Fused.B0075x2",
+  "OAI.Fused.B0128x5",
+  "OAI.Fused.B0128x0",
+  "OAI.Computability.VPVNP.VacuumPairing",
+  "OAI.Computability.VPVNP.ShiftedResidue",
+  "OAI.Computability.VPVNP.ShiftedModeIdentity",
+  "OAI.Computability.VPVNP.ShiftedBlockCuts",
+  "OAI.Computability.VPVNP.ShiftedBlocks",
+  "OAI.Fused.B0119b",
+  "OAI.Computability.VPVNP.SpectralSectorDistance",
+  "OAI.Fused.B0161"
+ ],
+ "OAI.Compact.P023": [
+  "OAI.Computability.VPVNP.RAMFinite",
+  "OAI.Fused.B0075x0",
+  "OAI.Computability.VPVNP.RAMValidatorBoundaryWord",
+  "OAI.Fused.B0105x1",
+  "OAI.Computability.VPVNP.RAMTapeInputParametersPower",
+  "OAI.Computability.VPVNP.RAMValidatorLocality",
+  "OAI.Computability.VPVNP.RAMValidatorRecords",
+  "OAI.Computability.VPVNP.RAMBitLocality",
+  "OAI.Fused.B0128x3",
+  "OAI.Computability.VPVNP.RAMTapeSiteSizes"
+ ],
+ "OAI.Compact.P024": [
+  "OAI.Computability.BorderVNP.FiniteOutput",
+  "OAI.Computability.BorderVNP.FiniteOutputWriter",
+  "OAI.Computability.VPVNP.RAMTapeSiteFuel",
+  "OAI.Fused.B0130x5",
+  "OAI.Computability.VPVNP.RAMTapeUnaryWord",
+  "OAI.Computability.VPVNP.RAMValidatorPost",
+  "OAI.Fused.B0182",
+  "OAI.Fused.B0159x2",
+  "OAI.Fused.B0175x1",
+  "OAI.Computability.BorderVNP.TeamClockedProgram",
+  "OAI.Fused.B0194x0"
+ ],
+ "OAI.Compact.P025": [
+  "OAI.Computability.BorderVNP.TeamSignedControl",
+  "OAI.Computability.BorderVNP.TeamPrivateCleanup",
+  "OAI.Computability.BorderVNP.TeamSignedStack",
+  "OAI.Computability.BorderVNP.TeamPrivateTape",
+  "OAI.Fused.B0178x0",
+  "OAI.Fused.B0178x2",
+  "OAI.Fused.B0177"
+ ],
+ "OAI.Compact.P026": [
+  "OAI.Computability.BorderVNP.ResidueEntryCircuitPower",
+  "OAI.Computability.BorderVNP.ResidueEntryCircuit",
+  "OAI.Computability.BorderVNP.ResiduePinRates",
+  "OAI.Fused.B0289",
+  "OAI.Computability.BorderVNP.ResidueEntryCircuitIndex",
+  "OAI.Computability.BorderVNP.ResidueEntryCircuitRaw",
+  "OAI.Computability.BorderVNP.ResidueEntryCircuitGadget",
+  "OAI.Fused.B0303ab",
+  "OAI.Fused.B0303b"
+ ],
+ "OAI.Compact.P027": [
+  "OAI.Computability.BorderVNP.CellEmitRange",
+  "OAI.Fused.B0245",
+  "OAI.Fused.B0247",
+  "OAI.Fused.B0253x0"
+ ],
+ "OAI.Compact.P028": [
+  "OAI.Fused.B0135",
+  "OAI.Fused.B0138"
+ ],
+ "OAI.Compact.P029": [
+  "OAI.Fused.B0157",
+  "OAI.Fused.B0158b"
+ ],
+ "OAI.Compact.P030": [
+  "OAI.Fused.B0155x0",
+  "OAI.Computability.BorderVNP.BranchAffineRows",
+  "OAI.Computability.BorderVNP.BranchCurveBoxOrder",
+  "OAI.Computability.BorderVNP.BranchAffineDescent",
+  "OAI.Computability.BorderVNP.BranchCurveGeometric",
+  "OAI.Computability.BorderVNP.ResiduePinsQuantitative",
+  "OAI.Computability.BorderVNP.BranchFieldEmbedding",
+  "OAI.Computability.BorderVNP.BranchWeightedAffineEquation",
+  "OAI.Computability.BorderVNP.BranchArithmetic",
+  "OAI.Computability.BorderVNP.BranchCurveEvaluation",
+  "OAI.Fused.B0171x8",
+  "OAI.Computability.BorderVNP.ResidueAdviceCircuit",
+  "OAI.Fused.B0192x0",
+  "OAI.Fused.B0192x2",
+  "OAI.Computability.BorderVNP.TeamContractionLayout",
+  "OAI.Fused.B0211"
+ ],
+ "OAI.Compact.P031": [
+  "OAI.Fused.B0196",
+  "OAI.Computability.BorderVNP.FiniteOutputClock",
+  "OAI.Fused.B0194x2",
+  "OAI.Fused.B0197x0",
+  "OAI.Fused.B0199",
+  "OAI.Fused.B0197x1"
+ ],
+ "OAI.Compact.P032": [
+  "OAI.Fused.B0193x0",
+  "OAI.Fused.B0193x1",
+  "OAI.Fused.B0207x0",
+  "OAI.Computability.BorderVNP.CrossingBorderNetwork",
+  "OAI.Fused.B0180x1",
+  "OAI.Computability.BorderVNP.TeamBurstProbeEntry",
+  "OAI.Computability.BorderVNP.TeamBurstProbeStep",
+  "OAI.Computability.BorderVNP.TeamTapeHandoff",
+  "OAI.Computability.BorderVNP.TeamTapeHandoffStartup",
+  "OAI.Fused.B0207x1",
+  "OAI.Computability.BorderVNP.TeamOpcodeDispatch",
+  "OAI.Fused.B0198x4",
+  "OAI.Computability.BorderVNP.TeamLocalClockLoop",
+  "OAI.Computability.BorderVNP.TeamLocalClockModel",
+  "OAI.Computability.BorderVNP.TeamLocalClockFinish"
+ ],
+ "OAI.Compact.P033": [
+  "OAI.Fused.B0214",
+  "OAI.Fused.B0227"
+ ],
+ "OAI.Compact.P034": [
+  "OAI.Computability.BorderVNP.CoverSiteRoundingLoads",
+  "OAI.Computability.BorderVNP.ShortenEpochPhysicalMidpoints",
+  "OAI.Fused.B0228",
+  "OAI.Fused.B0242"
+ ],
+ "OAI.Compact.P035": [
+  "OAI.Fused.B0209x4",
+  "OAI.Computability.BorderVNP.TeamMemoryCallback",
+  "OAI.Computability.BorderVNP.TeamSitePorts",
+  "OAI.Fused.B0210x2",
+  "OAI.Fused.B0210x3",
+  "OAI.Fused.B0225x0"
+ ],
+ "OAI.Compact.P036": [
+  "OAI.Fused.B0179",
+  "OAI.Fused.B0181",
+  "OAI.Fused.B0198x0",
+  "OAI.Computability.BorderVNP.TeamOpcode",
+  "OAI.Computability.BorderVNP.RoutingISA",
+  "OAI.Fused.B0208",
+  "OAI.Computability.BorderVNP.RoutingISAOrdinaryCost"
+ ],
+ "OAI.Compact.P037": [
+  "OAI.Fused.B0195",
+  "OAI.Fused.B0273",
+  "OAI.Computability.BorderVNP.CellStructured",
+  "OAI.Fused.B0216",
+  "OAI.Fused.B0224x0",
+  "OAI.Fused.B0224x1"
+ ],
+ "OAI.Compact.P038": [
+  "OAI.Fused.B0276",
+  "OAI.Fused.B0288"
+ ],
+ "OAI.Compact.P039": [
+  "OAI.Fused.B0212",
+  "OAI.Fused.B0223",
+  "OAI.Fused.B0233x0"
+ ],
+ "OAI.Compact.P040": [
+  "OAI.Fused.B0244",
+  "OAI.Fused.B0256"
+ ],
+ "OAI.Compact.P041": [
+  "OAI.Fused.B0259",
+  "OAI.Fused.B0270x6",
+  "OAI.Fused.B0271x0",
+  "OAI.Fused.B0286x10"
+ ],
+ "OAI.Compact.P042": [
+  "OAI.Fused.B0226x0",
+  "OAI.Fused.B0226x1",
+  "OAI.Fused.B0233x2",
+  "OAI.Computability.BorderVNP.TeamSiteLoop",
+  "OAI.Computability.BorderVNP.TeamSiteEndpoint"
+ ],
+ "OAI.Compact.P043": [
+  "OAI.Fused.B0235x0",
+  "OAI.Fused.B0235x1",
+  "OAI.Fused.B0240"
+ ],
+ "OAI.Compact.P044": [
+  "OAI.Fused.B0236x3",
+  "OAI.Fused.B0241",
+  "OAI.Fused.B0232",
+  "OAI.Fused.B0238",
+  "OAI.Fused.B0248x0"
+ ],
+ "OAI.Compact.P045": [
+  "OAI.Computability.BorderVNP.RoutingISACompactWriteLoop",
+  "OAI.Fused.B0255x3",
+  "OAI.Computability.BorderVNP.RoutingISAFiniteScalarCall",
+  "OAI.Fused.B0220x0",
+  "OAI.Fused.B0236x0"
+ ],
+ "OAI.Compact.P046": [
+  "OAI.Computability.BorderVNP.ParseBatchPrewire",
+  "OAI.Fused.B0249x1",
+  "OAI.Fused.B0270x1",
+  "OAI.Fused.B0287x2",
+  "OAI.Computability.BorderVNP.TransmissionSiteRoles",
+  "OAI.Fused.B0300x5",
+  "OAI.Fused.B0294x2",
+  "OAI.Computability.BorderVNP.TransmissionSiteProcessor",
+  "OAI.Computability.BorderVNP.TransmissionJointLiteral",
+  "OAI.Computability.BorderVNP.TransmissionJointReads",
+  "OAI.Computability.BorderVNP.TransmissionJointPrivate",
+  "OAI.Fused.B0294x7",
+  "OAI.Fused.B0307x0",
+  "OAI.Fused.B0307x1"
+ ],
+ "OAI.Compact.P047": [
+  "OAI.Fused.B0250",
+  "OAI.Fused.B0251x1",
+  "OAI.Fused.B0261x6"
+ ],
+ "OAI.Compact.P048": [
+  "OAI.Fused.B0253x1",
+  "OAI.Fused.B0269x0",
+  "OAI.Fused.B0269x1",
+  "OAI.Fused.B0284x0"
+ ],
+ "OAI.Compact.P049": [
+  "OAI.Fused.B0268x1",
+  "OAI.Computability.BorderVNP.FiniteEvaluatorTrace",
+  "OAI.Computability.BorderVNP.FiniteEvaluatorLink",
+  "OAI.Fused.B0272x2",
+  "OAI.Computability.BorderVNP.FiniteEvaluatorSigned",
+  "OAI.Fused.B0346",
+  "OAI.Fused.B0338"
+ ],
+ "OAI.Compact.P050": [
+  "OAI.Computability.BorderVNP.FinitePrewireOuter",
+  "OAI.Computability.BorderVNP.FiniteProcessorWeightContraction",
+  "OAI.Computability.BorderVNP.FiniteProcessorLoop",
+  "OAI.Computability.BorderVNP.FiniteProcessorLoopBurst",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyScale",
+  "OAI.Computability.BorderVNP.FiniteProcessorLoopPrivate",
+  "OAI.Computability.BorderVNP.TeamProcessorLiteralScale",
+  "OAI.Computability.BorderVNP.TransmissionSiteRowContext",
+  "OAI.Computability.BorderVNP.FiniteProcessorCallback",
+  "OAI.Computability.BorderVNP.FiniteProcessorChunk",
+  "OAI.Computability.BorderVNP.TransmissionSiteRowChecks",
+  "OAI.Computability.BorderVNP.FiniteProcessorLoopClose",
+  "OAI.Computability.BorderVNP.TeamContractionSignedSum",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowClock",
+  "OAI.Computability.BorderVNP.FiniteProcessorEndpoint",
+  "OAI.Computability.BorderVNP.TeamProcessorInstallation",
+  "OAI.Computability.BorderVNP.TeamContractionInstalled",
+  "OAI.Computability.BorderVNP.FiniteProcessorEndpointLive",
+  "OAI.Computability.BorderVNP.TeamProcessorUniform",
+  "OAI.Computability.BorderVNP.FiniteProcessorRegions",
+  "OAI.Computability.BorderVNP.FiniteProcessorAccepted",
+  "OAI.Computability.BorderVNP.FiniteProcessorRowValue",
+  "OAI.Computability.BorderVNP.FiniteProcessorFrames",
+  "OAI.Computability.BorderVNP.FiniteProcessorTeamValue",
+  "OAI.Computability.BorderVNP.FiniteProcessorInstallation",
+  "OAI.Fused.B0326"
+ ],
+ "OAI.Compact.P051": [
+  "OAI.Fused.B0252x0",
+  "OAI.Fused.B0254",
+  "OAI.Fused.B0255x0"
+ ],
+ "OAI.Compact.P052": [
+  "OAI.Fused.B0261x0",
+  "OAI.Fused.B0309x0",
+  "OAI.Fused.B0310",
+  "OAI.Fused.B0309x2",
+  "OAI.Fused.B0323x1"
+ ],
+ "OAI.Compact.P053": [
+  "OAI.Computability.BorderVNP.ShortenEpochRoundReplay",
+  "OAI.Fused.B0311x13",
+  "OAI.Computability.BorderVNP.PackedSiteRecords",
+  "OAI.Fused.W0009",
+  "OAI.Fused.W0020",
+  "OAI.Fused.W0023"
+ ],
+ "OAI.Compact.P054": [
+  "OAI.Computability.BorderVNP.TeamSiteMeter",
+  "OAI.Computability.BorderVNP.TeamSiteWork",
+  "OAI.Computability.BorderVNP.TeamSiteChunk",
+  "OAI.Computability.BorderVNP.FiniteProcessorWeight",
+  "OAI.Computability.BorderVNP.TeamContractionReadout",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorSort",
+  "OAI.Fused.B0258x4",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorBank",
+  "OAI.Computability.BorderVNP.FiniteProcessorWeightRun",
+  "OAI.Computability.BorderVNP.FiniteProcessorWeightEvents"
+ ],
+ "OAI.Compact.P055": [
+  "OAI.Computability.BorderVNP.CubeLabelDirectoryProgram",
+  "OAI.Fused.B0252x2",
+  "OAI.Fused.B0298x0",
+  "OAI.Fused.B0307x2",
+  "OAI.Fused.B0327x0",
+  "OAI.Fused.B0327x1",
+  "OAI.Fused.B0327x2"
+ ],
+ "OAI.Compact.P056": [
+  "OAI.Fused.B0270x0",
+  "OAI.Computability.BorderVNP.TransmissionSiteLiteral",
+  "OAI.Fused.B0287x1",
+  "OAI.Fused.B0281x1",
+  "OAI.Fused.B0283x0",
+  "OAI.Fused.B0287x0",
+  "OAI.Computability.BorderVNP.TransmissionSiteWiring",
+  "OAI.Fused.B0294x0",
+  "OAI.Computability.BorderVNP.TransmissionSiteAdvice",
+  "OAI.Computability.BorderVNP.TransmissionReferencePacket"
+ ],
+ "OAI.Compact.P057": [
+  "OAI.Fused.B0280x0",
+  "OAI.Fused.B0320x2",
+  "OAI.Fused.B0322x2",
+  "OAI.Fused.B0322x3",
+  "OAI.Fused.B0336",
+  "OAI.Fused.B0354"
+ ],
+ "OAI.Compact.P058": [
+  "OAI.Computability.BorderVNP.TeamSiteEndpointRuns",
+  "OAI.Computability.BorderVNP.TeamSiteWorkBurst",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyHandoff",
+  "OAI.Computability.BorderVNP.TeamSiteEndpointHalt",
+  "OAI.Computability.BorderVNP.TeamSiteEndpointLive",
+  "OAI.Computability.BorderVNP.TeamSiteChunkFrame",
+  "OAI.Computability.BorderVNP.TeamSiteSupplyGuard",
+  "OAI.Computability.BorderVNP.TeamSiteCallback",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRoles",
+  "OAI.Computability.BorderVNP.TeamSiteTraversal",
+  "OAI.Computability.BorderVNP.TeamSiteEndpointReject",
+  "OAI.Computability.BorderVNP.TeamSiteChunkSchedule",
+  "OAI.Computability.BorderVNP.TeamSiteSupply",
+  "OAI.Computability.BorderVNP.TeamSiteRun",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorSortReplay",
+  "OAI.Computability.BorderVNP.TeamSiteChunkJoint",
+  "OAI.Computability.BorderVNP.TeamSiteSupplyBank",
+  "OAI.Computability.BorderVNP.TeamSiteSupplyDeterminism",
+  "OAI.Computability.BorderVNP.TeamSiteBudget",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyHistory",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencySchedules",
+  "OAI.Computability.BorderVNP.TeamSiteSupplyChunk",
+  "OAI.Computability.BorderVNP.TeamSiteChunkRun",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorBudget",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorPrelude",
+  "OAI.Computability.BorderVNP.TeamSiteConsistency",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyExits",
+  "OAI.Computability.BorderVNP.TeamSiteStop",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyPaths",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyEndpointBounds",
+  "OAI.Computability.BorderVNP.TeamSiteEndpointArray",
+  "OAI.Computability.BorderVNP.TeamSiteRowUnique",
+  "OAI.Computability.BorderVNP.TeamSiteInverse",
+  "OAI.Computability.BorderVNP.TeamContractionSpelling",
+  "OAI.Computability.BorderVNP.TeamSiteEndpointTimes",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRow",
+  "OAI.Computability.BorderVNP.TeamSiteConsistencyEndpoints",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowHalt",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowLive",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowReadout",
+  "OAI.Computability.BorderVNP.TeamSiteTraversalSort",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowSupply",
+  "OAI.Fused.B0262x12",
+  "OAI.Computability.BorderVNP.TeamSiteProcessorRowIff",
+  "OAI.Fused.B0279x8"
+ ],
+ "OAI.Compact.P059": [
+  "OAI.Computability.BorderVNP.TeamPrivateMeterCallBanks",
+  "OAI.Fused.B0271x1",
+  "OAI.Computability.BorderVNP.TeamSiteTrustedClock",
+  "OAI.Computability.BorderVNP.TeamSiteClockPhases",
+  "OAI.Computability.BorderVNP.TeamSiteTimedDispatch",
+  "OAI.Computability.BorderVNP.TeamSiteTimedBoundary",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRegular",
+  "OAI.Computability.BorderVNP.TeamSiteTimedSupply",
+  "OAI.Computability.BorderVNP.TeamSiteTimedBurst",
+  "OAI.Computability.BorderVNP.TeamSiteTimedFrame",
+  "OAI.Computability.BorderVNP.TeamSiteTimedOrdinary",
+  "OAI.Computability.BorderVNP.PackedTerminalMoveFrame",
+  "OAI.Computability.BorderVNP.TeamSiteTimedInstalled",
+  "OAI.Computability.BorderVNP.TeamSiteTimedStop",
+  "OAI.Computability.BorderVNP.TeamSiteTimedNativeValue",
+  "OAI.Computability.BorderVNP.TeamSiteTimedCoefficient",
+  "OAI.Computability.BorderVNP.TeamContractionGeneralLeaves",
+  "OAI.Computability.BorderVNP.TeamSiteTimedBudget",
+  "OAI.Computability.BorderVNP.TeamSiteTimedPrivateCallback",
+  "OAI.Computability.BorderVNP.PackedTerminalArgmin",
+  "OAI.Computability.BorderVNP.TeamSiteTimedCallback",
+  "OAI.Computability.BorderVNP.TeamSiteTimedEvent",
+  "OAI.Computability.BorderVNP.TeamSiteTimedChunk",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowModel",
+  "OAI.Computability.BorderVNP.TeamSiteTimedPostlude",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowBudget",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowStart",
+  "OAI.Computability.BorderVNP.TeamSiteTimedDictionary",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowCoverage",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowFinish",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowHalt",
+  "OAI.Computability.BorderVNP.TeamSiteTimedScalar",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowLive",
+  "OAI.Computability.BorderVNP.TeamSiteTimedRowLaw",
+  "OAI.Computability.BorderVNP.PackedTerminalCandidate",
+  "OAI.Computability.BorderVNP.PackedTerminalPhysical",
+  "OAI.Computability.BorderVNP.PackedTerminalSelection",
+  "OAI.Computability.BorderVNP.PackedTerminalSchedule",
+  "OAI.Fused.W0037"
+ ],
+ "OAI.Compact.P060": [
+  "OAI.Fused.B0257x0",
+  "OAI.Fused.B0304a",
+  "OAI.Fused.B0302",
+  "OAI.Fused.B0316"
+ ],
+ "OAI.Compact.P061": [
+  "OAI.Fused.B0263x0",
+  "OAI.Fused.B0263x1",
+  "OAI.Computability.BorderVNP.CellPacketSupplementalNative"
+ ],
+ "OAI.Compact.P062": [
+  "OAI.Computability.BorderVNP.CubeHostScatterReadback",
+  "OAI.Fused.B0266x2",
+  "OAI.Fused.B0279x10",
+  "OAI.Fused.B0280x3",
+  "OAI.Fused.B0299x2",
+  "OAI.Computability.BorderVNP.CubeTeamRowClock",
+  "OAI.Computability.BorderVNP.CubeHostScatterProgram",
+  "OAI.Fused.B0299x1",
+  "OAI.Computability.BorderVNP.CubeHostScatterTeamClock",
+  "OAI.Fused.B0308x0a"
+ ],
+ "OAI.Compact.P063": [
+  "OAI.Fused.B0281x0",
+  "OAI.Computability.BorderVNP.CellEmitWordCost",
+  "OAI.Computability.BorderVNP.FiniteDiagonalCellTraceCompact",
+  "OAI.Computability.BorderVNP.FiniteScalarBurst",
+  "OAI.Fused.B0258x11",
+  "OAI.Fused.B0272x0",
+  "OAI.Fused.B0307x3",
+  "OAI.Fused.B0300x0"
+ ],
+ "OAI.Compact.P064": [
+  "OAI.Computability.BorderVNP.CellPacketInputSize",
+  "OAI.Fused.B0284x2",
+  "OAI.Fused.B0292x0"
+ ],
+ "OAI.Compact.P065": [
+  "OAI.Fused.B0283x1",
+  "OAI.Fused.B0295x0",
+  "OAI.Fused.B0293x1",
+  "OAI.Fused.B0293x2",
+  "OAI.Fused.B0299x0",
+  "OAI.Computability.BorderVNP.CubePhysicalOperandLedger",
+  "OAI.Computability.BorderVNP.CubePhysicalNativeTally"
+ ],
+ "OAI.Compact.P066": [
+  "OAI.Fused.B0285x0",
+  "OAI.Fused.B0278x1"
+ ],
+ "OAI.Compact.P067": [
+  "OAI.Computability.BorderVNP.CubeLabelNative",
+  "OAI.Computability.BorderVNP.CubeGroupDirectoryWords",
+  "OAI.Computability.BorderVNP.CubeISALocalRowFinish",
+  "OAI.Fused.B0349x0",
+  "OAI.Fused.B0349x1",
+  "OAI.Fused.B0337",
+  "OAI.Fused.B0349x2",
+  "OAI.Fused.B0353x0",
+  "OAI.Fused.B0353x2",
+  "OAI.Fused.B0367x0",
+  "OAI.Computability.BorderVNP.CellTeamBitDelivery"
+ ],
+ "OAI.Compact.P068": [
+  "OAI.Computability.BorderVNP.CubeTeamOwnedGeometryWords",
+  "OAI.Fused.W0097",
+  "OAI.Fused.W0114",
+  "OAI.Fused.W0115"
+ ],
+ "OAI.Compact.P069": [
+  "OAI.Fused.B0261x1",
+  "OAI.Fused.B0309x1",
+  "OAI.Fused.B0343",
+  "OAI.Fused.B0321x1",
+  "OAI.Fused.B0340x0",
+  "OAI.Fused.B0341"
+ ],
+ "OAI.Compact.P070": [
+  "OAI.Computability.BorderVNP.CubeDirectedIntervalNative",
+  "OAI.Computability.BorderVNP.CubeISALocalRowLabelPrefix",
+  "OAI.Fused.B0380x1",
+  "OAI.Computability.BorderVNP.CubeScatterCheckedPayload",
+  "OAI.Computability.BorderVNP.CubeTeamRawStrictReturn",
+  "OAI.Fused.B0392x3",
+  "OAI.Fused.W0006",
+  "OAI.Fused.W0015",
+  "OAI.Computability.BorderVNP.CubeISALocalRowPinnedBoot",
+  "OAI.Fused.W0014b"
+ ],
+ "OAI.Compact.P071": [
+  "OAI.Computability.BorderVNP.CubeLabelNetworkRun",
+  "OAI.Computability.BorderVNP.PackedNativeDemandImage",
+  "OAI.Computability.BorderVNP.PackedNativeDemandIntervals",
+  "OAI.Fused.W0035"
+ ],
+ "OAI.Compact.P072": [
+  "OAI.Fused.B0299x6",
+  "OAI.Fused.B0301x0",
+  "OAI.Fused.B0301x1",
+  "OAI.Fused.B0296",
+  "OAI.Fused.B0297x0",
+  "OAI.Fused.B0308x1",
+  "OAI.Fused.B0320x0"
+ ],
+ "OAI.Compact.P073": [
+  "OAI.Computability.BorderVNP.CoverPlacedTileFrame",
+  "OAI.Computability.BorderVNP.CoverProductPlacementFrame",
+  "OAI.Computability.BorderVNP.CoverDescriptorPlacementFrame",
+  "OAI.Fused.B0291bb"
+ ],
+ "OAI.Compact.P074": [
+  "OAI.Fused.B0290",
+  "OAI.Fused.B0291a",
+  "OAI.Fused.B0305x0"
+ ],
+ "OAI.Compact.P075": [
+  "OAI.Computability.BorderVNP.CubeGroupDirectoryBalances",
+  "OAI.Computability.BorderVNP.CubeTeamOwnedLabelWords",
+  "OAI.Computability.BorderVNP.CubeLabelCommonTeams",
+  "OAI.Fused.B0382x1",
+  "OAI.Computability.BorderVNP.PackedNativeDemandPlacement",
+  "OAI.Fused.W0039",
+  "OAI.Fused.W0029"
+ ],
+ "OAI.Compact.P076": [
+  "OAI.Computability.BorderVNP.TransmissionHeaderPreserved",
+  "OAI.Fused.B0381x2",
+  "OAI.Computability.BorderVNP.CellPacketGeometryStoredCost",
+  "OAI.Computability.BorderVNP.FiniteEvaluatorCubeTripleInverse",
+  "OAI.Fused.B0390x0",
+  "OAI.Fused.B0390x1",
+  "OAI.Fused.W0010",
+  "OAI.Fused.W0017"
+ ],
+ "OAI.Compact.P077": [
+  "OAI.Computability.BorderVNP.CrossingStageChecker",
+  "OAI.Fused.B0317",
+  "OAI.Fused.B0305x1",
+  "OAI.Computability.BorderVNP.ShortenPublicRelative",
+  "OAI.Computability.BorderVNP.ShortenPublicRelativeBank",
+  "OAI.Computability.BorderVNP.ShortenPublicRelativeRounds",
+  "OAI.Fused.B0314a",
+  "OAI.Computability.BorderVNP.ShortenPublicRelativeBatch",
+  "OAI.Fused.B0332"
+ ],
+ "OAI.Compact.P078": [
+  "OAI.Computability.BorderVNP.CoverDeckInverseFrame",
+  "OAI.Fused.B0348ba",
+  "OAI.Computability.BorderVNP.ShortenPublicPreBatch",
+  "OAI.Fused.B0350ba",
+  "OAI.Computability.BorderVNP.ShortenPublicPreBatchSample",
+  "OAI.Computability.BorderVNP.PackedHistoryRectangles",
+  "OAI.Fused.B0362"
+ ],
+ "OAI.Compact.P079": [
+  "OAI.Fused.B0314ba",
+  "OAI.Fused.B0315x0",
+  "OAI.Fused.B0315x1",
+  "OAI.Fused.B0315x2",
+  "OAI.Fused.B0315x3",
+  "OAI.Fused.B0330x0",
+  "OAI.Computability.BorderVNP.PackedCellAddressCost",
+  "OAI.Fused.B0330x1b"
+ ],
+ "OAI.Compact.P080": [
+  "OAI.Computability.BorderVNP.PackedBandCircuit",
+  "OAI.Computability.BorderVNP.ShortenPublicMovedBin",
+  "OAI.Computability.BorderVNP.ShortenPublicMotionBin",
+  "OAI.Fused.B0329x0",
+  "OAI.Fused.B0329x1"
+ ],
+ "OAI.Compact.P081": [
+  "OAI.Computability.BorderVNP.PackedBankPhysical",
+  "OAI.Fused.B0328",
+  "OAI.Fused.B0331"
+ ],
+ "OAI.Compact.P082": [
+  "OAI.Fused.B0298x1",
+  "OAI.Fused.W0077",
+  "OAI.Fused.W0079",
+  "OAI.Computability.BorderVNP.PackedFinalAssignedReport",
+  "OAI.Computability.BorderVNP.PackedFinalAssignedRetained"
+ ],
+ "OAI.Compact.P083": [
+  "OAI.Computability.BorderVNP.FiniteEvaluatorHistories",
+  "OAI.Fused.B0356",
+  "OAI.Fused.B0378x0"
+ ],
+ "OAI.Compact.P084": [
+  "OAI.Fused.B0322x0",
+  "OAI.Computability.BorderVNP.FiniteDiagonalCellTraceUnsigned",
+  "OAI.Computability.BorderVNP.CellTeamExteriorCharge",
+  "OAI.Fused.B0365",
+  "OAI.Fused.B0355x0"
+ ],
+ "OAI.Compact.P085": [
+  "OAI.Fused.B0348a",
+  "OAI.Fused.B0350a",
+  "OAI.Fused.B0347"
+ ],
+ "OAI.Compact.P086": [
+  "OAI.Computability.BorderVNP.ShortenPublicParallelStage",
+  "OAI.Fused.B0379",
+  "OAI.Fused.B0374x0",
+  "OAI.Fused.B0374x1",
+  "OAI.Fused.W0003a",
+  "OAI.Computability.BorderVNP.ShortenPublicDenseOperands"
+ ],
+ "OAI.Compact.P087": [
+  "OAI.Fused.B0361ba",
+  "OAI.Computability.BorderVNP.PackedHistoryDenseStep",
+  "OAI.Fused.B0361a",
+  "OAI.Computability.BorderVNP.ShortenDenseCatalog",
+  "OAI.Computability.BorderVNP.ShortenDenseMeasurements"
+ ],
+ "OAI.Compact.P088": [
+  "OAI.Computability.BorderVNP.CubeScatterTransmissionViews",
+  "OAI.Fused.B0368x1",
+  "OAI.Fused.B0368x2",
+  "OAI.Fused.B0382x0"
+ ],
+ "OAI.Compact.P089": [
+  "OAI.Computability.BorderVNP.PackedHistoryBoundaryPoints",
+  "OAI.Computability.BorderVNP.PackedHistorySubdivisionPointers",
+  "OAI.Fused.B0366a",
+  "OAI.Computability.BorderVNP.PackedInheritedLayerActive",
+  "OAI.Computability.BorderVNP.PackedInheritedLayerEndpoints",
+  "OAI.Computability.BorderVNP.PackedInheritedLayerCuts",
+  "OAI.Computability.BorderVNP.PackedInheritedLayerPhysical",
+  "OAI.Computability.BorderVNP.PackedBankInheritedScalarCapacity",
+  "OAI.Computability.BorderVNP.PackedInheritedRoundValue",
+  "OAI.Computability.BorderVNP.PackedBankInheritedScalarBounds",
+  "OAI.Fused.W0004",
+  "OAI.Fused.W0001b"
+ ],
+ "OAI.Compact.P090": [
+  "OAI.Computability.BorderVNP.PackedTerminalCellOrdinals",
+  "OAI.Computability.BorderVNP.PackedTerminalRoutingFields",
+  "OAI.Computability.BorderVNP.PackedRoutingOccupiedOffsets",
+  "OAI.Fused.B0370x0",
+  "OAI.Computability.BorderVNP.PackedSewnFragmentSortCover",
+  "OAI.Fused.B0377x0",
+  "OAI.Fused.B0370x1",
+  "OAI.Fused.B0377x1a",
+  "OAI.Fused.W0007"
+ ],
+ "OAI.Compact.P091": [
+  "OAI.Computability.BorderVNP.PackedGridWidthBudget",
+  "OAI.Computability.BorderVNP.CellPacketGeometryDescriptorInverse",
+  "OAI.Computability.BorderVNP.CubeScatterArenaAllocation",
+  "OAI.Computability.BorderVNP.CubeTeamOwnedArenaFacts",
+  "OAI.Fused.B0355x1",
+  "OAI.Fused.B0369x0",
+  "OAI.Fused.B0369x1"
+ ],
+ "OAI.Compact.P092": [
+  "OAI.Computability.BorderVNP.PackedGroupedEpochs",
+  "OAI.Fused.W0024",
+  "OAI.Computability.BorderVNP.PackedBankPublicNodes",
+  "OAI.Computability.BorderVNP.PackedSeedCellRecords"
+ ],
+ "OAI.Compact.P093": [
+  "OAI.Computability.BorderVNP.CubeTeamOwnedDiagonalRole",
+  "OAI.Fused.B0368x0",
+  "OAI.Fused.B0367x2",
+  "OAI.Fused.B0381x0",
+  "OAI.Fused.B0360"
+ ],
+ "OAI.Compact.P094": [
+  "OAI.Fused.B0345",
+  "OAI.Fused.B0363x0"
+ ],
+ "OAI.Compact.P095": [
+  "OAI.Computability.BorderVNP.PackedHistorySubdivisionSites",
+  "OAI.Computability.BorderVNP.PackedHistorySubdivisionFrame",
+  "OAI.Fused.W0025a",
+  "OAI.Computability.BorderVNP.PackedSubdivisionIncoming",
+  "OAI.Fused.W0033",
+  "OAI.Fused.W0049",
+  "OAI.Computability.BorderVNP.PackedBankSelectedWordRoom",
+  "OAI.Fused.W0048"
+ ],
+ "OAI.Compact.P096": [
+  "OAI.Computability.BorderVNP.CubeISAOwnedDeliveredView",
+  "OAI.Fused.B0376x1",
+  "OAI.Computability.BorderVNP.PackedBankBirthCharges",
+  "OAI.Computability.BorderVNP.PackedInheritedParallelOrder",
+  "OAI.Fused.W0005a",
+  "OAI.Computability.BorderVNP.PackedInheritedPlacementWork",
+  "OAI.Computability.BorderVNP.PackedInheritedMergeRows",
+  "OAI.Fused.W0018a",
+  "OAI.Computability.BorderVNP.PackedBankRoundSchema",
+  "OAI.Fused.W0011"
+ ],
+ "OAI.Compact.P097": [
+  "OAI.Computability.BorderVNP.PackedBankSiteFactorCheck",
+  "OAI.Fused.W0002",
+  "OAI.Computability.BorderVNP.PackedInheritedProfileState",
+  "OAI.Computability.BorderVNP.PackedInheritedVirtualBank",
+  "OAI.Computability.BorderVNP.PackedInheritedVirtualRead",
+  "OAI.Computability.BorderVNP.PackedInheritedProfileRoom",
+  "OAI.Computability.BorderVNP.PackedInheritedBirthRaw",
+  "OAI.Computability.BorderVNP.PackedInheritedBirthAdjust",
+  "OAI.Computability.BorderVNP.PackedInheritedBirthRawFrame"
+ ],
+ "OAI.Compact.P098": [
+  "OAI.Computability.BorderVNP.FiniteEvaluatorCubeGroupLow",
+  "OAI.Computability.BorderVNP.PackedHistoryNamedState",
+  "OAI.Fused.W0028"
+ ],
+ "OAI.Compact.P099": [
+  "OAI.Fused.B0380x0",
+  "OAI.Fused.B0375x0",
+  "OAI.Computability.BorderVNP.PackedBankInheritedSiteCharges",
+  "OAI.Fused.B0375x1",
+  "OAI.Computability.BorderVNP.PackedInheritedDenseOrder",
+  "OAI.Computability.BorderVNP.PackedInheritedDenseValue"
+ ],
+ "OAI.Compact.P100": [
+  "OAI.Computability.BorderVNP.PackedTerminalEndpointFields",
+  "OAI.Computability.BorderVNP.PackedBankRoundRowSize",
+  "OAI.Computability.BorderVNP.PackedBottomGridRowSize",
+  "OAI.Computability.BorderVNP.PackedFinalCellRowBounds",
+  "OAI.Computability.BorderVNP.PackedTableBoundSites",
+  "OAI.Computability.BorderVNP.PackedCompilerRows",
+  "OAI.Computability.BorderVNP.PackedFieldBoundSites",
+  "OAI.Fused.W0053",
+  "OAI.Computability.BorderVNP.PackedFinalCellFields"
+ ],
+ "OAI.Compact.P101": [
+  "OAI.Computability.BorderVNP.PackedDirectoryIncoming",
+  "OAI.Computability.BorderVNP.PackedRoutingIncidence",
+  "OAI.Fused.B0381x1",
+  "OAI.Computability.BorderVNP.PackedRoutingLabelBudget",
+  "OAI.Fused.B0384a",
+  "OAI.Computability.BorderVNP.PackedRoutingTeamAgreement",
+  "OAI.Fused.B0384ba",
+  "OAI.Computability.BorderVNP.PackedNativeDemandRows",
+  "OAI.Computability.BorderVNP.PackedNativeDemandLabels"
+ ],
+ "OAI.Compact.P102": [
+  "OAI.Computability.BorderVNP.CubePhysicalAlignedClaims",
+  "OAI.Fused.W0013"
+ ],
+ "OAI.Compact.P103": [
+  "OAI.Computability.BorderVNP.PackedBankInheritedPlacedMass",
+  "OAI.Computability.BorderVNP.PackedInheritedFlatOrder",
+  "OAI.Fused.W0026b",
+  "OAI.Fused.W0027a",
+  "OAI.Computability.BorderVNP.PackedInheritedWorkDirectory"
+ ],
+ "OAI.Compact.P104": [
+  "OAI.Computability.BorderVNP.CubePhysicalAlignedTally",
+  "OAI.Fused.W0016",
+  "OAI.Fused.W0036"
+ ],
+ "OAI.Compact.P105": [
+  "OAI.Computability.BorderVNP.CubeScatterSharedArenaEmission",
+  "OAI.Fused.W0043",
+  "OAI.Fused.W0060"
+ ],
+ "OAI.Compact.P106": [
+  "OAI.Computability.BorderVNP.PackedBankBirthOperandBounds",
+  "OAI.Computability.BorderVNP.PackedBankBirthScalarLimits",
+  "OAI.Computability.BorderVNP.PackedBankPaidScalarBound",
+  "OAI.Computability.BorderVNP.PackedBankTerminalScalarBound",
+  "OAI.Fused.W0041"
+ ],
+ "OAI.Compact.P107": [
+  "OAI.Computability.BorderVNP.PackedSubdivisionGateRows",
+  "OAI.Computability.BorderVNP.PackedFrozenRowCapacity",
+  "OAI.Fused.W0051"
+ ],
+ "OAI.Compact.P108": [
+  "OAI.Computability.BorderVNP.PackedCompleteRoutes",
+  "OAI.Computability.BorderVNP.PackedCompleteRouteSubdivision",
+  "OAI.Fused.W0062",
+  "OAI.Computability.BorderVNP.PackedCompleteStageCharges",
+  "OAI.Computability.BorderVNP.PackedCompleteInnerHistory",
+  "OAI.Computability.BorderVNP.PackedFinalCellClock",
+  "OAI.Computability.BorderVNP.PackedFinalCellSupplement"
+ ],
+ "OAI.Compact.P109": [
+  "OAI.Computability.BorderVNP.PackedFinalTieFrame",
+  "OAI.Fused.W0059",
+  "OAI.Fused.W0083"
+ ],
+ "OAI.Compact.P110": [
+  "OAI.Computability.BorderVNP.PackedSubdivisionGateSource",
+  "OAI.Computability.BorderVNP.PackedSubdivisionGateFields",
+  "OAI.Computability.BorderVNP.PackedCompilerFields",
+  "OAI.Fused.W0058"
+ ],
+ "OAI.Compact.P111": [
+  "OAI.Computability.BorderVNP.PackedInheritedProfileLocal",
+  "OAI.Computability.BorderVNP.PackedSeedBirthMass",
+  "OAI.Computability.BorderVNP.PackedInheritedProfileObserve",
+  "OAI.Computability.BorderVNP.PackedInheritedProfileValue",
+  "OAI.Fused.W0040"
+ ],
+ "OAI.Compact.P112": [
+  "OAI.Fused.W0012",
+  "OAI.Fused.W0046",
+  "OAI.Fused.W0044",
+  "OAI.Fused.W0066"
+ ],
+ "OAI.Compact.P113": [
+  "OAI.Computability.BorderVNP.PackedInheritedHookQuery",
+  "OAI.Computability.BorderVNP.PackedInheritedHookCode",
+  "OAI.Computability.BorderVNP.PackedInheritedHookFrame",
+  "OAI.Computability.BorderVNP.PackedInheritedHookPhysical",
+  "OAI.Computability.BorderVNP.PackedInheritedHookLive",
+  "OAI.Fused.W0034b"
+ ],
+ "OAI.Compact.P114": [
+  "OAI.Fused.W0054",
+  "OAI.Fused.W0047"
+ ],
+ "OAI.Compact.P115": [
+  "OAI.Fused.W0042",
+  "OAI.Fused.W0063",
+  "OAI.Fused.W0065"
+ ],
+ "OAI.Compact.P116": [
+  "OAI.Fused.W0055",
+  "OAI.Fused.W0056"
+ ],
+ "OAI.Compact.P117": [
+  "OAI.Computability.BorderVNP.PackedRoutedBirthCompilerRows",
+  "OAI.Computability.BorderVNP.PackedFinalCellObservationTail",
+  "OAI.Fused.W0073"
+ ],
+ "OAI.Compact.P118": [
+  "OAI.Computability.BorderVNP.PackedInheritedWorkBottom",
+  "OAI.Fused.W0090",
+  "OAI.Fused.W0095",
+  "OAI.Fused.W0109p0",
+  "OAI.Fused.W0109p1"
+ ],
+ "OAI.Compact.P119": [
+  "OAI.Computability.BorderVNP.PackedSelectedEpochOffset",
+  "OAI.Computability.BorderVNP.PackedSelectedTreeWork",
+  "OAI.Fused.W0064b"
+ ],
+ "OAI.Compact.P120": [
+  "OAI.Fused.W0061",
+  "OAI.Fused.W0080"
+ ],
+ "OAI.Compact.P121": [
+  "OAI.Computability.BorderVNP.PackedHistorySewnTagModels",
+  "OAI.Computability.BorderVNP.PackedSewnTileImage",
+  "OAI.Computability.BorderVNP.PackedSubdivisionBoxRoster",
+  "OAI.Computability.BorderVNP.PackedSewnPhysicalOperands",
+  "OAI.Fused.W0067a",
+  "OAI.Computability.BorderVNP.PackedTerminalRoutingCapacity",
+  "OAI.Computability.BorderVNP.PackedTerminalProgramRate"
+ ],
+ "OAI.Compact.P122": [
+  "OAI.Computability.BorderVNP.PackedBoxRosterSupport",
+  "OAI.Fused.W0113"
+ ],
+ "OAI.Compact.P123": [
+  "OAI.Computability.BorderVNP.PackedFrozenLayerSaved",
+  "OAI.Computability.BorderVNP.PackedInheritedHookBlock",
+  "OAI.Computability.BorderVNP.PackedFrozenHookOrder",
+  "OAI.Computability.BorderVNP.PackedInheritedProfileEmit",
+  "OAI.Computability.BorderVNP.PackedInheritedHookSavedBlock",
+  "OAI.Computability.BorderVNP.PackedFrozenHookTape",
+  "OAI.Computability.BorderVNP.PackedFrozenHookSaved",
+  "OAI.Computability.BorderVNP.PackedFrozenHookSection",
+  "OAI.Computability.BorderVNP.PackedFrozenVirtualSource",
+  "OAI.Fused.W0052a"
+ ],
+ "OAI.Compact.P124": [
+  "OAI.Computability.BorderVNP.PackedFrozenScheduledRange",
+  "OAI.Fused.W0117",
+  "OAI.Fused.W0128",
+  "OAI.Fused.W0129"
+ ],
+ "OAI.Compact.P125": [
+  "OAI.Fused.W0050",
+  "OAI.Computability.BorderVNP.PackedTerminalHistoryFields",
+  "OAI.Computability.BorderVNP.PackedTerminalSewnHistory"
+ ],
+ "OAI.Compact.P126": [
+  "OAI.Computability.BorderVNP.PackedFinalCellSparseClock",
+  "OAI.Fused.W0102"
+ ],
+ "OAI.Compact.P127": [
+  "OAI.Fused.W0081",
+  "OAI.Fused.W0068"
+ ],
+ "OAI.Compact.P128": [
+  "OAI.Computability.BorderVNP.CellSparseExteriorNativeOwned",
+  "OAI.Computability.BorderVNP.PackedHistoryNormalizedGridShape",
+  "OAI.Computability.BorderVNP.FragmentRowsOwnedFit",
+  "OAI.Computability.BorderVNP.PackedHistoryNormalizedGrid",
+  "OAI.Computability.BorderVNP.PackedBankPrivateScalarReplay",
+  "OAI.Computability.BorderVNP.PackedFrozenVirtualMeasured",
+  "OAI.Computability.BorderVNP.PackedFrozenMeasuredNode",
+  "OAI.Fused.W0089b"
+ ],
+ "OAI.Compact.P129": [
+  "OAI.Computability.BorderVNP.PackedHistoryMeasuredMachine",
+  "OAI.Computability.BorderVNP.PackedHistoryNormalizedGridBirth",
+  "OAI.Fused.W0098",
+  "OAI.Fused.W0101"
+ ],
+ "OAI.Compact.P130": [
+  "OAI.Fused.W0103",
+  "OAI.Fused.W0126"
+ ],
+ "OAI.Compact.P131": [
+  "OAI.Fused.W0092",
+  "OAI.Fused.W0096"
+ ],
+ "OAI.Compact.P132": [
+  "OAI.Fused.W0107",
+  "OAI.Fused.W0100"
+ ],
+ "OAI.Compact.P133": [
+  "OAI.Fused.W0112",
+  "OAI.Fused.W0104b"
+ ],
+ "OAI.Compact.P134": [
+  "OAI.Fused.W0122",
+  "OAI.Fused.W0125"
+ ],
+ "OAI.Compact.P135": [
+  "OAI.Fused.W0119",
+  "OAI.Fused.W0130"
+ ],
+ "OAI.Compact.P136": [
+  "OAI.Fused.W0132",
+  "OAI.Fused.W0133"
+ ]
+}

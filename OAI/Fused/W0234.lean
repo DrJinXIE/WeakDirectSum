@@ -12,15 +12,15 @@ public import OAI.Fused.W0191
 public import OAI.Fused.W0203
 public import OAI.Fused.W0209
 public import OAI.Fused.W0170
-public import OAI.Fused.W0148
-public import OAI.Fused.W0132
+public import OAI.Grouped.G066
+public import OAI.Compact.P136
 public import OAI.Fused.W0199
 public import OAI.Fused.W0221
 public import OAI.Fused.W0222
 public import OAI.Fused.W0223
 public import OAI.Fused.W0225
-public import OAI.Fused.W0105
-public import OAI.Fused.W0154
+public import OAI.Grouped.G058
+public import OAI.Grouped.G068
 public import OAI.Fused.W0181
 public import OAI.Fused.W0212
 public import OAI.Fused.W0226
@@ -574,32 +574,50 @@ noncomputable def packetEntryForLiteral
       And.intro packet.1 (And.intro packet.2.1 (And.intro packet.2.2.1
         ((congrArg (fun base => Packing.RoutingOutputs.Image _ _ _ _ base m) address).mpr named)))) (fun _ => rfl) bound siteLiteral sameLiteral
 
-set_option maxHeartbeats 16000000 in
-/-- The canonical W row keys and writer on a site whose directory already uses the semantic literal extent. -/
-noncomputable def SignedCalendarAt.frozenHostPacketEntry
-    (routing : LocatedFrozenRoutingAt cube b φ q adv c charge (l+1))
-    (values : (seedBundle tape₁ axes d₁ order₁ position copies₁).Tables F)
-    (hist : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index) :=
-  packetEntryForLiteral cal grid qpos position chart reader chargeFit routing values hist (dir₁).literal rfl
+set_option maxRecDepth 20000
+set_option maxHeartbeats 10000000
 
-set_option maxHeartbeats 16000000 in
-/-- The actual issued site's published memory realizes the same W row keys and signed reports
-when its directory records the startup literal extent. -/
-noncomputable def SignedCalendarAt.frozenIssuedHostPacketEntry
-    (routing : LocatedFrozenRoutingAt cube b φ q adv c charge (l+1))
-    (values : (seedBundle tape₁ axes d₁ order₁ position copies₁).Tables F)
-    (hist : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index) :=
-  let same := congrArg Directory.Layout.literal (cal.frozenIssuedPlacement grid qpos position chart reader chargeFit).1
-  packetEntryForLiteral cal grid qpos position chart reader chargeFit routing values hist (initial₁).literal same
+open Lean Meta Elab Command in
+/-- Apply the input packet at its own literal width and at the width
+specified by the issued placement, using the original calendar telescope. -/
+private meta def issuedHostEntries : TermElabM (Expr × Expr × Expr) := do
+  let entry ← mkConstWithLevelParams ``packetEntryForLiteral
+  forallBoundedTelescope (← inferType entry) (some 52) fun xs tail => do
+    unless xs.size == 52 do throwError "expected the physical packet inputs"
+    let cal := xs.extract 0 49
+    let .forallE _ _ (.forallE _ eq ..) _ := tail | throwError "missing the literal width"
+    unless eq.isAppOfArity ``Eq 3 do throwError "missing the literal equality"
+    let literal := eq.appArg!
+    unless !literal.hasLooseBVars do throwError "unbound host literal"
+    let site := mkAppN entry (xs ++ #[literal, ← mkEqRefl literal])
+    let placement := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenIssuedPlacement) cal
+    let placed := mkProj ``And 0 placement
+    let issued ← mkCongrArg (mkConst ``Directory.Layout.literal) placed
+    let actual := (← inferType issued).getAppArgs[1]!
+    let installed := mkAppN entry (xs ++ #[actual,issued])
+    let some view ← whnfUntil site ``nativeEntryOnPacket | throwError "missing the original native packet"
+    let prog := mkConst ``nativeProgramOnPacket view.getAppFn.constLevels!
+    let frame := mkAppN prog (view.getAppArgs.extract 0 (view.getAppNumArgs - 2))
+    return (← mkLambdaFVars xs site, ← mkLambdaFVars xs installed, ← mkLambdaFVars xs frame)
 
-set_option maxHeartbeats 16000000 in
-/-- Decode the canonical W report addresses from the selected pin and the two actual
-native returns, using the processor fields supplied by that pin. -/
-noncomputable def SignedCalendarAt.frozenHostProgramEntry
-    (routing : LocatedFrozenRoutingAt cube b φ q adv c charge (l+1))
-    (values : (seedBundle tape₁ axes d₁ (order₁) position copies₁).Tables F)
-    (hist : (packHistory (seed₁ values) (plan₁).compiled.machine.epoch T₁).Index) :=
-  programsFromHostPacket% (cal.frozenHostPacketEntry grid qpos position chart reader chargeFit routing values hist)
+open Lean Meta Elab Command in
+run_cmd liftTermElabM do
+  let hostReaders ← issuedHostEntries
+  let entries := #[
+    (`OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.frozenHostPacketEntry,
+      hostReaders.1, "Read the canonical row keys at the semantic literal width."),
+    (`OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.frozenIssuedHostPacketEntry,
+      hostReaders.2.1, "Use the literal from the startup placement for the same keys."),
+    (`OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.frozenHostProgramEntry,
+      hostReaders.2.2, "Decode the canonical addresses from the pin and both native returns.")]
+  for packetEntry in entries do
+    let value := ShareCommon.shareCommon' packetEntry.2.1
+    let type := ShareCommon.shareCommon' (← inferType value)
+    if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete packet entry"
+    addDecl (forceExpose := true) (.defnDecl {
+      name := packetEntry.1, levelParams := [], type, value,
+      hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+    addDocStringCore packetEntry.1 packetEntry.2.2
 
 end Diagonal
 
@@ -609,6 +627,10 @@ end OAI
 end
 
 
+-- The four dependent packages below reuse the expression produced by the
+-- corresponding native operation. Share repeated subexpressions before
+-- registering each definition with the kernel. The public projections
+-- and the packet argument still use the same operations.
 -- SOURCE OAI.Computability.BorderVNP.DiagonalCalendarSourceRunsAtCandidates
 section
 namespace OAI
@@ -621,19 +643,6 @@ set_option maxHeartbeats 5000000
 set_option maxRecDepth 14000
 set_option Elab.async false
 set_option cleanup.letToHave false
-
-/-- Give each original argument the type of its position in the prepared
-runner before supplying the next argument. The kernel verifies all four
-assignments on the selected call. -/
-private meta def supplyNativeInputs (operation : Expr) (original chosen : Array Expr) :
-    List (Name × Expr) → MetaM Expr
-  | [] => pure (mkAppN operation chosen)
-  | (name, value) :: rest => do
-    let earlier := original.extract 0 chosen.size
-    let type := (← inferType original[chosen.size]!).replaceFVars earlier chosen
-    withLetDecl name type value fun selected => do
-      let body ← supplyNativeInputs operation original (chosen.push selected) rest
-      mkLetFVars #[selected] body (generalizeNondepLet := false)
 
 /-- Apply the actual prepared runner on the continuation, owner and original
 issued cells of its selected native call. The four inputs are read from the
@@ -656,33 +665,40 @@ private meta def runOnMeasuredCall : MetaM Expr := do
     let originalParts := mkAppN parts (roster.getAppArgs ++ #[routed, saved, owner, held])
     forallBoundedTelescope (← inferType originalParts) (some 2) fun inputs _ => do
       if inputs.size != 2 then throwError "expected an original acquisition and its native calls"
+      -- The continuation, the base/ownership pair and the cell table
+      -- are already present on this very acquisition. Project them
+      -- before applying the prepared runner.
       let calls := inputs[1]!
-      let some native ← whnfUntil (← inferType calls) ``BootedPinStart.NativeCalls
-        | throwError "expected the calls from this sparse acquisition"
-      let selected := mkAppN (← mkConstWithLevelParams ``BootedPinStart.nativeNext)
-        (native.getAppArgs.push calls)
-      let values := mkAppN originalParts inputs
-      withLetDecl `acquiredFields (← inferType values) values fun fields => do
-        let base := mkProj ``Sigma 0 fields
-        let tail := mkProj ``Sigma 1 fields
-        let owners := mkProj ``PLift 0 (mkProj ``Prod 0 tail)
-        let issued := mkProj ``Prod 1 tail
-        let result ← forallBoundedTelescope (← inferType run) (some 4) fun formals _ => do
-          if formals.size != 4 then throwError "expected the original continuation, base, owners and issued cells"
-          supplyNativeInputs run formals #[] [(`nativeNext,selected),(`base,base),
-            (`ownerTable,owners),(`issued,issued)]
-        let shared ← mkLetFVars #[fields] result (generalizeNondepLet := false)
-        mkLambdaFVars (parameters ++ inputs) shared
+      let selected := mkProj ``BootedPinStart.SelectedCalls 1 calls
+      let ownership := mkAppN owner (#[saved] ++ inputs)
+      let base := mkProj ``Subtype 0 ownership
+      let owners := mkProj ``Subtype 1 ownership
+      let receipts := mkAppN held inputs
+      let issued ← forallBoundedTelescope (← inferType receipts) (some 1) (whnfType:=true) fun args _ => do
+        unless args.size == 1 do throwError "expected the original physical fields"
+        mkLambdaFVars args (mkProj ``Prod 0 (mkAppN receipts args))
+      let result := mkAppN run #[selected,base,owners,issued]
+      mkLambdaFVars (parameters ++ inputs) result
 
 /-- Package the run at the actual acquired calls with its result type. -/
-local elab "nativeSelectionPair%" : term => do
+private meta def packageNativeSelectionPair : MetaM Expr := do
   let nativeRun ← runOnMeasuredCall
   let type ← inferType nativeRun
   let universeOfTypes := mkSort (.ofNat 2)
   let id := mkLambda `A BinderInfo.default universeOfTypes (.bvar 0)
   return mkAppN (mkConst ``Sigma.mk [.ofNat 2, .ofNat 1]) #[universeOfTypes, id, type, nativeRun]
 
-noncomputable def selectedSourceOperation : (A : Type 1) × A := nativeSelectionPair%
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.selectedSourceOperation
+  let value := ShareCommon.shareCommon' (← packageNativeSelectionPair)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete packet witness"
+  let ty := ShareCommon.shareCommon (← inferType value)
+  Lean.Meta.resetCache
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ty, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 
 /-- Every acquired calendar input gives the actual prepared runs on all returning original sources. -/
 noncomputable def SignedCalendarAt.frozenOriginalRunsOfCandidates : selectedSourceOperation.1 :=
@@ -708,44 +724,40 @@ set_option maxHeartbeats 5000000
 set_option maxRecDepth 14000
 set_option Elab.async false
 
-/-- Apply the actual prepared runner on the continuation, owner and original
-issued cells of its selected native call. The four inputs are read from the
-runner itself, so its result retains the original history, candidate and source. -/
-private meta def protectedMeasuredCall : MetaM Expr := do
-  let .defnInfo shape ← getConstInfo ``SignedCalendarAt.FrozenIssuingRoutes
-    | throwError "expected the selected calendar routes"
-  forallTelescope shape.value fun parameters routes => do
-    let some roster ← whnfUntil routes ``BootedPinStart.PreparedHistoryDecoder.RosterRoutes
-      | throwError "expected the selected source roster"
-    let some i ← parameters.findIdxM? (fun x => return (← x.fvarId!.getDecl).userName == `entries)
-      | throwError "expected the selected calendar entries"
-    let routed := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenIssuingRoutes) parameters
-    let ownerInfo ← getConstInfo ``SignedCalendarAt.frozenBaseOwnerOfCandidates
-    let owner := mkAppN (mkConst ownerInfo.name (ownerInfo.levelParams.map (fun _ => .zero))) parameters
-    let held := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenIssuedReadbackOfCandidates) parameters
-    let saved := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenSparseSaved) (parameters.extract 0 i)
-    let run := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenOriginalRunsAtPreparedNext) parameters
-    forallBoundedTelescope (← inferType run) (some 4) fun selection _ => do
-      if selection.size != 4 then throwError "expected the continuation, base, owner and issued cells"
-      let before := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenPreparationOnNativeNext)
-        (parameters.push selection[0]!)
-      let prep := mkProj ``Subtype 0 before
-      let checked := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.chosenOriginalSourceComplete)
-        (parameters.extract 0 i ++ #[selection[0]!, prep] ++ selection.extract 1 4)
-      let family ← mkLambdaFVars selection (← inferType checked)
-      let handler ← mkLambdaFVars selection checked
-      let applySelection := mkConst ``BootedPinStart.PreparedHistoryDecoder.applyNativeSelection [.zero, .zero]
-      let input := roster.getAppArgs ++ #[routed, saved, owner, held, family, handler]
-      mkLambdaFVars parameters (mkAppN applySelection input)
 
-local elab "measuredGuardProof%" : term => do
+/-- The selected operation already records the four actual arguments of
+the prepared runner. Use them directly to discharge its source obligation. -/
+private meta def protectedMeasuredCall : MetaM Expr := do
+  let run ← mkConstWithLevelParams ``SignedCalendarAt.frozenOriginalRunsOfCandidates
+  let validate ← mkConstWithLevelParams ``SignedCalendarAt.chosenOriginalSourceComplete
+  forallBoundedTelescope (← inferType run) (some 55) (whnfType:=true) fun xs _ => do
+    let some chosen ← whnfUntil (mkAppN run xs) ``SignedCalendarAt.frozenOriginalRunsAtPreparedNext
+      | throwError "expected the selected native runner"
+    let actual := chosen.getAppArgs
+    unless actual.size == 57 do throwError "missing acquired calendar operands"
+    let prep := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenPreparationOnNativeNext)
+      (actual.extract 0 54)
+    let args := actual.extract 0 51 ++ #[actual[53]!,mkProj ``Subtype 0 prep] ++ actual.extract 54 57
+    mkLambdaFVars xs (mkAppN validate args)
+
+private meta def packageMeasuredGuardProof : MetaM Expr := do
   let proof ← protectedMeasuredCall
   let prop ← inferType proof
   let ps := mkSort .zero
   let family := mkLambda `P .default ps (.bvar 0)
   return mkAppN (mkConst ``PSigma.mk [.ofNat 1, .zero]) #[ps, family, prop, proof]
 
-noncomputable def originalMeasuredCompletion : (P : Prop) ×' P := measuredGuardProof%
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalMeasuredCompletion
+  let value := ShareCommon.shareCommon' (← packageMeasuredGuardProof)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete packet witness"
+  let ty := ShareCommon.shareCommon (← inferType value)
+  Lean.Meta.resetCache
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ty, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 
 /-- The measured native call substantiates each guarded original source on its true prefix. -/
 theorem SignedCalendarAt.frozenSubstantiatedAtSources : originalMeasuredCompletion.1 :=
@@ -782,7 +794,7 @@ private meta def registeredCompletion : MetaM (Expr × Expr) := do
   let original := ``SignedCalendarAt.frozenOriginalRunsAtPreparedNext
   let info ← getConstInfo hName
   -- These binders end at the guard on the original route. The final argument is its source run.
-  forallBoundedTelescope info.type (some 59) (whnfType:=true) fun inputs remaining => do
+  forallBoundedTelescope info.type (some 59) (whnfType:=true) fun inputs _ => do
     unless inputs.size==59 do throwError "expected the cal inputs, native calls and original guarded route"
     let originalCall := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenOriginalRunsOfCandidates) inputs.pop
     let some concrete ← whnfUntil originalCall original |
@@ -794,27 +806,29 @@ private meta def registeredCompletion : MetaM (Expr × Expr) := do
     let rule := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenRegistrationAtNativeNext) select
     let some ruleName := (← inferType rule).getAppFn.constName? | throwError "expected an original report rule"
     let runs := mkProj ruleName 1 rule
-    let .forallE _ source _ _ ← whnf remaining | throwError "the signed completion has no original source"
     withLocalDeclD `registered runs fun certificate => do
-      let supply ← forallBoundedTelescope source (some 3) (whnfType:=true) fun coordinates wanted => do
-        unless coordinates.size==3 do throwError "expected the source report, subtotal and original team"
-        -- The actual registered value has the original prefix predicate on this very report.
-        -- Preserve it as a proof term, so the kernel checks the two physical presentations.
-        let reported := mkAppN certificate coordinates
-        mkLambdaFVars coordinates (← mkExpectedTypeHint reported wanted)
-      let completion := mkApp (mkAppN (← mkConstWithLevelParams hName) inputs)
-        (← mkExpectedTypeHint supply source)
+      let completion := mkApp (mkAppN (← mkConstWithLevelParams hName) inputs) certificate
       let parameters := inputs.push certificate
       return (← mkForallFVars parameters (← inferType completion), ← mkLambdaFVars parameters completion)
 
 /-- Retain the source-dependent original completion as one proof at its given proposition. -/
-local elab "protectedForRegisteredSources%" : term => do
+private meta def packageProtectedForRegisteredSources : MetaM Expr := do
   let (claim,body) ← registeredCompletion
   let propositions := mkSort .zero
   let identity := mkLambda `P BinderInfo.default propositions (.bvar 0)
   return mkAppN (mkConst ``PSigma.mk [.ofNat 1,.zero]) #[propositions,identity,claim,body]
 
-noncomputable def originalRegisteredCompletion : (P : Prop) ×' P := protectedForRegisteredSources%
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.originalRegisteredCompletion
+  let value := ShareCommon.shareCommon' (← packageProtectedForRegisteredSources)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete packet witness"
+  let ty := ShareCommon.shareCommon (← inferType value)
+  Lean.Meta.resetCache
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ty, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 
 /-- The actual reports registered at the selected native calls give the protected signed completion
 with the sum of its original private tallies in every parameter. -/
@@ -985,49 +999,46 @@ noncomputable abbrev SignedCalendarAt.CandidateGuardedPackets
       (selectedTask).cube.header.cap w₁
       (cal.frozenPreparationOnNativeNext grid qpos position chart reader chargeFit values h entries valid next).val
 
-/-- The guarded packet lives on the original issued preparation of the exact
-native continuation selected by the physical calls. -/
-theorem SignedCalendarAt.frozenGuardedPacketsAtCandidateNext
-    (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
-    {constraintDir : Packing.Directory.Layout} {ctl res nAxis groups cap wp wd digits outside publicCost localCost fee : ℕ}
-    (feasible : (selectedTask).DeployedFeasiblePost initial₁ constraintDir ctl res nAxis groups cap w₁ qp gp reader.gates
-      pins₁ r₁ wp wd digits outside publicCost localCost fee (R₁+1) (pairedTableParameters (l+1) size₁) widthsAt)
-    (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
-      (chart.pinRadius (R₁+1) r₁)) (entries : history(values) → ℕ)
-    (valid : ∀ (i : Fin pins₁ → Bool) (hist : history(values)) (claim : Fin ((R₁+1)*(qdim)*w₁) → Bool),
-      cal.FrozenRouteChecks grid qpos position chart reader chargeFit values h entries i hist claim)
-    (next : BootedPinStart.NativeNext (selectedTask).id (realBoot h) (selectedSites).limit.val) :
-    cal.CandidateGuardedPackets grid qpos position chart reader chargeFit values h entries valid next := by
-  let decoder := cal.frozenIssuedHistoryDecoder grid qpos position chart reader chargeFit values (fullPin h)
-  let accepted := cal.frozenGuardedPacketsOnIssuedHistory grid qpos position chart reader chargeFit values feasible h
-  unfold SignedCalendarAt.CandidateGuardedPackets
-  apply reader.preparedPacketsAlong selectedTask initial₁ wired₁ (pub:=(selectedSites).publicWords)
-    (regs:=(selectedSites).registers) (args:=addresses) (fullPin h) (realBoot h)
-    (selectedSites).limit.val (selectedSites).burst.val le_rfl decoder accepted (fun z u => next z u)
-  conv_lhs =>
-    unfold SignedCalendarAt.frozenPreparationOnNativeNext SignedCalendarAt.frozenIssuedPreparationAtNext
-    issued_preparation_value
-  -- Recover the routed inverse already stored in the selected preparation.
-  run_tac Lean.Elab.Tactic.withMainContext do
-    let goal ← Lean.Elab.Tactic.getMainGoal
-    let some (_, lhs, rhs) ← Lean.Meta.matchEq? (← goal.getType) |
-      throwError "expected the equality of the two preparations"
-    let route (side : Lean.Expr) : Lean.MetaM Lean.Expr := do
-      let value ← Lean.Meta.withReducible <| Lean.Meta.whnf side
-      let source ← match value.consumeMData with
-        | .proj ``Subtype 0 native => pure native
-        | e =>
-          unless e.getAppFn.isConstOf ``Subtype.val do
-            throwError "expected the supported preparation value"
-          pure e.appArg!
-      let native ← Lean.Meta.withReducible <| Lean.Meta.whnf source
-      unless native.getAppFn.isConstOf ``BootedPinStart.PreparedHistoryDecoder.supported do
-        throwError "expected the supported history decoder"
-      return native.appArg!
-    let actual ← route lhs
-    let .mvar requested ← route rhs | throwError "expected the undecided routed inverse"
-    requested.assign actual
-  rfl
+
+open Lean Meta Elab Term
+
+/-- Read the guarded decoder from the issued history theorem. The original
+preparation already contains the required inverse route and the equality
+relating this preparation to the supported history decoder. -/
+private meta def issuedCandidateResult : MetaM (Expr × Expr) := do
+  let issued ← mkConstWithLevelParams ``SignedCalendarAt.frozenGuardedPacketsOnIssuedHistory
+  let candidate ← mkConstWithLevelParams ``SignedCalendarAt.CandidateGuardedPackets
+  forallBoundedTelescope (← inferType issued) (some 65) fun xs conclusion => do
+    let some decoder ← whnfUntil conclusion ``ChosenReader.GuardedIssuedDecoder
+      | throwError "expected a guarded decoder for the issued history"
+    unless xs.size == 65 && decoder.getAppNumArgs == 53 do
+      throwError "unexpected issued column or decoder"
+    let firstArgs := (xs.extract 0 50).push xs.back!
+    let first := mkAppN candidate firstArgs
+    forallBoundedTelescope (← inferType first) (some 3) fun tail _ => do
+      unless tail.size == 3 do throwError "expected entries, route checks and a continuation"
+      let guardType := mkAppN first tail
+      let some column ← whnfUntil guardType ``ChosenReader.GuardedPreparedColumn
+        | throwError "expected a guarded prepared column"
+      let args := column.getAppArgs
+      let selected := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenPreparationOnNativeNext)
+        (firstArgs ++ tail)
+      let some native ← whnfUntil selected ``SeedPlan.signedSupportedIssuedPrefixes
+        | throwError "expected the native preparation"
+      let same := mkAppN (mkConst ``SeedPlan.signedSupportedIssuedPrefixes_val native.getAppFn.constLevels!)
+        native.getAppArgs
+      let along ← mkConstWithLevelParams ``ChosenReader.preparedPacketsAlong
+      let proof := mkAppN along (decoder.getAppArgs ++ #[mkAppN issued xs, args[39]!,
+        args[45]!, args[46]!, native.appArg!, args[47]!, same])
+      return (← mkForallFVars (xs ++ tail) guardType, ← mkLambdaFVars (xs ++ tail) proof)
+
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.frozenGuardedPacketsAtCandidateNext
+  let (type, value) := ShareCommon.shareCommon' (← issuedCandidateResult)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "invalid issued packet"
+  addDecl (.thmDecl { name, levelParams := [], type, value })
+  addDocStringCore name "Guard the original preparation on the native continuation selected by the physical calls."
 
 end Diagonal
 
@@ -1062,17 +1073,8 @@ private meta partial def receiptHead (e : Expr) : Expr :=
     let reduced := term.headBeta
     if reduced == term then term else receiptHead reduced
 
-open Lean Meta Elab Term in
-private meta def candidateParameters (count : Nat) (type : Expr) : MetaM (Array Name) := do
-  let mut rest := type
-  let mut names := #[]
-  for _ in [:count] do
-    let .forallE name _ body _ := receiptHead rest | throwError "unexpected prepared row parameters"
-    names := names.push name
-    rest := body
-  return names
-
-
+/-- Recover the physical rows, header, report counts and column directly
+from the completion presented by the original source rule. -/
 private meta def originalInputs (witness : Expr) : MetaM (Array Expr) := do
   let completion := receiptHead witness.getAppArgs[0]!
   unless completion.isAppOf ``BorderVNP.RoutingISA.Evaluator.UncheckedCandidate.Completion do
@@ -1082,11 +1084,6 @@ private meta def originalInputs (witness : Expr) : MetaM (Array Expr) := do
   let some candidate ← withTransparency .all <|
       whnfUntil recorded ``BorderVNP.RoutingISA.Evaluator.PreparedCellRows.candidate
     | throwError "unexpected original candidate {recorded.getAppFn.constName?}"
-  let args := candidate.getAppArgs
-  let names ← candidateParameters args.size (← getConstInfo ``BorderVNP.RoutingISA.Evaluator.PreparedCellRows.candidate).type
-  let argument := fun (key : Name) => do
-    let some index := names.idxOf? key | throwError "actual candidate has no {key} field"
-    pure args[index]!
   let .lam _ _ body _ := receiptHead witness.getAppArgs[1]! | throwError "missing protected source items"
   let rowsAndProtection := receiptHead body
   unless rowsAndProtection.isAppOfArity ``And 2 do throwError "missing original row matrix"
@@ -1102,11 +1099,84 @@ private meta def originalInputs (witness : Expr) : MetaM (Array Expr) := do
   unless totalEq.isAppOfArity ``Eq 3 do throwError "missing signed term total"
   let column := Expr.lam coord domain totalEq.getAppArgs.back! info
   unless !column.hasLooseBVar 0 do throwError "true column depends on the completion"
-  return #[← argument `J, ← argument `banks, ← argument `i, ← argument `q, ← argument `v,
-    args.back!, receipt.back!, counts.lowerLooseBVars 1 1, column.lowerLooseBVars 1 1]
+  return #[candidate.appArg!, receipt.back!, counts.lowerLooseBVars 1 1, column.lowerLooseBVars 1 1]
+
+/-- Read the issued rows from the actual saved fields. The seven views of the
+roster supply the same port, site, bundle, chart, row, team and ordering
+arguments for all the private assignments at this continuation. -/
+private meta def registeredDispatch (raw xs : Array Expr) : MetaM (Array Expr × Expr) := do
+  let old := raw[0]!.consumeMData
+  unless old.isAppOfArity ``BorderVNP.Cube.Physical.NativeAssignments.CoreDirectory.preparedRoutedRows 37 do
+    throwError "expected the original prepared row constructor"
+  let previous := old.getAppArgs
+  let issued := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenIssuingRoutes) (xs.extract 0 53)
+  let some routing ← whnfUntil (← inferType issued)
+      ``TeamContraction.ProcessorSlots.BootedPinStart.PreparedHistoryDecoder.RosterRoutes
+    | throwError "expected the issuing roster"
+  let p := routing.getAppArgs
+  unless p.size == 49 do throwError "unexpected issuing route parameters"
+  let view := fun i => mkProj ``TeamContraction.ProcessorSlots.BootedPinStart.SourceRoster i p[47]!
+  let next := mkProj ``TeamContraction.ProcessorSlots.BootedPinStart.SelectedCalls 1 xs[54]!
+  let driver := previous[27]!.getAppArgs[14]!
+  let team := mkAppN previous[27]!.getAppFn
+    (p.extract 0 8 ++ #[p[18]!,p[9]!] ++ p.extract 14 18 ++ #[driver] ++ p.extract 20 24 ++
+      #[p[28]!,p[24]!,p[34]!,p[36]!,p[37]!,p[38]!,next])
+  let .forallE _ family .. ← whnf (← inferType team) | throwError "missing native team"
+  let args := #[p[39]!, p[9]!, p[40]!, p[14]!, p[15]!, p[16]!, p[17]!, p[0]!, p[41]!,
+    family, previous[10]!, p[19]!, p[42]!, p[43]!, p[44]!, p[45]!, p[46]!,
+    view 0, view 1, view 2, view 3, view 4, p[12]!, p[13]!, p[6]!, p[7]!, p[20]!,
+    team, previous[28]!, view 5, view 6] ++ previous.extract 31 37
+  let rows := mkAppN old.getAppFn args
+  let some ready ← whnfUntil (← inferType rows) ``BorderVNP.RoutingISA.Evaluator.PreparedCellRows
+    | throwError "missing the prepared row type"
+  let inputs := ready.getAppArgs
+  unless inputs.size == 25 do throwError "unexpected prepared row parameters"
+  -- The type of the rows itself determines the join, banks, raw pin,
+  -- history, private assignment and private family.
+  let actual := #[inputs[19]!, inputs[21]!] ++ inputs.extract 22 25 ++ #[rows] ++ raw.extract 1 4
+  return (actual, inputs[16]!)
+
+/-- Present the guard at the very decoder and native continuation that
+generated its joined dispatch. The kernel checks this change of presentation. -/
+private meta def guardAtDispatch (guarded joined : Expr) : MetaM (Array Expr) := do
+  let some target ← whnfUntil (← inferType guarded) ``ChosenReader.GuardedPreparedColumn
+    | throwError "expected the issued column guard"
+  let dispatched := joined.getAppArgs
+  let guardArgs := target.getAppArgs
+  unless dispatched.size == 22 && guardArgs.size == 48 do
+    throwError "unexpected native dispatch parameters"
+  let team := dispatched[16]!
+  unless team.isAppOfArity ``TeamContraction.ProcessorSlots.BootedPinStart.supportedTeam 26 do
+    throwError "expected the selected native team"
+  -- Use the very same wiring, publication, unit addresses, boot and
+  -- measured continuation as the dispatched team.
+  let cells := team.getAppArgs
+  let inputs := guardArgs.extract 0 24 ++ #[cells[1]!,cells[2]!] ++
+    cells.extract 4 7 ++ #[cells[8]!] ++ cells.extract 16 26 ++ guardArgs.extract 40 48
+  let fields := inputs.set! 44 dispatched[12]!
+  let fields := ((fields.set! 45 dispatched[14]!).set! 46 dispatched[15]!).set! 47 dispatched[17]!
+  return fields
+
+private meta def pairAtReceipt (claim proof : Expr) : Expr :=
+  let p := mkSort .zero
+  let id := mkLambda `P .default p (.bvar 0)
+  mkAppN (mkConst ``PSigma.mk [.ofNat 1,.zero]) #[p,id,claim,proof]
+
+/-- Package the conclusion before substituting the physical directory.
+Its two projections therefore share the very same dispatch. -/
+private meta def abstractGuard : MetaM Expr := do
+  let guard ← mkConstWithLevelParams ``ChosenReader.GuardedPreparedColumn
+  forallBoundedTelescope (← inferType guard) (some 48) fun fields _ => do
+    let ty := mkAppN guard fields
+    withLocalDeclD `checked ty fun checked => do
+      forallBoundedTelescope ty (some 12) (whnfType := true) fun xs result => do
+        unless xs.size == 12 do throwError "missing guarded row arguments"
+        let pair := pairAtReceipt result (mkAppN checked xs)
+        mkLambdaFVars ((fields.push checked) ++ xs) pair
 
 /-- Build the actual original guarded packet from the real registered operation of this native continuation. -/
-private meta def registeredPacket : MetaM (Expr × Expr) := do
+private meta def packageRegisteredNativeReturn : MetaM Expr := do
+  let applyGuard ← abstractGuard
   let hName := ``SignedCalendarAt.frozenSubstantiatedAtRegisteredSources
   let info ← getConstInfo hName
   forallBoundedTelescope info.type (some 60) (whnfType:=true) fun inputs remaining => do
@@ -1126,11 +1196,10 @@ private meta def registeredPacket : MetaM (Expr × Expr) := do
     let original := mkAppN (← mkConstWithLevelParams hName) inputs
     let some witness ← whnfUntil remaining ``Exists | throwError "missing registered completion"
     let actual ← originalInputs witness
-    unless actual.size==9 do throwError "missing original guarded data"
+    let (actual, privateFamily) ← registeredDispatch actual inputs
+    unless actual.size == 9 do throwError "missing original guarded data"
     for i in [:3] do
       unless ← isDefEq actual[2+i]! inputs[55+i]! do throwError "mismatched original candidate coordinates"
-    let some pair ← whnfUntil (← inferType inputs[57]!) ``Prod | throwError "the original private assignment is not a pair"
-    let privateFamily ← mkLambdaFVars #[inputs[56]!] pair.getAppArgs[1]!
     let feasibility := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenDeployedFeasiblePost) (source.extract 0 49)
     forallBoundedTelescope (← inferType feasibility) (some 1) (whnfType:=true) fun rates _ => do
       let feasible := mkAppN feasibility rates
@@ -1140,29 +1209,32 @@ private meta def registeredPacket : MetaM (Expr × Expr) := do
       unless ← isDefEq expected (← inferType feasible) do throwError "original post and guarded dimensions disagree"
       let shape ← sizes.mapM instantiateMVars
       unless shape.size==13 && shape.all (!·.hasMVar) do throwError "unresolved native guarded geometry"
-      let g := mkAppN gStart ((shape.push feasible) ++ source.extract 50 54 ++ #[privateFamily])
+      let prepared := mkAppN gStart ((shape.push feasible) ++ source.extract 50 54)
+      let guardFields ← guardAtDispatch prepared actual[0]!
       let k := mkAppN (← mkConstWithLevelParams ``SignedCalendarAt.frozenKeptOfCandidatePost) (source.extract 0 54)
       forallBoundedTelescope (← inferType k) (some 8) (whnfType:=true) fun costs _ => do
         unless costs.size==8 do throwError "expected the selected seven charge coordinates and post receipt"
         let kept := mkAppN k costs
-        let combined := mkAppN g (actual ++ #[original,kept])
-        let result ← inferType combined
-        let some conclusion ← whnfUntil result ``Exists | throwError "the recorded packet is incomplete"
-        unless conclusion.getAppArgs[0]!.getAppFn.constName? ==
-            witness.getAppArgs[0]!.getAppFn.constName? do throwError "the native completion head changed"
+        let applied := mkAppN applyGuard (guardFields ++ #[prepared, privateFamily] ++ actual ++ #[original, kept])
         let args := inputs ++ rates ++ costs
-        let claim ← mkForallFVars args result
-        let proof ← mkLambdaFVars args combined
-        return ShareCommon.shareCommon' (claim, proof)
+        let packets ← mkLambdaFVars args applied
+        withLetDecl `packets (← inferType packets) packets fun supply => do
+          let record := mkAppN supply args
+          let claim ← mkForallFVars args (mkProj ``PSigma 0 record)
+          let proof ← mkLambdaFVars args (mkProj ``PSigma 1 record)
+          mkLetFVars #[supply] (pairAtReceipt claim proof) (generalizeNondepLet := false)
 
-local elab "registeredNativeReturn%" : term => do
-  let (claim, proof) ← registeredPacket
-  let p := mkSort .zero
-  let id := mkLambda `P BinderInfo.default p (.bvar 0)
-  return mkAppN (mkConst ``PSigma.mk [.ofNat 1,.zero]) #[p,id,claim,proof]
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.recordedNativeGuard
+  let value := ShareCommon.shareCommon' (← packageRegisteredNativeReturn)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete packet witness"
+  let ty := ShareCommon.shareCommon (← inferType value)
+  Lean.Meta.resetCache
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type := ty, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
-set_option Elab.async false in
-noncomputable def recordedNativeGuard : (P : Prop) ×' P := registeredNativeReturn%
 
 /-- The protected registered runs yield a completed packet with the original signed
 column on the same raw pin, history, private assignment and native continuation. -/

@@ -2,28 +2,24 @@ module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0087
-public import OAI.Fused.B0321x1
-public import OAI.Fused.W0043
-public import OAI.Fused.W0081
-public import OAI.Fused.W0049
+public import OAI.Grouped.G032
+public import OAI.Grouped.G047
+public import OAI.Grouped.G053
+public import OAI.Grouped.G048
 public import OAI.Fused.W0078
-public import OAI.Fused.W0071
-public import OAI.Fused.B0365
-public import OAI.Computability.BorderVNP.PackedCompleteRouteSubdivision
-public import OAI.Computability.BorderVNP.PackedCompleteInnerHistory
-public import OAI.Fused.B0107x0
+public import OAI.Grouped.G050
+public import OAI.Grouped.G034
+public import OAI.Grouped.G052
+public import OAI.Compact.P015
 public import OAI.Fused.W0086
-public import OAI.Computability.BorderVNP.DiagonalExternalSewFields
-public import OAI.Fused.B0377x1a
+public import OAI.Grouped.G025
+public import OAI.Grouped.G035
 public import OAI.Fused.W0085
-public import OAI.Fused.W0052a
-public import OAI.Computability.BorderVNP.PackedInheritedHookQuery
-public import OAI.Computability.BorderVNP.PackedInheritedHookCode
-public import OAI.Computability.BorderVNP.PackedFrozenRowCapacity
-public import OAI.Fused.B0315x3
-public import OAI.Fused.W0009
-public import OAI.Computability.BorderVNP.PackedSewnPhysicalOperands
-public import OAI.Fused.B0194x2
+public import OAI.Grouped.G049
+public import OAI.Grouped.G045
+public import OAI.Grouped.G001
+public import OAI.Grouped.G041
+public import OAI.Compact.P031
 
 @[expose] public section
 

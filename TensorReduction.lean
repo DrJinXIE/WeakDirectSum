@@ -269,18 +269,10 @@ end RatioTest
 
 /- ---------- GeoBase ---------- -/
 section
-/-! Coordinates for the sparse array, and the two ordinary matrix cuts. -/
+/-! Coordinates for the sparse array and the two matrix cuts. -/
 namespace Geo
 abbrev Side (t h : ℕ) := Fin t × Fin h
 abbrev Key (t h w : ℕ) := Fin t × Fin h × Fin h × Fin w
-def entry {t h w : ℕ} (i : Key t h w) (a b : Side t h) (c : Fin w) : ℂ :=
-  if i = (a.1,a.2,b.2,c) ∧ a.1=b.1 then 1 else 0
-
-def Covers (t h w r : ℕ) : Prop :=
-  ∃ (E F : Fin r → Side t h → Fin w → ℂ)
-    (P Q : Key t h w → Fin r → Side t h → ℂ),
-    ∀ i a b c, entry i a b c = (∑ l, P i l a * E l b c) + ∑ l, Q i l b * F l a c
-
 abbrev Space (t h w : ℕ) := Key t h w → ℂ
 def expand {t h w : ℕ} (v : Space t h w) (a b : Side t h) (c : Fin w) : ℂ :=
   if a.1 = b.1 then v (a.1,a.2,b.2,c) else 0
@@ -388,9 +380,9 @@ theorem differential {t h w r : ℕ} (s : Space t h w)
         intro c x
         simp only [Pi.smul_apply, RingHom.id_apply, Finset.smul_sum, smul_smul, smul_eq_mul] }
   have ht (x : Space t h w) (j : Key t h w) : T x (s j) = x j := by
-    change Derivation.coeFnAddMonoidHom (∑ i, x i • D i) (s j) = x j
+    change FunLike.coeAddMonoidHom (Derivation ℚ ℂ ℂ) ℂ ℂ (∑ i, x i • D i) (s j) = x j
     rw [map_sum, Finset.sum_apply]
-    simp [Derivation.coeFnAddMonoidHom_apply, Derivation.smul_apply, hD, mul_ite]
+    simp [FunLike.coeAddMonoidHom_apply, hD, mul_ite]
   let L : Space t h w →ₗ[ℂ] (Fin r × Fin w → ℂ) :=
     { toFun := fun x p => T x (z p.1 p.2)
       map_add' := by
@@ -400,7 +392,7 @@ theorem differential {t h w r : ℕ} (s : Space t h w)
       map_smul' := by
         intro c x
         funext p
-        simp [Derivation.smul_apply] }
+        simp }
   refine ⟨LinearMap.ker L, fun l b k => v l b * z l k, fun l a k => u l a * z l k, ?_, ?_⟩
   · have hdim := L.finrank_range_add_finrank_ker
     have hr := Submodule.finrank_le L.range
@@ -424,559 +416,7 @@ theorem differential {t h w r : ℕ} (s : Space t h w)
 
 end Geo
 end
-/- ---------- Twirl ---------- -/
-section
-namespace Geo
 
-open Module
-
-variable {G V : Type} [Group G] [Fintype G] [AddCommGroup V] [Module ℂ V]
-
-section
-
-variable [FiniteDimensional ℂ V]
-
-/-- A bounded integral supermodular score has a greatest maximizer. -/
-lemma peak (f : Submodule ℂ V → ℤ) (b : ℤ) (hb : ∀ U, f U ≤ b)
-    (hs : ∀ U W, f U + f W ≤ f (U ⊔ W) + f (U ⊓ W)) :
-    ∃ U, (∀ W, f W ≤ f U) ∧ (∀ W, f W = f U → W ≤ U) := by
-  obtain ⟨m, ⟨U, hu⟩, hm⟩ := Int.exists_greatest_of_bdd
-    (P := fun z => ∃ U, f U = z)
-    ⟨b, by rintro z ⟨U, rfl⟩; exact hb U⟩ ⟨_, ⊥, rfl⟩
-  have hm' (W) : f W ≤ m := hm _ ⟨W, rfl⟩
-  obtain ⟨n, ⟨W, hw, hn⟩, hmax⟩ := Int.exists_greatest_of_bdd
-    (P := fun z => ∃ W, f W = m ∧ (finrank ℂ W : ℤ) = z)
-    ⟨finrank ℂ V, by
-      rintro _ ⟨W, _, rfl⟩
-      exact_mod_cast W.finrank_le⟩ ⟨_, U, hu, rfl⟩
-  refine ⟨W, fun Z => hw.symm ▸ hm' Z, ?_⟩
-  intro Z hz
-  have he : f (W ⊔ Z) = m := by
-    have h₁ := hs W Z
-    have h₂ := hm' (W ⊓ Z)
-    have h₃ := hm' (W ⊔ Z)
-    omega
-  have he' := hmax _ ⟨W ⊔ Z, he, rfl⟩
-  have hd : finrank ℂ ↥(W ⊔ Z) ≤ finrank ℂ W := by omega
-  exact le_sup_right.trans (le_of_eq (Submodule.eq_of_le_of_finrank_le le_sup_left hd).symm)
-
-lemma inf_super (U W T : Submodule ℂ V) :
-    finrank ℂ ↥(U ⊓ T) + finrank ℂ ↥(W ⊓ T) ≤
-      finrank ℂ ↥((U ⊔ W) ⊓ T) + finrank ℂ ↥((U ⊓ W) ⊓ T) := by
-  rw [← Submodule.finrank_sup_add_finrank_inf_eq]
-  apply Nat.add_le_add
-  · exact Submodule.finrank_mono
-      (sup_le (inf_le_inf_right _ le_sup_left) (inf_le_inf_right _ le_sup_right))
-  · exact Submodule.finrank_mono
-      (le_inf (le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_left))
-        (inf_le_left.trans inf_le_right))
-
-end
-
-section
-
-variable (ρ : G →* (V ≃ₗ[ℂ] V)) (K : Submodule ℂ V)
-
-noncomputable def overlap (U : Submodule ℂ V) : ℕ :=
-  ∑ g, finrank ℂ ↥(U ⊓ K.map (ρ g).toLinearMap)
-
-lemma overlap_super [FiniteDimensional ℂ V] (U W : Submodule ℂ V) :
-    overlap ρ K U + overlap ρ K W ≤ overlap ρ K (U ⊔ W) + overlap ρ K (U ⊓ W) := by
-  unfold overlap
-  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun _ _ => inf_super _ _ _
-
-lemma overlap_move (U : Submodule ℂ V) (g : G) :
-    overlap ρ K (U.map (ρ g).toLinearMap) = overlap ρ K U := by
-  symm
-  unfold overlap
-  refine Fintype.sum_equiv (Equiv.mulLeft g) _ _ ?_
-  intro h
-  change finrank ℂ ↥(U ⊓ K.map (ρ h).toLinearMap) =
-    finrank ℂ ↥(U.map (ρ g).toLinearMap ⊓ K.map (ρ (g * h)).toLinearMap)
-  rw [← (ρ g).finrank_map_eq (U ⊓ K.map (ρ h).toLinearMap),
-    Submodule.map_inf _ (ρ g).injective, ← Submodule.map_comp, map_mul]
-  rfl
-
-end
-
-variable [FiniteDimensional ℂ V] (ρ : G →* (V ≃ₗ[ℂ] V)) (K : Submodule ℂ V)
-
-/-- Intersections have at most the independent average dimension. -/
-lemma overlap_bound
-    (irr : ∀ U : Submodule ℂ V, (∀ g, U.map (ρ g).toLinearMap = U) → U = ⊥ ∨ U = ⊤)
-    (Z : Submodule ℂ V) :
-    finrank ℂ V * overlap ρ K Z ≤ Fintype.card G * finrank ℂ K * finrank ℂ Z := by
-  let N := finrank ℂ V
-  let a := Fintype.card G * finrank ℂ K
-  let f (U : Submodule ℂ V) : ℤ := (N : ℤ) * overlap ρ K U - (a : ℤ) * finrank ℂ U
-  have hb (U : Submodule ℂ V) : f U ≤ (N : ℤ) * a := by
-    have ho : overlap ρ K U ≤ a := by
-      calc
-        _ ≤ ∑ _g : G, finrank ℂ K := by
-          refine Finset.sum_le_sum ?_
-          intro g _
-          exact (Submodule.finrank_mono inf_le_right).trans_eq ((ρ g).finrank_map_eq K)
-        _ = a := by simp [a]
-    exact (sub_le_self _ (by positivity)).trans (by exact_mod_cast Nat.mul_le_mul_left N ho)
-  have hs (U W : Submodule ℂ V) : f U + f W ≤ f (U ⊔ W) + f (U ⊓ W) := by
-    have h₁ := Nat.mul_le_mul_left N (overlap_super ρ K U W)
-    have h₂ := congrArg (a * ·) (Submodule.finrank_sup_add_finrank_inf_eq U W)
-    zify at h₁ h₂
-    unfold f
-    linarith only [h₁, h₂]
-  obtain ⟨U, hmax, hgreat⟩ := peak f _ hb hs
-  have hinv (g : G) : U.map (ρ g).toLinearMap = U := by
-    apply Submodule.eq_of_le_of_finrank_eq _ ((ρ g).finrank_map_eq U)
-    apply hgreat
-    unfold f
-    rw [overlap_move, LinearEquiv.finrank_map_eq]
-  have hu : f U = 0 := by
-    rcases irr U hinv with rfl | rfl
-    · have h0 : overlap ρ K ⊥ = 0 := by
-        apply Finset.sum_eq_zero
-        intro g _
-        rw [bot_inf_eq, finrank_bot]
-      simp [f, h0]
-    · have htop : overlap ρ K ⊤ = a := by
-        calc
-          _ = ∑ _g : G, finrank ℂ K := by
-            refine Finset.sum_congr rfl ?_
-            intro g _
-            rw [top_inf_eq, LinearEquiv.finrank_map_eq]
-          _ = a := by simp [a]
-      simp [f, htop, N]
-      ring
-  have hz := (hmax Z).trans_eq hu
-  exact_mod_cast (sub_nonpos.mp hz)
-
-lemma orbit_step
-    (irr : ∀ U : Submodule ℂ V, (∀ g, U.map (ρ g).toLinearMap = U) → U = ⊥ ∨ U = ⊤)
-    (Z : Submodule ℂ V) :
-    ∃ g, finrank ℂ V * (finrank ℂ V - finrank ℂ ↥(Z ⊔ K.map (ρ g).toLinearMap)) ≤
-      (finrank ℂ V - finrank ℂ K) * (finrank ℂ V - finrank ℂ Z) := by
-  have he : ∃ g, finrank ℂ V * finrank ℂ ↥(Z ⊓ K.map (ρ g).toLinearMap) ≤
-      finrank ℂ K * finrank ℂ Z := by
-    by_contra! h
-    have ht : (∑ _ : G, finrank ℂ K * finrank ℂ Z) <
-        ∑ g : G, finrank ℂ V * finrank ℂ ↥(Z ⊓ K.map (ρ g).toLinearMap) :=
-      Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun g _ => h g)
-    rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, ← mul_assoc, ← Finset.mul_sum] at ht
-    exact (overlap_bound ρ K irr Z).not_gt ht
-  obtain ⟨g, hg⟩ := he
-  refine ⟨g, ?_⟩
-  have h := Submodule.finrank_sup_add_finrank_inf_eq Z (K.map (ρ g).toLinearMap)
-  rw [LinearEquiv.finrank_map_eq] at h
-  have ha := (Z ⊔ K.map (ρ g).toLinearMap : Submodule ℂ V).finrank_le
-  have hb := K.finrank_le
-  have hc := Z.finrank_le
-  have hp := congrArg (finrank ℂ V * ·) h
-  zify [ha, hb, hc] at hg hp ⊢
-  linarith only [hg, hp]
-
-/-- At most m translates suffice to reduce codimension geometrically. -/
-theorem twirl
-    (irr : ∀ U : Submodule ℂ V, (∀ g, U.map (ρ g).toLinearMap = U) → U = ⊥ ∨ U = ⊤)
-    (K : Submodule ℂ V) (m : ℕ) :
-    ∃ s : Finset G, s.card ≤ m ∧
-      finrank ℂ V ^ m * (finrank ℂ V - finrank ℂ ↥(⨆ g ∈ s, K.map (ρ g).toLinearMap)) ≤
-        (finrank ℂ V - finrank ℂ K) ^ m * finrank ℂ V := by
-  classical
-  induction m with
-  | zero => exact ⟨∅, by simp, by simp⟩
-  | succ m ih =>
-    obtain ⟨s, hs, h⟩ := ih
-    let Z : Submodule ℂ V := ⨆ g ∈ s, K.map (ρ g).toLinearMap
-    obtain ⟨g, hg⟩ := orbit_step ρ K irr Z
-    refine ⟨insert g s, (Finset.card_insert_le _ _).trans (Nat.succ_le_succ hs), ?_⟩
-    rw [Finset.iSup_insert, sup_comm, pow_succ, mul_assoc]
-    exact (Nat.mul_le_mul_left _ hg).trans (by
-      rw [mul_left_comm, pow_succ', mul_assoc]
-      exact Nat.mul_le_mul_left _ h)
-
-end Geo
-end
-
-/- ---------- Saturation ---------- -/
-section
-/-!
-A polynomial initial dimension is exhausted by repeated multiplicative contraction.
--/
-
-namespace Geo
-
-open Real
-
-lemma growth_bound (x : ℝ) (hx : 100000000 ≤ x) :
-    x ^ 121 < Real.exp x := by
-  have hx₀ : 0 < x := by linarith
-  have hs : 10000 ≤ Real.sqrt x :=
-    (Real.le_sqrt (by norm_num) hx₀.le).mpr (by norm_num; exact hx)
-  have hl := Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hx₀)
-  rw [Real.log_sqrt hx₀.le] at hl
-  apply (Real.log_lt_iff_lt_exp (pow_pos hx₀ 121)).mp
-  rw [Real.log_pow]
-  norm_num
-  nlinarith [Real.sq_sqrt hx₀.le]
-
-lemma saturate (k M d rest : ℕ) (hk : 100000000 ≤ k) (hM : M = k^121)
-    (hd : M < k*d) (hle : d ≤ M)
-    (hit : M ^ (k*k) * rest ≤ (M - d)^(k*k) * M) : rest = 0 := by
-  have hk₀ : 0 < k := by omega
-  have hm₀ : 0 < M := hM.symm ▸ pow_pos hk₀ 121
-  have kp : 0 < (k : ℝ) := by exact_mod_cast hk₀
-  have mp : 0 < (M : ℝ) := by exact_mod_cast hm₀
-  have hp : (M : ℝ) < Real.exp k := by
-    rw [hM, Nat.cast_pow]
-    exact growth_bound k (by exact_mod_cast hk)
-  have hm : (d : ℝ) ≤ M := by exact_mod_cast hle
-  have hd' : (M : ℝ) < k * (d : ℝ) := by exact_mod_cast hd
-  have hc : ((M : ℝ) - d) / M ≤ 1 - (k : ℝ) / (↑(k*k : ℕ) : ℝ) := by
-    rw [Nat.cast_mul, sub_div, div_self mp.ne', div_mul_eq_div_div, div_self kp.ne']
-    apply sub_le_sub_left
-    exact (div_le_div_iff₀ kp mp).mpr (by simpa [mul_comm] using hd'.le)
-  have hbound : (((M : ℝ) - d) / M) ^ (k*k) ≤ Real.exp (-(k : ℝ)) := by
-    apply (pow_le_pow_left₀ (div_nonneg (sub_nonneg.mpr hm) mp.le) hc (k*k)).trans
-    apply Real.one_sub_div_pow_le_exp_neg
-    exact_mod_cast (show k ≤ k*k by nlinarith)
-  have ht : (M : ℝ) ^ (k*k) * rest ≤ ((M : ℝ) - d) ^ (k*k) * M := by
-    rw [← Nat.cast_sub hle]
-    exact_mod_cast hit
-  have hr : (rest : ℝ) < 1 := by
-    calc
-      (rest : ℝ) ≤ (((M : ℝ) - d) / M) ^ (k*k) * M := by
-        rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ (pow_pos mp _), mul_comm]
-        exact ht
-      _ ≤ Real.exp (-(k : ℝ)) * M := mul_le_mul_of_nonneg_right hbound mp.le
-      _ < 1 := by
-        rw [Real.exp_neg, inv_mul_lt_iff₀ (Real.exp_pos _), mul_one]
-        exact hp
-  have : rest < 1 := by exact_mod_cast hr
-  omega
-
-end Geo
-end
-
-/- ---------- GeoSym ---------- -/
-section
-/-! A finite family of product symmetries acting irreducibly on the block parameters. -/
-namespace Geo
-noncomputable section
-
-open scoped Classical
-local instance instPermF (n : ℕ) : Fintype (Equiv.Perm (Fin n)) := Fintype.ofFinite _
-structure Motion (t h w : ℕ) where
-  j : Equiv.Perm (Fin t)
-  x : Equiv.Perm (Fin h)
-  y : Equiv.Perm (Fin h)
-  z : Equiv.Perm (Fin w)
-  sj : Fin t → Bool
-  sx : Fin h → Bool
-  sy : Fin h → Bool
-  sz : Fin w → Bool
-
-instance motionFinite (t h w : ℕ) : Fintype (Motion t h w) :=
-  Fintype.ofInjective
-    (fun g : Motion t h w => ((g.j,g.x,g.y,g.z),(g.sj,g.sx,g.sy,g.sz))) (by
-      rintro ⟨_,_,_,_,_,_,_,_⟩ ⟨_,_,_,_,_,_,_,_⟩ hh
-      simp only [Prod.mk.injEq] at hh
-      obtain ⟨⟨rfl,rfl,rfl,rfl⟩,rfl,rfl,rfl,rfl⟩ := hh
-      rfl)
-
-variable {t h w : ℕ}
-
-def sg (b : Bool) : ℂ := if b then -1 else 1
-@[simp] lemma sg2 (b : Bool) : sg b * sg b = 1 := by cases b <;> simp [sg]
-lemma sg_add (b c : Bool) : sg (b != c) = sg b * sg c := by cases b <;> cases c <;> simp [sg]
-
-namespace Motion
-def act (g : Motion t h w) (v : Space t h w) (i : Key t h w) : ℂ :=
-  sg (g.sj i.1) * sg (g.sx i.2.1) * sg (g.sy i.2.2.1) * sg (g.sz i.2.2.2) *
-    v (g.j i.1, g.x i.2.1, g.y i.2.2.1, g.z i.2.2.2)
-
-def rev (g : Motion t h w) : Motion t h w :=
-  ⟨g.j.symm,g.x.symm,g.y.symm,g.z.symm,g.sj ∘ g.j.symm,g.sx ∘ g.x.symm,
-    g.sy ∘ g.y.symm,g.sz ∘ g.z.symm⟩
-
-def seq (g f : Motion t h w) : Motion t h w :=
-  ⟨g.j.trans f.j,g.x.trans f.x,g.y.trans f.y,g.z.trans f.z,
-   fun i => g.sj i != f.sj (g.j i), fun i => g.sx i != f.sx (g.x i),
-   fun i => g.sy i != f.sy (g.y i), fun i => g.sz i != f.sz (g.z i)⟩
-
-def trivial : Motion t h w :=
-  ⟨1,1,1,1,fun _ => false,fun _ => false,fun _ => false,fun _ => false⟩
-
-lemma seq_act (g f : Motion t h w) (v : Space t h w) : (g.seq f).act v = g.act (f.act v) := by
-  funext i
-  simp only [act, seq, Equiv.trans_apply, sg_add]
-  ring
-
-lemma inv_act (g : Motion t h w) (v : Space t h w) : g.rev.act (g.act v) = v := by
-  rw [← seq_act]
-  funext i
-  simp [seq,rev,act,sg]
-
-def linear (g : Motion t h w) : Space t h w ≃ₗ[ℂ] Space t h w where
-  toFun := g.act
-  invFun := g.rev.act
-  left_inv := g.inv_act
-  right_inv v := by
-    rw [← seq_act]
-    funext i
-    simp [seq,rev,act,sg]
-  map_add' u v := by funext i; simp [act,mul_add]
-  map_smul' c v := by funext i; simp [act]; ring
-
-end Motion
-def symmetries (t h w : ℕ) : Subgroup (Space t h w ≃ₗ[ℂ] Space t h w) where
-  carrier := Set.range Motion.linear
-  one_mem' := by
-    refine ⟨Motion.trivial, ?_⟩
-    apply LinearEquiv.ext
-    intro v
-    change Motion.act _ v = v
-    funext i
-    simp [Motion.trivial, Motion.act, sg]
-  mul_mem' := by
-    rintro _ _ ⟨g,rfl⟩ ⟨f,rfl⟩
-    exact ⟨g.seq f, LinearEquiv.ext (g.seq_act f)⟩
-  inv_mem' := by
-    rintro _ ⟨g,rfl⟩
-    exact ⟨g.rev, LinearEquiv.ext (fun _ => rfl)⟩
-
-instance symFinite (t h w : ℕ) : Fintype (symmetries t h w) :=
-  Fintype.ofSurjective (fun g : Motion t h w => (⟨g.linear,g,rfl⟩ : symmetries t h w))
-    (by rintro ⟨_,g,rfl⟩; exact ⟨g,rfl⟩)
-
-lemma preserve {U : Submodule ℂ (Space t h w)}
-    (hu : ∀ g : symmetries t h w, U.map g.val.toLinearMap = U)
-    (g : Motion t h w) {v : Space t h w} (hv : v ∈ U) : g.act v ∈ U := by
-  have hh := hu ⟨g.linear,g,rfl⟩
-  exact hh.le (show g.act v ∈ U.map g.linear.toLinearMap from ⟨v,hv,rfl⟩)
-
-end
-end Geo
-
-namespace Geo
-noncomputable section
-variable {t h w : ℕ}
-
-def delta (i : Key t h w) : Space t h w := fun q => if q=i then 1 else 0
-
-lemma project {U : Submodule ℂ (Space t h w)}
-    (hu : ∀ g : symmetries t h w, U.map g.val.toLinearMap = U)
-    (g : Motion t h w) {v : Space t h w} (hv : v ∈ U) :
-    (fun i => (v i + g.act v i)/2) ∈ U := by
-  have hc := U.smul_mem ((2:ℂ)⁻¹) (U.add_mem hv (preserve hu g hv))
-  convert hc using 1
-  funext i
-  simp [div_eq_inv_mul]
-
-lemma extract_delta {U : Submodule ℂ (Space t h w)}
-    (hu : ∀ g : symmetries t h w, U.map g.val.toLinearMap = U)
-    {v : Space t h w} (hv : v ∈ U) (i : Key t h w) (hi : v i ≠ 0) : delta i ∈ U := by
-  rcases i with ⟨j,x,y,z⟩
-  let g₁ : Motion t h w := { Motion.trivial with sj := fun i => decide (i ≠ j) }
-  let g₂ : Motion t h w := { Motion.trivial with sx := fun i => decide (i ≠ x) }
-  let g₃ : Motion t h w := { Motion.trivial with sy := fun i => decide (i ≠ y) }
-  let g₄ : Motion t h w := { Motion.trivial with sz := fun i => decide (i ≠ z) }
-  have hp := project hu g₄ (project hu g₃ (project hu g₂ (project hu g₁ hv)))
-  have hq := U.smul_mem (v (j,x,y,z))⁻¹ hp
-  convert hq using 1
-  funext a
-  rcases a with ⟨j',x',y',z'⟩
-  simp only [Pi.smul_apply,smul_eq_mul,delta,Motion.act,g₁,g₂,g₃,g₄,Motion.trivial,
-    Equiv.Perm.one_apply,sg,decide_eq_true_eq,Bool.false_eq_true,ite_false,Prod.mk.injEq]
-  by_cases hj : j'=j
-  · subst j'
-    by_cases hx : x'=x
-    · subst x'
-      by_cases hy : y'=y
-      · subst y'
-        by_cases hz : z'=z
-        · subst z'
-          simp
-          field_simp
-        · simp [hz]
-      · simp [hy]
-    · simp [hx]
-  · simp [hj]
-
-lemma irreducible (U : Submodule ℂ (Space t h w))
-    (hu : ∀ g : symmetries t h w, U.map g.val.toLinearMap = U) :
-    U = ⊥ ∨ U = ⊤ := by
-  classical
-  by_cases h0 : U = ⊥
-  · exact Or.inl h0
-  right
-  obtain ⟨v,hv,hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
-  obtain ⟨i,hi⟩ := Function.ne_iff.mp hv0
-  have he := extract_delta hu hv i hi
-  have hb : ∀ a : Key t h w, delta a ∈ U := by
-    rintro ⟨j,x,y,z⟩
-    rcases i with ⟨p,q,r,s⟩
-    let g : Motion t h w := { Motion.trivial with j := Equiv.swap j p, x := Equiv.swap x q, y := Equiv.swap y r, z := Equiv.swap z s }
-    have hg := preserve hu g he
-    apply extract_delta hu hg
-    simp [g,Motion.act,Motion.trivial,delta,sg]
-  apply top_unique
-  intro v _
-  have hv' : v = ∑ i, v i • delta i := by
-    funext j
-    simp [Finset.sum_apply,delta]
-  rw [hv']
-  exact Submodule.sum_mem U (fun i _ => U.smul_mem _ (hb i))
-
-end
-end Geo
-
-namespace Geo
-noncomputable section
-variable {t h w r : ℕ}
-
-def captureSpace (E F : Fin r → Side t h → Fin w → ℂ) : Submodule ℂ (Space t h w) where
-  carrier := {v | Captured E F v}
-  zero_mem' := by
-    refine ⟨0,0,?_⟩
-    intro a b c
-    simp [expand]
-  add_mem' := by
-    rintro u v ⟨p,q,hp⟩ ⟨s,d,hs⟩
-    refine ⟨p+s,q+d,?_⟩
-    intro a b c
-    have he : expand (u+v) a b c = expand u a b c + expand v a b c := by
-      by_cases hh : a.1=b.1 <;> simp [expand,hh]
-    rw [he,hp,hs]
-    simp only [Pi.add_apply,add_mul,Finset.sum_add_distrib]
-    ring
-  smul_mem' := by
-    rintro k u ⟨p,q,hp⟩
-    refine ⟨k • p,k • q,?_⟩
-    intro a b c
-    have he : expand (k • u) a b c = k * expand u a b c := by
-      by_cases hh : a.1=b.1 <;> simp [expand,hh]
-    rw [he,hp]
-    simp only [Pi.smul_apply,smul_eq_mul,mul_add,Finset.mul_sum,mul_assoc]
-
-namespace Motion
-def Eimage (g : Motion t h w) (E : Fin r → Side t h → Fin w → ℂ)
-    (l : Fin r) (b : Side t h) (c : Fin w) :=
-  sg (g.sy b.2)*sg (g.sz c) * E l (g.j b.1,g.y b.2) (g.z c)
-
-def Fimage (g : Motion t h w) (F : Fin r → Side t h → Fin w → ℂ)
-    (l : Fin r) (a : Side t h) (c : Fin w) :=
-  sg (g.sj a.1)*sg (g.sx a.2)*sg (g.sz c) * F l (g.j a.1,g.x a.2) (g.z c)
-
-lemma move {E F : Fin r → Side t h → Fin w → ℂ}
-    (g : Motion t h w) {v : Space t h w} (hv : Captured E F v) :
-    Captured (g.Eimage E) (g.Fimage F) (g.act v) := by
-  obtain ⟨p,q,h⟩ := hv
-  refine ⟨fun l a => sg (g.sj a.1)*sg (g.sx a.2)*p l (g.j a.1,g.x a.2),
-    fun l b => sg (g.sy b.2) * q l (g.j b.1,g.y b.2),?_⟩
-  intro a b c
-  have he : expand (g.act v) a b c =
-      (sg (g.sj a.1)*sg (g.sx a.2)*sg (g.sy b.2)*sg (g.sz c)) *
-      expand v (g.j a.1,g.x a.2) (g.j b.1,g.y b.2) (g.z c) := by
-    by_cases hh : a.1=b.1 <;> simp [expand,act,hh]
-  rw [he,h,mul_add,Finset.mul_sum,Finset.mul_sum]
-  congr 1
-  · apply Finset.sum_congr rfl; intros; unfold Eimage; ring
-  · apply Finset.sum_congr rfl; intros; unfold Fimage; ring
-
-end Motion
-
-/- Stack all translated two-cut representations into one. -/
-lemma stack {G : Type} [Fintype G]
-    (E F : G → Fin r → Side t h → Fin w → ℂ)
-    (e : Fin (Fintype.card G * r) ≃ (G × Fin r))
-    (g : G) {v : Space t h w} (hv : Captured (E g) (F g) v) :
-    Captured (fun l => E (e l).1 (e l).2) (fun l => F (e l).1 (e l).2) v := by
-  classical
-  obtain ⟨p,q,h⟩ := hv
-  refine ⟨fun l a => if (e l).1 = g then p (e l).2 a else 0,
-    fun l b => if (e l).1 = g then q (e l).2 b else 0,?_⟩
-  intro a b c
-  rw [h, ← Equiv.sum_comp e.symm (fun l => (if (e l).1 = g then p (e l).2 a else 0) *
-    E (e l).1 (e l).2 b c), ← Equiv.sum_comp e.symm (fun l =>
-    (if (e l).1 = g then q (e l).2 b else 0) * F (e l).1 (e l).2 a c)]
-  simp only [Fintype.sum_prod_type, Equiv.apply_symm_apply]
-  congr 1 <;> symm <;> rw [Finset.sum_comm] <;> simp [ite_mul]
-
-end
-end Geo
-end
-
-/- ---------- GeoMerge ---------- -/
-section
-namespace Geo
-
-noncomputable section
-open Module OMA.S_mo_444412
-variable {t h w r : ℕ}
-
-lemma merge (K : Submodule ℂ (Space t h w))
-    (E F : Fin r → Side t h → Fin w → ℂ)
-    (hc : ∀ v ∈ K, Captured E F v) (s : Finset (symmetries t h w))
-    (hs : (⨆ g ∈ s, K.map g.val.toLinearMap) = ⊤) : Covers t h w (s.card*r) := by
-  classical
-  have hrep : ∀ g : s, ∃ f : Motion t h w, f.linear = g.val.val :=
-    fun g => g.val.property
-  choose m hm using hrep
-  let e : Fin (Fintype.card s * r) ≃ (s × Fin r) :=
-    Fintype.equivOfCardEq (by simp)
-  let E' := fun (l : Fin (Fintype.card s * r)) => (m (e l).1).Eimage E (e l).2
-  let F' := fun (l : Fin (Fintype.card s * r)) => (m (e l).1).Fimage F (e l).2
-  have ht : (⊤ : Submodule ℂ (Space t h w)) ≤ captureSpace E' F' := by
-    rw [← hs]
-    refine iSup_le fun g => iSup_le fun hg => ?_
-    rintro _ ⟨v,hv,rfl⟩
-    let i : s := ⟨g,hg⟩
-    have he : (m i).linear = g.val := hm i
-    rw [← he]
-    exact stack (fun i => (m i).Eimage E) (fun i => (m i).Fimage F) e i
-      ((m i).move (hc v hv))
-  have ha : ∀ i : Key t h w, Captured E' F' (delta i) :=
-    fun i => ht (Submodule.mem_top)
-  unfold Captured at ha
-  choose P Q hPQ using ha
-  rw [← Fintype.card_coe]
-  refine ⟨E',F',P,Q,?_⟩
-  intro i a b c
-  rw [← hPQ]
-  by_cases hh : a.1 = b.1
-  · simp [expand,delta,entry,hh,eq_comm]
-  · simp [expand,entry,hh]
-
-lemma rank_to_cuts (k : ℕ) (hk : 100000000 ≤ k) (hm : t*h*h*w = k^121)
-    (hw : 0 < w) (K : Submodule ℂ (Space t h w))
-    (E F : Fin r → Side t h → Fin w → ℂ)
-    (hd : t*h*h*w ≤ finrank ℂ K + r*w) (hc : ∀ v ∈ K, Captured E F v)
-    (hs : k*r + t*h*h < k*(t*h*h)) :
-    ∃ R : ℕ, R ≤ k*k*(t*h*h) ∧ Covers t h w R := by
-  let M := finrank ℂ (Space t h w)
-  have hM : M = t*h*h*w := by
-    simp only [M, Key, Module.finrank_pi, Fintype.card_prod, Fintype.card_fin]
-    simp only [Nat.mul_assoc]
-  have hlarge : M < k * finrank ℂ K := by
-    have h1 := Nat.mul_lt_mul_of_pos_right hs hw
-    have h2 := Nat.mul_le_mul_left k hd
-    rw [hM]
-    linarith only [h1,h2]
-  obtain ⟨s,hsz,he⟩ := twirl (symmetries t h w).subtype irreducible K (k*k)
-  let W := ⨆ g ∈ s, K.map g.val.toLinearMap
-  have heq : M - finrank ℂ W = 0 :=
-    saturate k M (finrank ℂ K) _ hk (hM.trans hm) hlarge (Submodule.finrank_le K) he
-  have htop : W = ⊤ := Submodule.eq_top_of_finrank_eq
-    (le_antisymm (Submodule.finrank_le W) (Nat.sub_eq_zero_iff_le.mp heq))
-  have hr : r ≤ t*h*h := by
-    by_contra! H
-    have hle := Nat.mul_le_mul_left k H.le
-    omega
-  exact ⟨s.card*r,Nat.mul_le_mul hsz hr,merge K E F hc s htop⟩
-
-end
-end Geo
-end
 namespace Geo
 lemma first_bound {k t m : ℕ} (ht : 0 < t)
     (hb : k*t*t*t ≤ (k*t+t+t)*m) : k*(t*t) ≤ k*m+2*(t*t) := by
@@ -989,7 +429,7 @@ lemma first_bound {k t m : ℕ} (ht : 0 < t)
 
 end Geo
 /-! Index the copies by (j,s) and the columns in the first tensor by (s,x,y).
-This balanced indexing lets us restrict the dual inclusion to a crossing. -/
+This balanced indexing lets us compare the two ranks. -/
 namespace Geo
 open OMA.S_mo_444412 RankAux
 
@@ -1028,59 +468,345 @@ lemma relabel {n g h t b w : ℕ} (hn : g*(h*h)=n) (ht : n*g=t) (hb : g*h=b)
     simp [U,hj]
   · simp
 
-/-- Keep one row and column in every block and sum out the dual block label. -/
-lemma slice_crossing {t h w r : ℕ} (u : Fin h) (cov : Covers t h w r) :
-    Crossing t w r := by
-  obtain ⟨E,F,P,Q,he⟩ := cov
-  refine ⟨fun l b => E l (b,u),fun l a => F l (a,u),
-    fun i l a => ∑ d, P (d,u,u,i) l (a,u), fun i l b => ∑ d, Q (d,u,u,i) l (b,u),?_⟩
+end Geo
+
+
+namespace Geo.Pivot
+open Module
+
+/-- One coordinate row projects onto a subspace of dimension at least the
+average lower bound. The product of the individual images contains a copy of K. -/
+private theorem largeRow {t h w n : ℕ} (ht : 0 < t) (hh : 0 < h)
+    (K : Submodule ℂ (Space t h w)) (hd : t*h*h*n ≤ finrank ℂ K) :
+    ∃ (d : Fin t) (x y : Fin h) (U : Submodule ℂ (Fin w → ℂ)),
+      n ≤ finrank ℂ U ∧ ∀ u ∈ U, ∃ v ∈ K, (fun c => v (d, x, y, c)) = u := by
+  classical
+  let p (a : Fin t × Fin h × Fin h) : K →ₗ[ℂ] (Fin w → ℂ) :=
+    { toFun := fun v c => v.val (a.1, a.2.1, a.2.2, c)
+      map_add' := by intros; rfl
+      map_smul' := by intros; rfl }
+  let L : K →ₗ[ℂ] (∀ a, (p a).range) := LinearMap.pi fun a => (p a).rangeRestrict
+  have hi : Function.Injective L := by
+    intro v z hv
+    apply Subtype.ext
+    funext ⟨d, x, y, c⟩
+    exact congrFun (congrArg Subtype.val (congrFun hv (d, x, y))) c
+  have hex : ∃ a, n ≤ finrank ℂ (p a).range := by
+    by_contra! hb
+    have hf := LinearMap.finrank_le_finrank_of_injective hi
+    rw [Module.finrank_pi_fintype] at hf
+    let a₀ : Fin t × Fin h × Fin h := (⟨0,ht⟩, ⟨0,hh⟩, ⟨0,hh⟩)
+    have hlt : (∑ a, finrank ℂ (p a).range) < ∑ _ : Fin t × Fin h × Fin h, n :=
+      Finset.sum_lt_sum_of_nonempty ⟨a₀, Finset.mem_univ _⟩ (fun a _ => hb a)
+    have hlt' : t*h*h*n < t*h*h*n := by
+      simpa [Nat.mul_assoc] using lt_of_le_of_lt (hd.trans hf) hlt
+    exact (lt_irrefl _ hlt')
+  obtain ⟨⟨d,x,y⟩, ha⟩ := hex
+  refine ⟨d,x,y,(p (d,x,y)).range,ha,?_⟩
+  rintro u ⟨v,hv⟩
+  exact ⟨v.val,v.property,hv⟩
+
+/-- Choose rows in distinct blocks, lifting each row with all earlier rows zero. -/
+theorem selectRows {s t h w n : ℕ} (hn : 0 < n) (ht : 0 < t) (hh : 0 < h) (hw : 0 < w)
+    (K : Submodule ℂ (Space t h w)) (hd : s*(h*h*w) + t*h*h*n ≤ finrank ℂ K) :
+    ∃ (d : Fin s → Fin t) (x y : Fin s → Fin h) (U : Fin s → Submodule ℂ (Fin w → ℂ)),
+      Function.Injective d ∧ (∀ i, n ≤ finrank ℂ (U i)) ∧
+      (∀ i, ∀ u ∈ U i, ∃ v ∈ K, (fun c => v (d i, x i, y i, c)) = u ∧
+        ∀ j, j < i → (fun c => v (d j, x j, y j, c)) = (0 : Fin w → ℂ)) := by
+  classical
+  induction s generalizing K with
+  | zero =>
+    exact ⟨Fin.elim0, Fin.elim0, Fin.elim0, Fin.elim0,
+      fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
+  | succ s ih =>
+    have hcost : 0 < (s + 1)*(h*h*w) :=
+      Nat.mul_pos (Nat.succ_pos s) (Nat.mul_pos (Nat.mul_pos hh hh) hw)
+    have hroom : t*h*h*n < finrank ℂ K := by omega
+    obtain ⟨a,b,c,V,hV,hrow⟩ := largeRow ht hh K hroom.le
+    let L : K →ₗ[ℂ] (Fin h × Fin h × Fin w → ℂ) :=
+      { toFun := fun v q => v.val (a,q.1,q.2.1,q.2.2)
+        map_add' := by intros; rfl
+        map_smul' := by intros; rfl }
+    let K' := L.ker.map K.subtype
+    have hdim : s*(h*h*w) + t*h*h*n ≤ finrank ℂ K' := by
+      dsimp only [K']
+      rw [Submodule.finrank_map_subtype_eq]
+      have he := L.finrank_range_add_finrank_ker
+      have hb : finrank ℂ L.range ≤ h*h*w := by
+        simpa [Nat.mul_assoc] using L.range.finrank_le
+      rw [Nat.succ_mul] at hd
+      omega
+    have hsub (v : Space t h w) (hv : v ∈ K') :
+        v ∈ K ∧ ∀ x y, (fun z => v (a,x,y,z)) = (0 : Fin w → ℂ) := by
+      obtain ⟨z,hz,rfl⟩ := hv
+      refine ⟨z.property,?_⟩
+      intro x y
+      funext i
+      exact congrFun (LinearMap.mem_ker.mp hz) (x,y,i)
+    obtain ⟨d,x,y,U,hdinj,hU,hlift⟩ := ih K' hdim
+    have ha : a ∉ Set.range d := by
+      rintro ⟨i,hi⟩
+      have hbot : U i = ⊥ := by
+        apply eq_bot_iff.mpr
+        intro u hu
+        obtain ⟨v,hv,hvu,_⟩ := hlift i u hu
+        rw [hi] at hvu
+        rw [hvu.symm.trans ((hsub v hv).2 (x i) (y i))]
+        exact Submodule.zero_mem _
+      have := hU i
+      rw [hbot,finrank_bot] at this
+      omega
+    refine ⟨Fin.cons a d, Fin.cons b x, Fin.cons c y, Fin.cons V U,
+      Fin.cons_injective_of_injective ha hdinj, ?_, ?_⟩
+    · intro i
+      cases i using Fin.cases with
+      | zero => rw [Fin.cons_zero]; exact hV
+      | succ i => rw [Fin.cons_succ]; exact hU i
+    · intro i
+      cases i using Fin.cases with
+      | zero =>
+        intro u hu
+        simp only [Fin.cons_zero] at hu ⊢
+        obtain ⟨v,hv,he⟩ := hrow u hu
+        exact ⟨v,hv,he,fun j hj => False.elim (Fin.not_lt_zero j hj)⟩
+      | succ i =>
+        intro u hu
+        simp only [Fin.cons_succ] at hu ⊢
+        obtain ⟨v,hv,he,hprev⟩ := hlift i u hu
+        refine ⟨v,(hsub v hv).1,he,?_⟩
+        intro j hj
+        cases j using Fin.cases with
+        | zero => simpa using (hsub v hv).2 b c
+        | succ j => simpa using hprev j (Fin.succ_lt_succ_iff.mp hj)
+
+end Geo.Pivot
+
+namespace Geo.Pivot
+open Module
+
+/-- A single projection is onto on each of a finite family of sufficiently large subspaces. -/
+theorem commonProjection {s w n : ℕ} (U : Fin s → Submodule ℂ (Fin w → ℂ))
+    (hu : ∀ i, n ≤ finrank ℂ (U i)) :
+    ∃ P : (Fin w → ℂ) →ₗ[ℂ] (Fin n → ℂ), ∀ i, ∀ y : Fin n → ℂ, ∃ u ∈ U i, P u = y := by
+  induction n with
+  | zero =>
+    refine ⟨0, fun i y => ⟨0, (U i).zero_mem, ?_⟩⟩
+    exact Subsingleton.elim _ _
+  | succ n ih =>
+    obtain ⟨P, hp⟩ := ih fun i => (Nat.le_succ n).trans (hu i)
+    -- Each restriction still has a nonzero kernel vector.
+    have hk (i : Fin s) : ∃ v ∈ U i, v ≠ 0 ∧ P v = 0 := by
+      have hn : ¬ Function.Injective (P.domRestrict (U i)) := by
+        intro hinj
+        have hd := LinearMap.finrank_le_finrank_of_injective hinj
+        rw [finrank_pi, Fintype.card_fin] at hd
+        exact (Nat.not_succ_le_self n) ((hu i).trans hd)
+      unfold Function.Injective at hn
+      push Not at hn
+      obtain ⟨x, y, he, hne⟩ := hn
+      refine ⟨x.val - y.val, (U i).sub_mem x.property y.property, sub_ne_zero.mpr ?_, ?_⟩
+      · exact fun h => hne (Subtype.ext h)
+      · rw [map_sub, sub_eq_zero]
+        exact he
+    choose v hmem hne hzero using hk
+    obtain ⟨f, hf⟩ := exists_dual_forall_apply_ne_zero (K := ℂ) v hne
+    let ys : Fin n → (Fin w → ℂ) →ₗ[ℂ] ℂ := fun j => (LinearMap.proj j).comp P
+    let qs : Fin (n+1) → (Fin w → ℂ) →ₗ[ℂ] ℂ := Fin.cons f ys
+    refine ⟨LinearMap.pi qs, ?_⟩
+    intro i y
+    obtain ⟨u, hu', huP⟩ := hp i (fun j => y j.succ)
+    -- Correct the new coordinate without changing any of the previous ones.
+    let c := (y 0 - f u) / f (v i)
+    refine ⟨u + c • v i, (U i).add_mem hu' ((U i).smul_mem c (hmem i)), ?_⟩
+    funext j
+    induction j using Fin.cases with
+    | zero =>
+      simp only [LinearMap.pi_apply, qs, Fin.cons_zero]
+      rw [map_add, map_smul, smul_eq_mul, show c * f (v i) = y 0 - f u from
+        div_mul_cancel₀ _ (hf i)]
+      ring
+    | succ j =>
+      simp only [LinearMap.pi_apply, qs, Fin.cons_succ, ys, LinearMap.comp_apply,
+        LinearMap.proj_apply, map_add, map_smul, huP, hzero, Pi.zero_apply, smul_zero, add_zero]
+
+end Geo.Pivot
+
+namespace Geo.Pivot
+
+open Module
+
+variable {s t h w n r : ℕ}
+
+/-- Correct the projected values in order. Each correction vanishes on every
+earlier row, so it leaves all the previous choices unchanged. -/
+private lemma interpolateRows (K : Submodule ℂ (Space t h w))
+    (d : Fin s → Fin t) (x y : Fin s → Fin h)
+    (P : (Fin w → ℂ) →ₗ[ℂ] (Fin n → ℂ))
+    (hs : ∀ i, ∀ u : Fin n → ℂ, ∃ v ∈ K,
+      P (fun c => v (d i, x i, y i, c)) = u ∧
+      ∀ j, j < i → (fun c => v (d j, x j, y j, c)) = (0 : Fin w → ℂ))
+    (u : Fin n → ℂ) :
+    ∃ v ∈ K, ∀ j, P (fun c => v (d j, x j, y j, c)) = u := by
+  let row (j : Fin s) (v : Space t h w) : Fin w → ℂ := fun c => v (d j, x j, y j, c)
+  have aux (m : ℕ) (hm : m ≤ s) :
+      ∃ v ∈ K, ∀ j : Fin s, j.val < m → P (row j v) = u := by
+    induction m with
+    | zero =>
+      exact ⟨0, K.zero_mem, fun j hj => (Nat.not_lt_zero j.val hj).elim⟩
+    | succ m ih =>
+      let i : Fin s := ⟨m, hm⟩
+      obtain ⟨v, hv, hv'⟩ := ih (Nat.le_of_succ_le hm)
+      obtain ⟨z, hz, hnew, hold⟩ := hs i (u - P (row i v))
+      refine ⟨v + z, K.add_mem hv hz, ?_⟩
+      intro j hj
+      change P (row j v + row j z) = u
+      rw [map_add]
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hlt | heq
+      · have hzero : row j z = 0 := hold j hlt
+        rw [hv' j hlt, hzero, map_zero, add_zero]
+      · have hji : j = i := Fin.ext heq
+        subst j
+        change P (row i z) = u - P (row i v) at hnew
+        rw [hnew, add_comm, sub_add_cancel]
+  obtain ⟨v, hv, h⟩ := aux s (le_refl s)
+  exact ⟨v, hv, fun j => h j j.isLt⟩
+
+/-- A common projection on triangular pivots produces a crossing on the
+selected blocks without increasing the number of terms in either cut. -/
+theorem projectedCrossing (K : Submodule ℂ (Space t h w))
+    (E F : Fin r → Side t h → Fin w → ℂ) (hc : ∀ v ∈ K, Captured E F v)
+    (d : Fin s → Fin t) (x y : Fin s → Fin h) (hd : Function.Injective d)
+    (P : (Fin w → ℂ) →ₗ[ℂ] (Fin n → ℂ))
+    (hs : ∀ i, ∀ u : Fin n → ℂ, ∃ v ∈ K,
+      P (fun c => v (d i, x i, y i, c)) = u ∧
+      ∀ j, j < i → (fun c => v (d j, x j, y j, c)) = (0 : Fin w → ℂ)) :
+    Crossing s n r := by
+  classical
+  let e (i c : Fin n) : ℂ := if i = c then 1 else 0
+  choose v hv hrow using fun i => interpolateRows K d x y P hs (e i)
+  have caps : ∀ i, Captured E F (v i) := fun i => hc _ (hv i)
+  unfold Captured at caps
+  choose p q hcuts using caps
+  refine ⟨fun l b => P (E l (d b, y b)), fun l a => P (F l (d a, x a)),
+    fun i l a => p i l (d a, x a), fun i l b => q i l (d b, y b), ?_⟩
   intro i a b c
-  have eq := congrArg (fun f : Fin t → ℂ => ∑ d, f d)
-    (funext (fun d => he (d,u,u,i) (a,u) (b,u) c))
-  rw [Finset.sum_add_distrib] at eq
-  simp only [Finset.sum_mul]
-  conv_rhs =>
-    lhs; rw [Finset.sum_comm]
-  conv_rhs => rhs; rw [Finset.sum_comm]
-  rw [← eq, Finset.sum_eq_single a]
-  · simp [entry]
-  · intro d _ hn
-    simp [entry,hn]
-  · simp
+  have hvec (A B : Side t h) :
+      (fun k => expand (v i) A B k) =
+        (∑ l, p i l A • E l B) + ∑ l, q i l B • F l A := by
+    funext k
+    simpa only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hcuts i A B k
+  have hval := congrArg (fun f : Fin w → ℂ => P f c) (hvec (d a, x a) (d b, y b))
+  simp only [map_add, map_sum, map_smul, Pi.add_apply, Finset.sum_apply,
+    Pi.smul_apply, smul_eq_mul] at hval
+  rw [← hval]
+  by_cases hab : a = b
+  · subst b
+    simp only [expand, ite_true, and_true]
+    rw [hrow]
+  · have hne : d a ≠ d b := fun heq => hab (hd heq)
+    simp [expand, hab, hne]
+    change 0 = P 0 c
+    simp
 
-lemma crossing_pos {t w r : ℕ} (ht : 0 < t) (hw : 0 < w)
-    (H : Crossing t w r) : 0 < r := by
-  by_contra! hz
-  have : r = 0 := by omega
-  subst r
+end Geo.Pivot
+
+/-
+Jin Xie (@DrJinXIE), 2026. Developed with OpenAI Codex. Apache-2.0.
+The reduction below uses a linear threshold with an unbounded coefficient.
+The geometric obstruction is an explicit hypothesis.
+-/
+
+namespace Geo.Pivot
+open Module OMA.S_mo_444412 RankAux
+noncomputable section
+variable {t h w r : ℕ}
+
+/-- Padding either sum by zero makes it enough to rule out a single length. -/
+theorem pad {b : ℕ} (hr : r ≤ b) (H : Crossing t w r) : Crossing t w b := by
+  obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le hr
   obtain ⟨E,F,P,Q,he⟩ := H
-  have h0 := he ⟨0,hw⟩ ⟨0,ht⟩ ⟨0,ht⟩ ⟨0,hw⟩
-  simp at h0
+  let extend (f : Fin r → Fin t → Fin w → ℂ) : Fin (r+l) → Fin t → Fin w → ℂ :=
+    Fin.addCases f (fun _ => 0)
+  let ext (p : Fin w → Fin r → Fin t → ℂ) (i : Fin w) : Fin (r+l) → Fin t → ℂ :=
+    Fin.addCases (p i) (fun _ => 0)
+  refine ⟨extend E,extend F,ext P,ext Q,?_⟩
+  intro i a b c
+  rw [he]
+  simp [Fin.sum_univ_add, extend, ext]
 
-lemma overhead (k : ℕ) (hk : 1 ≤ k) :
-    k * (k*k^41*k^39 + k^41*k^39 + 2*k^41*k^40) ≤ 4*(k^41*k^41) := by
-  have hl : k^81 ≤ k^82 := Nat.pow_le_pow_right hk (by decide)
-  have h₁ : k*(k*k^41*k^39) = k^82 := by ring
-  have h₂ : k*(k^41*k^39) = k^81 := by ring
-  have h₃ : k*(2*k^41*k^40) = 2*k^82 := by ring
-  rw [Nat.mul_add,Nat.mul_add,h₁,h₂,h₃,show k^41*k^41=k^82 by ring]
+/-- It is enough that the crossing length divided by the larger side be unbounded. -/
+def Unbounded : Prop :=
+  ∀ C : ℕ, ∃ n : ℕ, 0 < n ∧ ¬ Crossing (n*n) n (C*(n*n))
+
+/-- Restricting the two small labels preserves the same number of products. -/
+theorem width_le {a : ℕ} (ha : a ≤ w) (H : Crossing t w r) : Crossing t a r := by
+  obtain ⟨E,F,P,Q,he⟩ := H
+  refine ⟨fun l b c => E l b (Fin.castLE ha c), fun l b c => F l b (Fin.castLE ha c),
+    fun i => P (Fin.castLE ha i), fun i => Q (Fin.castLE ha i), ?_⟩
+  intro i b d c
+  simpa using he (Fin.castLE ha i) b d (Fin.castLE ha c)
+
+/-- The verified polynomial lower bound supplies this sufficient condition. -/
+theorem of_bound (H : CrossingBound) : Unbounded := by
+  intro C
+  obtain ⟨L,hL⟩ := H
+  let k := max 1 (max L C)
+  have hk : 0 < k := by unfold k; omega
+  have hC : C ≤ k := by unfold k; omega
+  refine ⟨k^40, pow_pos hk _, ?_⟩
+  rw [show k^40*k^40=k^80 by ring]
+  intro hyp
+  have hpad : C*k^80 ≤ k^84 := by
+    calc
+      _ ≤ k*k^80 := Nat.mul_le_mul_right _ hC
+      _ = k^81 := by ring
+      _ ≤ k^84 := Nat.pow_le_pow_right hk (by decide)
+  have hv := pad hpad (width_le (Nat.pow_le_pow_right hk (show 39 ≤ 40 by decide)) hyp)
+  exact (Nat.lt_irrefl _) (hL k (by unfold k; omega) _ (by positivity) hv)
+
+/-- A rank deficit leaves enough directions to select n² independent blocks
+and preserve n simultaneous output coordinates in each selected block. -/
+lemma room {k g n t r D : ℕ} (hk : 0 < k) (hg : g = 2*k*n) (ht : t = (g*k)*(g*k))
+    (hd : t*k*k*g ≤ D+r*g) (hs : k*r+t*k*k < k*(t*k*k)) :
+    (n*n)*(k*k*g) + t*k*k*n ≤ D := by
+  have hgt : n*n*g ≤ t*n := by
+    have hk3 : 1 ≤ k^3 := Nat.one_le_pow _ _ hk
+    have hh := Nat.mul_le_mul_left (2*k*n^3) hk3
+    rw [ht,hg]
+    nlinarith only [hh, Nat.zero_le (2*k^4*n^3)]
+  have h₁ : (n*n)*(k*k*g) ≤ t*k*k*n := by
+    linarith only [Nat.mul_le_mul_right (k*k) hgt]
+  have h₂ : 2*(t*k*k*n) ≤ D := by
+    apply Nat.le_of_mul_le_mul_left _ hk
+    have h₃ := Nat.mul_le_mul_left k hd
+    have h₄ := Nat.mul_le_mul_right g hs.le
+    rw [hg] at h₃ h₄
+    linarith only [h₃,h₄]
   omega
 
-theorem build_pair (lower : CrossingBound) : RatioTest.Witnesses := by
-  obtain ⟨L,hL⟩ := lower
+def Extract : Prop :=
+  ∀ {s t h w n r : ℕ}, 0 < n → 0 < t → 0 < h → 0 < w →
+    ∀ (K : Submodule ℂ (Space t h w))
+      (E F : Fin r → Side t h → Fin w → ℂ),
+      s*(h*h*w)+t*h*h*n ≤ finrank ℂ K →
+      (∀ v ∈ K, Captured E F v) → Crossing s n r
+
+theorem witnesses (ex : Extract) (lower : Unbounded) : RatioTest.Witnesses := by
   intro M
-  let k := max (max L M) 100000000
-  have hk : 100000000 ≤ k := le_max_right _ _
-  have hk₀ : 0 < k := by omega
-  have ht := pow_pos hk₀ 41
-  have he : k^80*k*k=k^41*k^41 := by ring
-  have hm : k^80*k*k*k^39=k^121 := by ring
-  obtain ⟨s,D,hD⟩ := independent_deriv (Key (k^80) k (k^39))
+  let k := M+1
+  have hk₀ : 0 < k := by unfold k; omega
+  have hMk : M ≤ k := by unfold k; omega
+  obtain ⟨n,hn,hcut⟩ := lower (4*k^6)
+  let g := 2*k*n
+  have hg : 0 < g := by positivity
+  have ht : 0 < g*k*k := by positivity
+  have he : ((g*k)*(g*k))*k*k=(g*k*k)*(g*k*k) := by ring
+  obtain ⟨s,D,hD⟩ := independent_deriv (Key (((g*k)*(g*k))) k (g))
   obtain ⟨c,U,α,β,z,I,hy⟩ := relabel
-    (n:=k^41) (g:=k^39) (b:=k^40) (by ring) (by ring) (by ring) s
+    (n:=(g*k*k)) (g:=g) (b:=(g*k)) (by ring) (by ring) (by ring) s
   let Y := Aggregate.Y U U α β z
-  obtain ⟨x,hx⟩ := Rectangle.rectangle (k*k^41) (k^41) (k^41)
-  refine ⟨k,k^41*k^41,_,_,_,_,_,_,Aggregate.X x,Y,by unfold k; omega,
+  obtain ⟨x,hx⟩ := Rectangle.rectangle (k*(g*k*k)) ((g*k*k)) ((g*k*k))
+  refine ⟨k,(g*k*k)*(g*k*k),_,_,_,_,_,_,Aggregate.X x,Y,hMk,
     Nat.mul_pos ht ht,first_bound ht hx,?_,?_⟩
   · obtain ⟨u,v,z',hd⟩ := decomp Y
     obtain ⟨K,E,F,hdim,hcap⟩ :=
@@ -1088,15 +814,53 @@ theorem build_pair (lower : CrossingBound) : RatioTest.Witnesses := by
         (fun p q j => (hy p q j).symm.trans (hd (I p) (I q) j))
     rw [← he]
     by_contra! hs
-    obtain ⟨r,hr,hC⟩ := rank_to_cuts k hk hm (pow_pos hk₀ _) K E F hdim hcap hs
-    have hX := slice_crossing ⟨0,hk₀⟩ hC
-    have hp := crossing_pos (pow_pos hk₀ _) (pow_pos hk₀ _) hX
-    have he' : k*k*(k^80*k*k) = k^84 := by ring
-    exact (hL k (by unfold k; omega) r hp hX).not_ge (hr.trans he'.le)
+    have hj := room (n:=n) hk₀ (show g = 2*k*n from rfl) rfl hdim hs
+    have hX := ex hn (by positivity) hk₀ hg K E F hj hcap
+    apply hcut
+    refine pad ?_ hX
+    have hr : rank Y ≤ (g*k)*(g*k)*k*k := by
+      by_contra! h
+      have hj' := Nat.mul_le_mul_left k h.le
+      omega
+    exact hr.trans (by unfold g; exact le_of_eq (by ring))
   · have hagg := Nat.mul_le_mul_left k (Aggregate.aggregate x U U α β z)
-    rw [show k^41*k^41+k*k^41*k^39+k^41*k^39+2*k^41*k^40 =
-      k^41*k^41 + (k*k^41*k^39+k^41*k^39+2*k^41*k^40) by omega, Nat.mul_add] at hagg
-    exact hagg.trans (Nat.add_le_add_left (overhead k hk₀) _)
+    rw [show (g*k*k)*(g*k*k)+k*(g*k*k)*g+(g*k*k)*g+2*(g*k*k)*(g*k) =
+      (g*k*k)*(g*k*k) + (k*(g*k*k)*g+(g*k*k)*g+2*(g*k*k)*(g*k)) by omega, Nat.mul_add k ((g*k*k)*(g*k*k))] at hagg
+    apply hagg.trans
+    apply Nat.add_le_add_left
+    have hsmall : g^2*k^3 ≤ g^2*k^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hk₀ (by decide))
+    linarith only [hsmall]
+
+end
+end Geo.Pivot
+
+namespace Geo.Pivot
+open OMA.S_mo_444412
+
+/-- Select distinct block indices. The same linear map works on every selected
+row. The triangular lifts then give all diagonal entries of the crossing. -/
+theorem extraction : Extract := by
+  intro s t h w n r hn ht hh hw K E F hd hc
+  obtain ⟨d,x,y,U,hinj,hr,hl⟩ := selectRows hn ht hh hw K hd
+  obtain ⟨P,hP⟩ := commonProjection U hr
+  apply projectedCrossing K E F hc d x y hinj P
+  intro i z
+  obtain ⟨u,hu,he⟩ := hP i z
+  obtain ⟨v,hv,hvu,hpre⟩ := hl i u hu
+  exact ⟨v,hv,by rw [hvu,he],hpre⟩
+
+theorem negative_of_unbounded (lower : Unbounded) :
+    ¬ (∃ ε : ℝ, 0 < ε ∧ ∀ (a₁ b₁ c₁ a₂ b₂ c₂ : ℕ) (T₁ : Tensor3 a₁ b₁ c₁)
+    (T₂ : Tensor3 a₂ b₂ c₂), (1 / 2 + ε) * ((rank T₁ : ℝ) + rank T₂) ≤ rank (dsum T₁ T₂)) :=
+  RatioTest.negative (witnesses extraction lower)
+
+end Geo.Pivot
+
+namespace Geo
+open OMA.S_mo_444412
+
+theorem build_pair (lower : CrossingBound) : RatioTest.Witnesses :=
+  Pivot.witnesses Pivot.extraction (Pivot.of_bound lower)
 
 theorem negative_of_crossing (lower : CrossingBound) :
     ¬ (∃ ε : ℝ, 0 < ε ∧ ∀ (a₁ b₁ c₁ a₂ b₂ c₂ : ℕ) (T₁ : Tensor3 a₁ b₁ c₁)

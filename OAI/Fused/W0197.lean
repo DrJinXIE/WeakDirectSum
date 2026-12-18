@@ -3,7 +3,7 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0160
 public import OAI.Fused.W0184
-public import OAI.Fused.W0151
+public import OAI.Grouped.G067
 public import OAI.Fused.W0087
 
 @[expose] public section

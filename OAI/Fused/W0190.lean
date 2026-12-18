@@ -3,10 +3,10 @@ module
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
 public import OAI.Fused.W0169
 public import OAI.Fused.W0178
-public import OAI.Fused.B0304a
-public import OAI.Fused.W0177
+public import OAI.Grouped.G001
+public import OAI.Grouped.G071
 public import OAI.Fused.W0176
-public import OAI.Fused.W0147
+public import OAI.Grouped.G066
 
 @[expose] public section
 

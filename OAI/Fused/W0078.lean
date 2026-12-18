@@ -1,26 +1,16 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0007
-public import OAI.Computability.BorderVNP.PackedTerminalRoutingCapacity
-public import OAI.Fused.W0024
-public import OAI.Computability.BorderVNP.PackedTerminalProgramRate
+public import OAI.Grouped.G035
+public import OAI.Grouped.G052
+public import OAI.Grouped.G038
 public import OAI.Fused.W0072a
-public import OAI.Fused.W0066
-public import OAI.Fused.W0051
-public import OAI.Fused.W0058
-public import OAI.Computability.BorderVNP.PackedSewnPhysicalOperands
-public import OAI.Computability.BorderVNP.PackedHistorySewnTagModels
-public import OAI.Computability.BorderVNP.PackedFinalCellFields
-public import OAI.Fused.W0065
-public import OAI.Fused.W0034b
-public import OAI.Fused.W0025a
-public import OAI.Fused.W0062
-public import OAI.Fused.W0050
-public import OAI.Fused.W0049
-public import OAI.Computability.BorderVNP.PackedSubdivisionBoxRoster
-public import OAI.Fused.W0071
-public import OAI.Fused.W0056
+public import OAI.Grouped.G051
+public import OAI.Grouped.G049
+public import OAI.Grouped.G050
+public import OAI.Grouped.G047
+public import OAI.Grouped.G045
+public import OAI.Grouped.G048
 
 @[expose] public section
 

@@ -1,29 +1,25 @@
 module
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0050
-public import OAI.Fused.B0346
-public import OAI.Fused.W0009
-public import OAI.Fused.W0112
-public import OAI.Fused.B0256
-public import OAI.Computability.BorderVNP.PackedHistorySewnTagModels
-public import OAI.Fused.W0066
-public import OAI.Fused.W0115
-public import OAI.Fused.W0073
+public import OAI.Grouped.G048
+public import OAI.Grouped.G033
+public import OAI.Grouped.G041
+public import OAI.Grouped.G057
+public import OAI.Grouped.G012
+public import OAI.Grouped.G052
+public import OAI.Grouped.G051
+public import OAI.Grouped.G058
+public import OAI.Grouped.G053
 public import OAI.Fused.W0121
 public import OAI.Fused.W0091
-public import OAI.Fused.W0065
 public import OAI.Fused.W0057
-public import OAI.Fused.W0071
-public import OAI.Fused.W0080
+public import OAI.Grouped.G050
+public import OAI.Compact.P120
 public import OAI.Fused.W0084
-public import OAI.Fused.W0098
-public import OAI.Computability.BorderVNP.PackedHistoryNormalizedGridBirth
-public import OAI.Fused.W0011
-public import OAI.Fused.W0020
-public import OAI.Fused.W0109p1
+public import OAI.Compact.P129
+public import OAI.Grouped.G039
+public import OAI.Compact.P118
 public import OAI.Fused.W0099
-public import OAI.Fused.W0114
 public import OAI.Fused.W0106
 
 @[expose] public section
@@ -76,57 +72,6 @@ local notation "state" q => Subtype.val (ProfileSum.term (packHistory bottom (Ma
 local notation "network" q => Pack.layout (flattenPack T (EnrichedOuter.State.pack (state q)))
 local notation "sewn" q => fieldSewnLayout G axes gridDepth order position count M bottom volume installed q
 local notation "hosts" q => fieldBlockHosts G axes gridDepth order position count M bottom volume installed q
-
-/-- The physical retained sites keep their names, the old cables keep their
-stored IDs, and the new cables occupy exactly their live four-slot ordinals. -/
-noncomputable def fieldSewnRows (hp : (params).Valid) (q : (packHistory bottom M.epoch T).Index) :
-    Rows ⟨(shape T).sites,(shape T).edges+(params).slots⟩ (sewn q) :=
-  ⟨(state q).rows.site,FieldExport.mergedEdges params hp (state q).rows.edge⟩
-
-/-- Read an old local incidence lane by its exact source ordinal after
-sewing. A vacant old grid lane has no source and reads zero. -/
-noncomputable def fieldSewnRead (hp : (params).Valid) (q : (packHistory bottom M.epoch T).Index) (v : (network q).Site) :
-    Fin (incoming (network q) v) → Option (Fin (incoming (sewn q) v)) :=
-  let h := hosts q
-  let room := GridHosts.gridRoom G (show 0 < tiles from Fintype.card_pos)
-  let lane := GridHosts.groupedLane G tiles Fintype.card_pos groups copies count
-  SewnField.sewnRead (network q) lane h.bundle (fun _ : FreeBlock R tiles => block) (freeLane hp.block room)
-    h.groupOwner (h.groupAligned hp.block room) (state q).rows.edge (SelectedSchedule.fieldIncomingPorts S tiles T)
-    (fieldSewnRows G axes gridDepth order position count M bottom volume installed hp q).edge finProdFinEquiv.toEmbedding v
-
-/-- The restored old local word and the actual sewn scalar table use the
-same sources at each site. All slots are interpreted in their true physical
-directories, including loops, unoccupied old lanes and padded intervals. -/
-theorem fieldSewnRead_table (hp : (params).Valid) (q : (packHistory bottom M.epoch T).Index) (v : (network q).Site)
-    (z : ∀ a : Incident (sewn q) v, Fin ((sewn q).width a.val) → Bool)
-    (x : ∀ _ : Attached (sewn q) v, Fin block → Bool) :
-    let rows := fieldSewnRows G axes gridDepth order position count M bottom volume installed hp q
-    let read := fieldSewnRead G axes gridDepth order position count M bottom volume installed hp q v
-    ∃ (oldZ : ∀ a : Incident (network q) v, Fin ((network q).width a.val) → Bool)
-      (oldX : ∀ _ : Attached (network q) v, Fin (copies*block) → Bool),
-      (∀ k, (read k).elim false (inputWords (sewn q) rows.edge finProdFinEquiv.toEmbedding v z x) =
-        inputWords (network q) (state q).rows.edge (SelectedSchedule.fieldIncomingPorts S tiles T) v oldZ oldX k) ∧
-      sewnFieldTable G axes gridDepth order position count M bottom volume installed hp.block q v z x =
-        (flattenPack T (state q).pack).table v oldZ oldX := by
-  let h := hosts q
-  let room := GridHosts.gridRoom G (show 0 < tiles from Fintype.card_pos)
-  let lane := GridHosts.groupedLane G tiles Fintype.card_pos groups copies count
-  let rows := fieldSewnRows G axes gridDepth order position count M bottom volume installed hp q
-  have same := SewnField.sewnRead_table (network q) lane h.bundle (fun _ : FreeBlock R tiles => block)
-    (freeLane hp.block room) h.groupOwner (h.groupAligned hp.block room) (state q).rows.edge
-    (SelectedSchedule.fieldIncomingPorts S tiles T) rows.edge finProdFinEquiv.toEmbedding (flattenPack T (state q).pack).table v z x
-  exact ⟨_,_,same⟩
-
-/-- Reinterpreting the finite candidate's real input lanes and partner
-intervals preserves each scalar occurrence bound at its original vertex. -/
-theorem fieldSewn_payloadBound {Owner Param Gadget : Type} [Fintype Owner] [Fintype Param] {exp : ℕ}
-    (q : (packHistory bottom M.epoch T).Index) (hg : 0 < block)
-    (tag : Tracked Owner Param Gadget exp (network q)) (payload : (network q).Site → ℕ)
-    (old : PayloadBound tag.tags payload) :
-    let lane := GridHosts.groupedLane G tiles Fintype.card_pos groups copies count
-    PayloadBound ((hosts q).grouped hg (GridHosts.gridRoom G Fintype.card_pos)
-      (FineView.tracked (network q) lane tag)).tags payload :=
-  fun v _ _ g => old v _ _ g
 
 end Diagonal.ExternalSew
 

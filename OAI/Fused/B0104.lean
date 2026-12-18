@@ -2,14 +2,13 @@ module
 import all Init.Data.Nat.Bitwise.Basic
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.B0080x4
+public import OAI.Compact.P013
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.Nat.Bitwise
-public import OAI.Computability.VPVNP.RAMPrivateLog
-public import OAI.Fused.B0007x4
+public import OAI.Compact.P012
+public import OAI.Compact.P007
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Data.Nat.ModEq
-public import OAI.Computability.VPVNP.RAMProgram
 public import Mathlib.Tactic.Ring
 
 @[expose] public section

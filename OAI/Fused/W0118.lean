@@ -3,21 +3,20 @@ import all OAI.Fused.W0106
 import all OAI.Fused.B0376x0
 -- Adapted from OpenAI/math for Lean 4.36. See NOTICE and audit/.
 -- Local amalgamation of OpenAI/math sources. Original notices follow.
-public import OAI.Fused.W0093
-public import OAI.Fused.W0101
+public import OAI.Grouped.G058
+public import OAI.Compact.P129
 public import OAI.Fused.W0106
-public import OAI.Fused.B0345
+public import OAI.Grouped.G026
 public import OAI.Fused.W0094
-public import OAI.Fused.W0097
-public import OAI.Fused.W0043
-public import OAI.Fused.B0346
-public import OAI.Fused.W0081
-public import OAI.Fused.W0080
-public import OAI.Fused.W0063
-public import OAI.Fused.W0107
-public import OAI.Fused.W0095
-public import OAI.Fused.W0047
-public import OAI.Computability.BorderVNP.DiagonalSignedReportEntry
+public import OAI.Grouped.G047
+public import OAI.Grouped.G033
+public import OAI.Grouped.G053
+public import OAI.Compact.P120
+public import OAI.Grouped.G051
+public import OAI.Compact.P132
+public import OAI.Compact.P118
+public import OAI.Grouped.G031
+public import OAI.Grouped.G057
 
 @[expose] public section
 
