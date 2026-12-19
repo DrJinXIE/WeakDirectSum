@@ -71,6 +71,12 @@ Windows. These checks are separate from Palomar's hosted verification.
 The updated proofs abstract the cost of two fixed templates and keep
 dependent report evidence together to reduce repeated type checking.
 
+This revision changes how the planar bound stores dependent programs and
+lookup evidence. The Lean kernel checks the resulting declarations. The
+tensor theorem, its specification, the imported modules and the allowed
+axioms are unchanged from the [previously checked revision](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/50446587313).
+That run covers commit `ad9399c1b66dbc7225d1e375d3b2258ec528aa6f`.
+
 For a short check after the build, put the following in a separate file
 and run `lake env lean Check.lean`. Import only `Solution` in this file.
 The two modules declare the same names in separate environments.

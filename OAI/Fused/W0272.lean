@@ -96,14 +96,21 @@ set_option maxHeartbeats 9000000
 set_option maxRecDepth 24000
 set_option cleanup.letToHave false
 
-local elab "storedPhysicalProgram%" : term => do
-  return ← SignedCalendarAt.checkedOriginalReportProgram
+-- Retain the type together with the dependent program. Checking this
+-- closed pair directly keeps the common report evidence shared.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `storedProgram
+  let value ← instantiateMVars (← SignedCalendarAt.checkedOriginalReportProgram
     ``SignedCalendarAt.siteDataOnStoredReportsAtOriginalInputs
     ``SignedCalendarAt.requestsOnOriginalStoredReports
-    ``SignedCalendarAt.runsOnOriginalStoredReports true
-
-set_option Elab.async false in
-noncomputable def storedProgram : (Result : Type 1) ×' Result := storedPhysicalProgram%
+    ``SignedCalendarAt.runsOnOriginalStoredReports true)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar || type.hasSorry then
+    throwError "incomplete program on the stored reports"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- The original raw reports and one family of funded returns on that pin yield the complete
 native execution. The site, its paid writer and its measured run use those same returns. -/

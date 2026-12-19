@@ -83,3 +83,7 @@ Prepared with OpenAI Codex. Third-party attributions and licenses are retained.
 This revision factors out template costs and shares dependent report
 evidence in the derived OAI modules to reduce proof replay time.
 Prepared with OpenAI Codex. Third-party licenses and attribution are retained.
+
+The changes to lookup evidence and dependent report programs in the OAI
+modules were prepared with OpenAI Codex. Original notices and licenses
+are retained.

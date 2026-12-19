@@ -1303,19 +1303,25 @@ meta def measuredFundedOwner : MetaM Expr := do
           let returned := mkAppN run #[measured,source,mkProj ``Subtype 1 owner]
           mkLambdaFVars (front ++ #[measured,funded]) returned
 
-local elab "measuredFundedOwnerType%" : term => do inferType (← measuredFundedOwner)
+-- Keep the selected owner table in the measured value itself. Its result
+-- type is inferred on that same packet, once.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.measuredOwnedColumn
+  let value ← instantiateMVars (← measuredFundedOwner)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar || type.hasSorry then
+    throwError "incomplete owner table in the measured column"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Continue the measured calendar column with the owner table of the calls on its funded packet."
+
+local elab "measuredFundedOwnerType%" : term => return (← getConstInfo ``SignedCalendarAt.measuredOwnedColumn).type
 
 /-- The operation remaining after the measured calendar takes the real
 owner table from the supplied native packet. -/
 noncomputable abbrev SignedCalendarAt.MeasuredFundedOwnerResult : Type _ := measuredFundedOwnerType%
-
-/-- Continue the measured calendar column with the owner table of the calls
-run on its funded packet. The remaining inputs are the issued private rows
-and their guarded completion. -/
-noncomputable def SignedCalendarAt.measuredOwnedColumn : SignedCalendarAt.MeasuredFundedOwnerResult := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← measuredFundedOwner)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 

@@ -251,7 +251,9 @@ across the lookup, header, and report arguments before registration. -/
 private meta def registerLookup255 (name : Name) (e : Expr) : TermElabM Unit := do
   let value := ShareCommon.shareCommon (← instantiateMVars e)
   if value.hasFVar || value.hasMVar || value.hasSorry then throwError "incomplete lookup {name}"
-  let type := ShareCommon.shareCommon (← inferType value)
+  let type ← instantiateMVars (← inferType value)
+  if type.hasFVar || type.hasMVar || type.hasSorry then throwError "open lookup type {name}"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
   addDecl (forceExpose := true) (.defnDecl {
     name, levelParams := [], type, value,
     hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
@@ -498,10 +500,16 @@ retainEmission255
     have taskImage := onReturnedCalendar% lookup for SignedCalendarAt.frozenLookupReportTaskImage
       at [operands, u]
     have geom := originalIssuedGeometry% published, entered, u, advance, run, alloc, seed, taskImage
-    obtain ⟨fr,_,count,_,cells,cables,_,_,sg⟩ := nativeReturnedReportFrame%
+    -- Keep the returned frame's evidence together. Only four entries
+    -- are needed, so avoid seven nested eliminations of the conjunction.
+    obtain ⟨fr,frData⟩ := nativeReturnedReportFrame%
       (onReturnedCalendar% lookup for SignedCalendarAt.frozenLookupReportFragmentRoom
         at [publication, capacity, opening, operands, histories, delivery, table, records, writer, states,
           substitution, words, route, result, handoff, observed, u, advance, run]) seed alloc
+    let count := frData.2.1
+    let cells := frData.2.2.2.1
+    let cables := frData.2.2.2.2.1
+    let sg := frData.2.2.2.2.2.2.2
     have bounded : fr.layout.count≤(cal.frozenPlannerTask oper.grid qpos position chart reader chargeFit).cube.maxRows :=
       count.le.trans ((Nat.le_add_right ..).trans (issuedField% records (issuedField% input site)))
     have marked := (onReturnedCalendar% lookup for SignedCalendarAt.frozenLookupReturnedSiteMarkers
@@ -836,18 +844,24 @@ private meta def writerForAdmittedInput : MetaM Expr := do
         (← service ``SignedCalendarAt.issuedSourceExteriorOfCandidates) admit data[1]! (← sourceInput physical `fixed)
       mkLambdaFVars (xs++data) proof
 
-local elab "originalWriterSelection%" : term => do inferType (← writerForAdmittedInput)
+-- Infer the statement on the same selected field as the proof. The public
+-- abbreviation below reads the type of the checked theorem.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.publishedWriterOnOriginalSelectionOfCandidates
+  let value ← instantiateMVars (← writerForAdmittedInput)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry ||
+      type.hasFVar || type.hasMVar || type.hasSorry then
+    throwError "incomplete proof on the original selection"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (.thmDecl {name, levelParams := [], type, value})
+  addDocStringCore name "At each restored field of the original accepted declarations, reading the physical publication of the same enrolled frame gives that field's actual native writer and final request on every team."
+
+local elab "originalWriterSelection%" : term =>
+  return (← getConstInfo ``SignedCalendarAt.publishedWriterOnOriginalSelectionOfCandidates).type
 
 /-- The selected physical source of every field in the calendar's original issuing family. -/
 abbrev SignedCalendarAt.OriginalWriterSelection : Prop := originalWriterSelection%
-
-/-- At each restored field of the original accepted declarations, reading the
-physical publication of the same enrolled frame gives that field's actual
-native writer and final request on every team. -/
-theorem SignedCalendarAt.publishedWriterOnOriginalSelectionOfCandidates : SignedCalendarAt.OriginalWriterSelection := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← writerForAdmittedInput)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 
@@ -965,17 +979,24 @@ private meta def chargeOnReturnedSelection : MetaM Expr := do
             (mkApp2 requests f u) (mkApp2 payments f u)
           mkLambdaFVars (inputs ++ #[f,selected,u]) proof
 
-local elab "originalSelectionChargeType%" : term => do inferType (← chargeOnReturnedSelection)
+-- Infer the statement on the same selected field as the proof. The public
+-- abbreviation below reads the type of the checked theorem.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.chargeReportAtOriginalSelection
+  let value ← instantiateMVars (← chargeOnReturnedSelection)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry ||
+      type.hasFVar || type.hasMVar || type.hasSorry then
+    throwError "incomplete proof on the original selection"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (.thmDecl {name, levelParams := [], type, value})
+  addDocStringCore name "The selected candidate's actual argument window and published writer charge its original emitted report at the rate of the operative calendar."
+
+local elab "originalSelectionChargeType%" : term =>
+  return (← getConstInfo ``SignedCalendarAt.chargeReportAtOriginalSelection).type
 
 /-- The charged native result on the report of each selected original field. -/
 abbrev SignedCalendarAt.OriginalSelectionCharge : Prop := originalSelectionChargeType%
-
-/-- The selected candidate's actual argument window and published writer
-charge its original emitted report at the rate of the operative calendar. -/
-theorem SignedCalendarAt.chargeReportAtOriginalSelection : SignedCalendarAt.OriginalSelectionCharge := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← chargeOnReturnedSelection)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 

@@ -33,7 +33,7 @@ private meta def headerSlot (parameters : Array Expr) : MetaM (Option Nat) :=
 private meta def operatorHeaderSlot (op : Expr) : MetaM (Option Nat) := do
   forallBoundedTelescope (← inferType op) (some 52) (whnfType := true) fun xs _ => headerSlot xs
 
-local elab "runAtOriginalPin%" : term => do
+private meta def makeOriginalProgram273 : TermElabM Expr := do
   let raw ← mkConstWithLevelParams ``SignedCalendarAt.frozenLookupReports
   let exec ← mkConstWithLevelParams ``SignedCalendarAt.executionOnStoredOriginalReports
   let earn ← mkConstWithLevelParams ``SignedCalendarAt.earnedStoreOnOriginalReports
@@ -61,8 +61,18 @@ local elab "runAtOriginalPin%" : term => do
     return mkAppN (mkConst ``PSigma.mk [level.succ,level])
       #[sort,mkLambda `Result .default sort (mkBVar 0),claim,program]
 
-set_option Elab.async false in
-noncomputable def originalProgram_W0273 : (Result : Type 1) ×' Result := runAtOriginalPin%
+-- Preserve sharing between the dependent program and its claim.
+-- Check the pair at the original universe and result type.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalProgram_W0273
+  let value ← instantiateMVars (← makeOriginalProgram273)
+  let type ← instantiateMVars (← elabType (← `((Result : Type 1) ×' Result)))
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar || type.hasSorry then
+    throwError "incomplete program at the original pin"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- The original machine supplies every observation used by the native column at this pin. -/
 noncomputable def SignedCalendarAt.frozenRun : originalProgram_W0273.1 := originalProgram_W0273.2
