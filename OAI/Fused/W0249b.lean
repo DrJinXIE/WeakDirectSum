@@ -223,6 +223,17 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 16000000
 open Lean Meta Elab Term
 
+-- Substitute the leading bindings of the report without unfolding any
+-- constant or normalizing the types of the proof's individual operands.
+private meta partial def closeReportLets249b (e : Expr) (vs : Array Expr := #[]) : Expr :=
+  match e.consumeMData with
+  | .letE _ _ value rest _ =>
+    closeReportLets249b rest (vs.push (value.instantiateRev vs))
+  | .lam n dom rest bi =>
+    let fn := (Lean.mkLambda n bi dom rest).instantiateRev vs
+    Lean.mkLambda n bi fn.bindingDomain! (closeReportLets249b fn.bindingBody!)
+  | body => body.instantiateRev vs
+
 -- Reuse the type of the report family when elaborating the consumer.
 local elab "package249 " src:ident name:ident aliasName:ident doc1:str doc2:str " => " body:term :
     command => Lean.Elab.Command.liftTermElabM do
@@ -233,7 +244,10 @@ local elab "package249 " src:ident name:ident aliasName:ident doc1:str doc2:str 
     let packet := mkAppN (mkConst ``SignedCalendarAt.candidateOnOriginalReports) xs
     let term ← elabTerm body (some (← inferType packet))
     synthesizeSyntheticMVarsNoPostponing
-    mkLambdaFVars xs (← instantiateMVars term)
+    let raw := closeReportLets249b (← instantiateMVars term)
+    let .app ctor proof := raw.consumeMData | throwError "missing the report evidence"
+    let result := mkApp ctor (closeReportLets249b proof)
+    mkLambdaFVars xs (ShareCommon.shareCommon result)
   saveReport249 (ns ++ name.getId) val doc1.getString
   projectReport249 (ns ++ name.getId) (ns ++ aliasName.getId) doc2.getString
 
@@ -250,6 +264,14 @@ package249 SignedCalendarAt.reportedCandidateOnOriginalReports layoutFromOrigina
     atReturnedLayout% (@payments f u) layout⟩
 
 
+-- The geometry and the control words do not depend on the three
+-- witnesses. Read them together before restoring the physical layout.
+private theorem reportedScanFacts {A B : Prop} {C : A → B → Sort _}
+    {D E : ∀ a b, C a b → Prop} {P Q : Prop}
+    (h : ∃ (a : A) (b : B) (c : C a b), D a b c ∧ E a b c ∧ P ∧ Q) : P ∧ Q := by
+  obtain ⟨_, _, _, _, _, rest⟩ := h
+  exact rest
+
 package249 SignedCalendarAt.reportedCandidateOnOriginalReports scanFromOriginalLookup SignedCalendarAt.scanAtOriginalReportedInputs
   "Read the three native scanner facts from the single emitted report."
   "The original lookup yields the reported frame, sparse geometry and all 37 native control words used at the paid addresses." =>
@@ -257,10 +279,10 @@ package249 SignedCalendarAt.reportedCandidateOnOriginalReports scanFromOriginalL
   ⟨_,fun (f : returnedFieldDomain% frames) (u : Fin (b.physical.teamsPred (l+1)+1)) =>
     let same := cal.frozenPlannerTask_eq oper.grid qpos position chart reader chargeFit
     let attained := frames f u
-    let scan := attained.2.choose_spec.choose_spec.choose_spec
+    let scan := reportedScanFacts attained.2
     let header := issuedAtPhysicalNetwork% same (attained.1)
-    let placement := issuedAtPhysicalGeometry% same (scan.2.2.1)
-    let words := issuedControlsAtPhysicalNetwork% same (scan.2.2.2)
+    let placement := issuedAtPhysicalGeometry% same (scan.1)
+    let words := issuedControlsAtPhysicalNetwork% same (scan.2)
     And.intro header (And.intro placement words)⟩
 
 end Diagonal

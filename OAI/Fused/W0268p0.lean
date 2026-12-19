@@ -82,16 +82,46 @@ local elab "typeOfStoredOriginalReports%" coordinates:ident issuer:ident placeme
   let read (s : Ident) := elabTerm s none
   originalStoredFamilyType (← read coordinates) (← read issuer) (← read placement)
 
+-- First check the report at a single field and team. The family
+-- below is a function into this same type at every field and team.
+open Lean Meta Elab Term in
+local elab "defineOriginalStoredFamily " code:term : command => do
+  let ns ← getCurrNamespace
+  Lean.Elab.Command.runTermElabM fun params => do
+    let name := ns ++ `SignedCalendarAt.StoredReportsAtOriginalInputs
+    let siteName := ns ++ `SignedCalendarAt.StoredReportPointOnOriginalInputs
+    let term ← elabTerm code none
+    synthesizeSyntheticMVarsNoPostponing
+    let closed ← mkLambdaFVars params (← instantiateMVars term) (usedOnly := true)
+    let raw ← instantiateMVars closed
+    let ty ← instantiateMVars (← inferType raw)
+    if raw.hasFVar || raw.hasMVar || raw.hasSorry then throwErrorAt code "incomplete stored family"
+    let (point, family) ← forallTelescope ty fun inputs _ => do
+      unless inputs.size == 52 do throwErrorAt code "unexpected stored family arity {inputs.size}"
+      forallBoundedTelescope (raw.beta inputs) (some 2) (whnfType := true) fun pair result => do
+        unless pair.size == 2 do throwError "expected the original field and team"
+        let some _ ← whnfUntil result ``PSigma | throwError "missing the reported source parameters"
+        let point ← mkLambdaFVars (inputs ++ pair) result
+        let target := mkAppN (Lean.mkConst siteName) (inputs ++ pair)
+        return (point, ← mkLambdaFVars inputs (← mkForallFVars pair target))
+    let addChecked (n : Name) (t v : Expr) (doc : String) : TermElabM Unit := do
+      if v.hasFVar || v.hasMVar || v.hasSorry then throwErrorAt code "open stored operation"
+      let (type, value) := ShareCommon.shareCommon' (t, v)
+      addDecl (forceExpose := true) (.defnDecl {
+        name := n, levelParams := [], type, value,
+        hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+      addDocStringCore n doc
+    addChecked siteName (← inferType point) point
+      "The stored report and its source parameters at this original calendar field and team."
+    addChecked name ty family
+      "One family of actual reported calls on the original decoded fields and teams. The certified report carries its declaration, original row data, retained seed, issued native call, owner table, logical reads, and original saved placement. The source parameters of each report stay bundled with that report."
+
 set_option maxRecDepth 24000 in
 set_option maxHeartbeats 24000000 in
 set_option cleanup.letToHave false in
-/-- One family of actual reported calls on the original decoded fields and teams.
-The certified report carries its declaration, original row data, retained seed,
-issued native call, owner table, logical reads, and original saved placement.
-The source parameters of each report stay bundled with that report. -/
-noncomputable def SignedCalendarAt.StoredReportsAtOriginalInputs
+defineOriginalStoredFamily fun
     (values : inputOf_W0268p0 (sourceOnReports)) (h : inputOf_W0268p0 ((sourceOnReports) values))
-    (reports : inputOf_W0268p0 ((sourceOnReports) values h)) : Type _ :=
+    (reports : inputOf_W0268p0 ((sourceOnReports) values h)) =>
   let coordinates := cal.storedReportFactsAtOriginalInputs.{0} oper qpos position chart reader chargeFit
     values h reports
   let issuer := cal.suppliedOnOriginalReports oper qpos position chart reader chargeFit values h reports
@@ -143,14 +173,6 @@ run_cmd liftTermElabM do
   let levels := info.levelParams.map Level.param
   let family := Lean.mkConst familyName levels
   let pointName := `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.StoredReportPointOnOriginalInputs
-  let pointBody ← forallTelescope info.type fun inputs _ => do
-    let full := mkAppN family inputs
-    forallBoundedTelescope full (some 2) (whnfType := true) fun whereAt result => do
-      unless whereAt.size == 2 do throwError "the original stored family must take a field and a team"
-      let some _ ← whnfUntil result ``PSigma | throwError "expected the reported source parameters"
-      mkLambdaFVars (inputs ++ whereAt) result
-  defineStoredOperation pointName info.levelParams (← inferType pointBody) pointBody
-    "The stored report and its source parameters at this original calendar field and team."
   let site := Lean.mkConst pointName levels
   let (choiceType,choiceValue) ← forallTelescope info.type fun inputs _ => do
     let full := mkAppN family inputs

@@ -143,8 +143,19 @@ private meta def compileReport : TermElabM Expr := do
     let binder := mkLambda `p .default (mkSort .zero) (mkBVar 0)
     return mkAppN (Lean.mkConst ``PSigma.mk [.succ .zero,.zero]) #[mkSort .zero,binder,goal,proof]
 
-local elab "registeredMixedReport%" : term => compileReport
-noncomputable def registeredMixedReport : PSigma (fun statement : Prop => statement) := registeredMixedReport%
+-- Keep the evidence and its dependent type in a single declaration so that
+-- repeated occurrences of the report parameters can share the same terms.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `registeredMixedReport
+  let value ← instantiateMVars (← compileReport)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasMVar || value.hasFVar || value.hasSorry || type.hasMVar || type.hasFVar then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "The mixed report records the common physical field and its registered operands."
 end Diagonal.OriginalRegisteredMixed
 
 namespace Diagonal

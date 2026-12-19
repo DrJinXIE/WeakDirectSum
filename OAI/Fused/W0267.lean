@@ -79,14 +79,23 @@ set_option maxRecDepth 18000
 meta def selectObservedCharge := SignedCalendarAt.onEarlierReportedSite
   ``SignedCalendarAt.chargeReportAtOriginalSelection
 
-local elab "observedChargeStatement%" : term => do inferType (← selectObservedCharge)
+-- The statement is exactly the type of the charged operation.
+-- Build it once, together with its proof at the selected field.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.chargeAtEarlierReportedSite
+  let value ← instantiateMVars (← selectObservedCharge)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar then
+    throwError "open site charge"
+  let (type, value) := ShareCommon.shareCommon' (type,value)
+  addDecl (.thmDecl {name, levelParams := [], type, value})
+  addDocStringCore name "Feed the true selected frame and exterior of each returned field to its clock proof."
+
+local elab "observedChargeStatement%" : term =>
+  return (← getConstInfo ``SignedCalendarAt.chargeAtEarlierReportedSite).type
+
 /-- The report operator on the physical field selected from this returned family. -/
 abbrev SignedCalendarAt.ChargeAtEarlierReportedSite : Prop := observedChargeStatement%
-/-- Feed the true selected frame and exterior of each returned field to its clock proof. -/
-theorem SignedCalendarAt.chargeAtEarlierReportedSite : SignedCalendarAt.ChargeAtEarlierReportedSite := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← selectObservedCharge)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 

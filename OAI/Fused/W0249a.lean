@@ -548,6 +548,17 @@ open Lean Meta Elab Term
 set_option maxRecDepth 24000
 set_option maxHeartbeats 22000000
 
+-- Substitute the leading bindings of the report without unfolding any
+-- constant or normalizing the types of the proof's individual operands.
+private meta partial def closeReportLets249a (e : Expr) (vs : Array Expr := #[]) : Expr :=
+  match e.consumeMData with
+  | .letE _ _ value rest _ =>
+    closeReportLets249a rest (vs.push (value.instantiateRev vs))
+  | .lam n dom rest bi =>
+    let fn := (Lean.mkLambda n bi dom rest).instantiateRev vs
+    Lean.mkLambda n bi fn.bindingDomain! (closeReportLets249a fn.bindingBody!)
+  | body => body.instantiateRev vs
+
 -- Elaborate the emission in the very context in which the route was
 -- checked. Reuse those dependent types instead of rebuilding the header.
 local elab "recordOriginalEmission " body:term : command => Lean.Elab.Command.liftTermElabM do
@@ -555,7 +566,10 @@ local elab "recordOriginalEmission " body:term : command => Lean.Elab.Command.li
   let value ← forallBoundedTelescope (← inferType source) (some 52) fun xs _ => do
     let packet ← elabTerm body none
     synthesizeSyntheticMVarsNoPostponing
-    mkLambdaFVars xs (← instantiateMVars packet)
+    let raw := closeReportLets249a (← instantiateMVars packet)
+    let .app ctor proof := raw.consumeMData | throwError "missing the report evidence"
+    let result := mkApp ctor (closeReportLets249a proof)
+    mkLambdaFVars xs (ShareCommon.shareCommon result)
   let name := `OAI.Computability.BorderVNP.Diagonal.emissionOnReports
   saveOriginalFamily name value
   exposeOriginalFamily name `OAI.Computability.BorderVNP.Diagonal.SignedCalendarAt.fundedEmissionOnOriginalReports

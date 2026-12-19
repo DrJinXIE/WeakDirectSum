@@ -87,11 +87,19 @@ private meta def hostSetupOnReports : MetaM Expr :=
         mkLambdaFVars #[f, team] result
     return mkAppN (mkConst ``recordSetup) #[← inferType service, service]
 
-local elab "hostSetupOnReports%" : term => hostSetupOnReports
-
-/-- Each issued field and team has room for the private layout in its reached geometry. Its
-routing header uses the actual startup frame, as required by the host-source reader. -/
-noncomputable def SignedCalendarAt.hostSetupOnOriginalReports := hostSetupOnReports%
+-- Keep the evidence and its dependent type in a single declaration so that
+-- repeated occurrences of the report parameters can share the same terms.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.hostSetupOnOriginalReports
+  let value ← instantiateMVars (← hostSetupOnReports)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasMVar || value.hasFVar || value.hasSorry || type.hasMVar || type.hasFVar then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Each issued field and team has room for the private layout in its reached geometry. Its routing header uses the actual startup frame, as required by the host-source reader."
 
 end Diagonal
 

@@ -310,8 +310,10 @@ private meta def fundingAtSourceMarker : MetaM Expr :=
             withLocalDeclD `reportedMarker next.bindingDomain! fun marked => do
               let observed ← physicalReadOnOriginalReport funded f u actual visit selected words seed allocation marked fit cells e
               mkLambdaFVars #[marked] observed
-          mkLambdaFVars #[funded] result (generalizeNondepLet := false)
-        let original ← mkLambdaFVars #[actual] value (generalizeNondepLet := false)
+          -- Keep the shared operands themselves in the proof. Their inferred
+          -- types are large and need not be checked again as let annotations.
+          return result.replaceFVar funded paid
+        let original := value.replaceFVar actual record
         mkLambdaFVars issued original (generalizeNondepLet := false)
 
 open Lean Elab Command in

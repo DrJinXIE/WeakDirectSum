@@ -319,6 +319,39 @@ open Lean Meta Elab Term in
 local elab "compactIssuedInput% " input:term:max : term =>
   return compactOriginalProjections (← elabTerm input none)
 
+-- Build the dependent pairs over variables. Instantiating the theorem once
+-- avoids copying the full physical input into eleven successive pair types.
+open Lean Meta in
+private meta partial def packStoredPoint (goal remaining : Expr) (n : Nat)
+    (parts : Array (Expr × Expr) := #[]) : MetaM Expr := do
+  if n == 0 then
+    let some _ ← whnfUntil remaining ``Subtype | throwError "missing original funded report"
+    withLocalDeclD `receipt remaining fun receipt => do
+      let mut pair := receipt
+      for (ty, v) in parts.reverse do
+        pair := mkAppN (mkConst ``PSigma.mk ty.getAppFn.constLevels!) (ty.getAppArgs ++ #[v,pair])
+      let result := mkApp2 (mkConst ``Nonempty.intro goal.getAppFn.constLevels!) goal.appArg! pair
+      mkLambdaFVars ((parts.map Prod.snd).push receipt) result
+  else
+    let some ty ← whnfUntil remaining ``PSigma | throwError "missing stored parameter"
+    withLocalDeclD `component ty.getAppArgs[0]! fun x =>
+      packStoredPoint goal (ty.appArg!.beta #[x]) (n-1) (parts.push (ty,x))
+
+open Lean Meta Elab Term Command in
+run_cmd liftTermElabM do
+  let name := `OAI.Computability.BorderVNP.Diagonal.introduceStoredOriginalPoint
+  let point ← mkConstWithLevelParams ``SignedCalendarAt.StoredReportPointOnOriginalInputs
+  let value ← forallBoundedTelescope (← inferType point) (some 54) fun xs _ => do
+    unless xs.size == 54 do throwError "unexpected point parameters"
+    let site := mkAppN point xs
+    let goal ← mkAppM ``Nonempty #[site]
+    mkLambdaFVars xs (← packStoredPoint goal site 11)
+  let value ← instantiateMVars value
+  let type ← instantiateMVars (← inferType value)
+  if value.hasMVar || value.hasFVar || value.hasSorry then throwError "incomplete point constructor"
+  let (type, value) := ShareCommon.shareCommon' (type,value)
+  addDecl (.thmDecl {name, levelParams := [], type, value})
+
 open Lean Meta Elab Term in
 /-- Store the actual issued report as the witness of the stated original site. -/
 local elab "storedPointWitness% " report:ident : term <= expected => do
@@ -326,10 +359,16 @@ local elab "storedPointWitness% " report:ident : term <= expected => do
     | throwError "expected existence of a stored report at this point"
   let site := inhabited.appArg!
   let receipt := (← getLocalDeclFromUserName report.getId).toExpr
-  let recorded ← SignedCalendarAt.packEarnedOriginalReportAt receipt site
-  synthesizeSyntheticMVarsNoPostponing
-  let witness ← instantiateMVars <|
-    mkApp2 (Lean.mkConst ``Nonempty.intro inhabited.getAppFn.constLevels!) site recorded
+  unless site.isAppOfArity ``SignedCalendarAt.StoredReportPointOnOriginalInputs 54 do
+    throwError "expected the original point and its 54 operands"
+  let (reportInputs, finitePort) ← SignedCalendarAt.storedOriginalInputs receipt
+  let names := #[`E, `I, `P, `iP, `bank, `fit, `cells, `emission, `Seed, `seed, `native]
+  let args ← names.mapM fun name => do
+    if name == `iP then return finitePort
+    let some v := reportInputs.find? name | throwError "missing original operand {name}"
+    return v
+  let witness ← instantiateMVars <| mkAppN (mkConst ``introduceStoredOriginalPoint)
+    (site.getAppArgs ++ args ++ #[receipt])
   if witness.hasMVar || witness.hasSorry then throwError "incomplete original stored report"
   return ShareCommon.shareCommon' witness
 
@@ -377,16 +416,34 @@ private meta def withOriginalSectionBinders {α : Type} (inputs : Array Expr) (e
       bound := bound.insert uid input
   withReader (fun ctx : Term.Context => {ctx with sectionFVars := bound}) execute
 
-open Lean Meta Elab Term in
-/-- Substitute the recorded local values in order. The closed proof reuses
-the expressions and no longer carries every inferred intermediate type. -/
-private meta def closeEarnedValues (locals : Array Expr) (result : Expr) : MetaM Expr := do
-  let mut values : Array Expr := #[]
-  for x in locals do
-    let some rhs := (← x.fvarId!.getDecl).value?
-      | throwError "expected a recorded original binding"
-    values := values.push (rhs.replaceFVars (locals.extract 0 values.size) values)
-  return result.replaceFVars locals values
+-- The required conclusion is a proposition. Eliminate the existential
+-- hypotheses directly and keep their witnesses local in the proof.
+open Lean Meta in
+private meta def useStoredWitness (h goal : Expr) (k : Expr → Expr → MetaM Expr) : MetaM Expr := do
+  let some ex ← whnfUntil (← inferType h) ``Exists | throwError "missing recorded witness"
+  let a := ex.getAppArgs[0]!
+  let p := ex.appArg!
+  withLocalDeclD `witness a fun x => withLocalDeclD `evidence (p.beta #[x]) fun hx => do
+    let branch ← mkLambdaFVars #[x,hx] (← k x hx)
+    return mkAppN (mkConst ``Exists.elim ex.getAppFn.constLevels!) #[a,p,goal,h,branch]
+
+open Lean Meta in
+private meta partial def closeEarnedValues (locals : Array Expr) (result goal : Expr)
+    (values : Array Expr := #[]) : MetaM Expr := do
+  let i := values.size
+  if i == locals.size then return result.replaceFVars locals values
+  let d ← locals[i]!.fvarId!.getDecl
+  let name := d.userName.eraseMacroScopes
+  if name == `fit then
+    let names ← (locals.extract (i-1) (i+4)).mapM fun x => do
+      return (← x.fvarId!.getDecl).userName.eraseMacroScopes
+    unless names == #[`issued,`fit,`cellCount,`e,`traced] do throwError "unexpected emission evidence"
+    return ← useStoredWitness (mkProj ``And 1 values.back!) goal fun fit h =>
+      useStoredWitness h goal fun cells h =>
+        useStoredWitness h goal fun em traced =>
+          closeEarnedValues locals result goal (values ++ #[fit,cells,em,traced])
+  let some rhs := d.value? | throwError "expected a recorded original binding"
+  closeEarnedValues locals result goal (values.push (rhs.replaceFVars (locals.extract 0 i) values))
 
 open Lean Meta Elab Term in
 /-- Elaborate the physical data under their original local definitions, then close
@@ -408,8 +465,14 @@ private meta partial def closeOriginalStoredBindings (syntaxTerm : Syntax) (expe
     synthesizeSyntheticMVarsNoPostponing
     let native ← instantiateMVars native
     if native.hasMVar || native.hasSorry then throwErrorAt syntaxTerm "incomplete result after the original bindings"
-    let actual ← closeEarnedValues locals native
-    let fn ← mkLambdaFVars parameters (compactOriginalProjections actual)
+    let actual ← closeEarnedValues locals native expected
+    -- Kernel projections do not carry the full input types as arguments.
+    let reduced ← Core.transform (compactOriginalProjections actual) (post := fun e => do
+      if e.isAppOfArity ``Sigma.fst 3 then return .done (mkProj ``Sigma 0 e.appArg!)
+      if e.isAppOfArity ``Sigma.snd 3 then return .done (mkProj ``Sigma 1 e.appArg!)
+      if e.isAppOfArity ``Subtype.val 3 then return .done (mkProj ``Subtype 0 e.appArg!)
+      return .done e)
+    let fn ← mkLambdaFVars parameters reduced
     if fn.hasFVar || fn.hasMVar || fn.hasSorry then throwErrorAt syntaxTerm "the closed proof retained an input"
     return fn
 
