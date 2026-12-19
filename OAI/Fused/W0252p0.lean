@@ -162,12 +162,21 @@ def publish_W0252p0 {P : Prop} (actual : P) : PSigma (fun p : Prop => p) := ⟨P
 set_option cleanup.letToHave false in
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 18000000 in
-noncomputable def originalCalendarPublication : PSigma (fun p : Prop => p) := by
-  run_tac
-    let native ← calibratedPublication
-    let packaged := mkAppN (← mkConstWithLevelParams ``publish_W0252p0) #[← inferType native,native]
-    (← Lean.Elab.Tactic.getMainGoal).assign packaged
-    Lean.Elab.Tactic.replaceMainGoal []
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalCalendarPublication
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let native ← calibratedPublication
+  let term := mkAppN (← mkConstWithLevelParams ``publish_W0252p0) #[← inferType native,native]
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- At every registered selection of this actual numerical calendar, the original
 header, packet memory and signed pin are published on its recorded physical state. -/

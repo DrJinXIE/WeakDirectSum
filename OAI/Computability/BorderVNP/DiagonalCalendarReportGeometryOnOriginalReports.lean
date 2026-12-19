@@ -21,8 +21,20 @@ set_option cleanup.letToHave false
 local elab "geometryOnOriginalReports%" : term =>
   SignedCalendarAt.geometryOnCandidateFields ``SignedCalendarAt.reportedCandidateOnOriginalReports
 
-noncomputable def originalReportGeometryFields : PSigma (fun claim : Prop => claim) :=
-  ⟨_,geometryOnOriginalReports%⟩
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalReportGeometryFields
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let term ← elabTerm (← `(term| ⟨_,geometryOnOriginalReports%⟩)) (some ty)
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For each originally reported field and team, the native signed reporter
 retains the network's cable rows, its supplied width at every cell, and the

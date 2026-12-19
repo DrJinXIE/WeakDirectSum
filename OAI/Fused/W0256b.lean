@@ -337,7 +337,8 @@ run_cmd liftTermElabM do
   addDecl (.thmDecl {
     name := result
     levelParams := levels
-    type := Lean.mkConst statement (levels.map mkLevelParam)
+    -- Use the same checked marker type directly, sharing subterms with the read.
+    type := target
     value := value
   })
   addDocStringCore result "The funded read at the original returned marker, with its native cell bank and observed cell owners."

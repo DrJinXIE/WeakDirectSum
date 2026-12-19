@@ -50,8 +50,21 @@ local elab "originalReportMarkBounds%" : term => originalReportMarkBounds
 
 def savedMarkBound {P : Prop} (h : P) : PSigma (fun p : Prop => p) := ⟨P,h⟩
 
-noncomputable def markBoundAtOriginalReport : PSigma (fun p : Prop => p) :=
-  savedMarkBound originalReportMarkBounds%
+-- Keep the dependent receipt together. Splitting its nested proof into
+-- separate declarations makes each one check the entire report type again.
+open Lean.Elab.Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `markBoundAtOriginalReport
+  let term ← elabTerm (← `(term| savedMarkBound originalReportMarkBounds%)) none
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete original report"
+  let type ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For every original field and team, the saved equality of its report payload
 bounds each retained mark's parameter by the word capacity and its position

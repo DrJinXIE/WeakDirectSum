@@ -717,33 +717,51 @@ private theorem scoped_nat {a b c d e f g h m n u w : ℕ}
     (hf : f ≤ 10^12*(n+e)) (hg : g ≤ 10^12*(d+f)) (hh : h = g) :
     h ≤ 10^70*(m+n+u+w+1) := by omega
 
-/-- Scoping local flags has affine overhead in the actual scalar and statement
-calls. Both fixed loop bodies are printed once, regardless of flag count. -/
-theorem meter_scopedFlags {n : A → ℕ} {s : A → Stmt} (hn : Procedure ea Nat.bits n)
-    (hs : Statement ea s) (x : A) :
-    (scopedFlags hn hs).meter x ≤ 10^70*(hn.meter x+hs.meter x+(ea x).length+scopedGlue+1) := by
+-- Keep the two template bodies abstract when bounding the cost.  This
+-- avoids evaluating the closed byte strings in the kernel.
+private def templateCost (p q : Stmt) : ℕ :=
+  layoutSize (.lit 0) + (serialized 8 p).length + (serialized 8 q).length + 1
+
+private theorem meter_scoped_aux {n : A → ℕ} {s : A → Stmt} (hn : Procedure ea Nat.bits n)
+    (hs : Statement ea s) (x : A) (p q : Stmt) :
+    (seqStmt (loopStmt (litAddr hn) (constStmt ea p))
+      (seqStmt hs (loopStmt (litAddr hn) (constStmt ea q)))).meter x ≤
+      10^70*(hn.meter x+hs.meter x+(ea x).length+templateCost p q+1) := by
+  unfold templateCost
   let bound := litAddr hn
-  let begin := constStmt ea (.fixed .guess)
-  let finish := constStmt ea (.seq (.fixed (.literal false)) (.seq (.fixed .nand) (.fixed .guard)))
+  let begin := constStmt ea p
+  let finish := constStmt ea q
   let firstLoop := loopStmt bound begin
   let finalLoop := loopStmt bound finish
   let rest := seqStmt hs finalLoop
+  let a := layoutSize (.lit 0)
+  let b := (serialized 8 p).length
+  let c := (serialized 8 q).length
+  let w := a+b+c+1
+  have hab : a+b ≤ w := (Nat.le_add_right (a+b) c).trans (Nat.le_succ _)
+  have ha : a ≤ w := (Nat.le_add_right a b).trans hab
+  have hb : b ≤ w := (Nat.le_add_left b a).trans hab
+  have hc : c ≤ w := (Nat.le_add_left c (a+b)).trans (Nat.le_succ _)
+  have pad {k : ℕ} (m : ℕ) (h : k ≤ w) :
+      m+k+1 ≤ m+w+1 := Nat.add_le_add_right (Nat.add_le_add_left h m) 1
   apply scoped_nat (a := addrMeter bound x) (b := begin.meter x) (c := finish.meter x)
     (d := firstLoop.meter x) (e := finalLoop.meter x) (f := rest.meter x) (g := (seqStmt firstLoop rest).meter x)
-  · apply (meter_litAddr hn x).trans
-    apply Nat.mul_le_mul_left
-    unfold scopedGlue; omega
-  · apply (meter_constStmt ea _ x).trans
-    apply Nat.mul_le_mul_left
-    unfold scopedGlue; omega
-  · apply (meter_constStmt ea _ x).trans
-    apply Nat.mul_le_mul_left
-    unfold scopedGlue; omega
+  · exact (meter_litAddr hn x).trans (Nat.mul_le_mul_left _ (pad _ ha))
+  · exact (meter_constStmt ea p x).trans (Nat.mul_le_mul_left _ (pad _ hb))
+  · exact (meter_constStmt ea q x).trans (Nat.mul_le_mul_left _ (pad _ hc))
   · exact meter_loopStmt ..
   · exact meter_loopStmt ..
   · exact meter_seqStmt ..
   · exact meter_seqStmt ..
   · rfl
+
+/-- Scoping local flags has affine overhead in the actual scalar and statement
+calls. Both fixed loop bodies are printed once, regardless of flag count. -/
+theorem meter_scopedFlags {n : A → ℕ} {s : A → Stmt} (hn : Procedure ea Nat.bits n)
+    (hs : Statement ea s) (x : A) :
+    (scopedFlags hn hs).meter x ≤ 10^70*(hn.meter x+hs.meter x+(ea x).length+scopedGlue+1) := by
+  exact meter_scoped_aux hn hs x (.fixed .guess)
+    (.seq (.fixed (.literal false)) (.seq (.fixed .nand) (.fixed .guard)))
 
 /-- All genuine child invocations of a reported row, measured on their actual
 words. The count and rectangular-scratch routines are charged on one binary
@@ -1052,8 +1070,11 @@ theorem blockPrinter_meter (mode : Pass) : ∃ K : ℕ, ∀ (x : BlockData) (P :
   let tree := fun (b : BlockData) (j : ℕ) (f : Factor) => body mode b.1.1 f
     (index (b.1,j,f) 0) (offset (b.1,j,f) 0) (.index 0)
   let cmds := sequenceMapIdx (f:=tree) (.truth [] []) factorsP row
-  let overhead := 48*I+4^9+4043
-  let hdr := 10^19*(4001+layoutSize (.lit 0))
+  -- Keep the cost components in evaluation order, so the bound follows
+  -- by monotonicity without normalizing the large fixed coefficients.
+  let stage := 48*I+6+4^9+36+1
+  let overhead := 4000+stage
+  let hdr := 10^19*(4000+layoutSize (.lit 0)+1)
   refine ⟨10^20*(hdr+M*overhead+1),?_⟩
   intro x P hP
   let S := (blockDataCode x).length+1
@@ -1123,32 +1144,35 @@ theorem blockPrinter_meter (mode : Pass) : ∃ K : ℕ, ∀ (x : BlockData) (P :
   have dZ : D ≤ Z := Nat.le_mul_of_pos_left _ (Nat.succ_pos N)
   have hx := fields_read x
   have hv : C+((R (x,x.2.2)).length+1)^9+(Procedure.tabSpan R N (x,x.2.2) P)^2+1
-      ≤ (48*I+4^9+43)*D := by
-    simp only [Nat.add_mul] at hC ⊢
-    norm_num at hR ⊢
-    omega
+      ≤ stage*D := by
+    unfold stage
+    rw [Nat.add_mul _ 1, Nat.one_mul, Nat.add_mul _ 36, Nat.add_mul _ (4^9)]
+    exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hC hR) hS2) dpos
   have hsum := Nat.mul_le_mul_left (N+1) hv
-  rw [Nat.mul_left_comm (N+1) (48*I+4^9+43) D] at hsum
-  change _ ≤ (48*I+4^9+43)*Z at hsum
+  rw [Nat.mul_left_comm (N+1) stage D] at hsum
   have hf : factorsP.meter x ≤ 4000*Z := hx.2.trans (Nat.mul_le_mul_left _ (sD.trans dZ))
   have hv' : factorsP.meter x+(N+1)*(C+((R (x,x.2.2)).length+1)^9+(Procedure.tabSpan R N (x,x.2.2) P)^2+1)
-      ≤ overhead*Z := by dsimp [overhead]; simp only [Nat.add_mul] at hsum ⊢; omega
+      ≤ overhead*Z := by
+    unfold overhead
+    rw [Nat.add_mul 4000 stage Z]
+    exact Nat.add_le_add hf hsum
   have hc := seq.trans (Nat.mul_le_mul_left M hv')
-  have hl := meter_litAddr copiesP x
   have cp := hx.1.trans (Nat.mul_le_mul_left 4000 (sD.trans dZ))
   have hhdr : addrMeter (litAddr copiesP) x ≤ hdr*Z := by
     have hsmall := Nat.le_mul_of_pos_right (layoutSize (.lit 0)) (dpos.trans dZ)
-    dsimp [hdr]
-    simp only [Nat.mul_assoc,Nat.add_mul]
-    omega
+    apply (meter_litAddr copiesP x).trans
+    unfold hdr
+    rw [Nat.mul_assoc, Nat.add_mul _ 1, Nat.one_mul, Nat.add_mul 4000]
+    exact Nat.mul_le_mul_left _ (Nat.add_le_add (Nat.add_le_add cp hsmall) (dpos.trans dZ))
   have hloop := meter_loopStmt (litAddr copiesP) cmds x
   change (blockPrinter mode).meter x ≤ 10^20*(addrMeter (litAddr copiesP) x+cmds.meter x+1) at hloop
   apply hloop.trans
   have hb : addrMeter (litAddr copiesP) x+cmds.meter x+1 ≤ (hdr+M*overhead+1)*Z := by
     rw [← Nat.mul_assoc] at hc
-    simp only [Nat.add_mul,Nat.one_mul]; omega
+    rw [Nat.add_mul _ 1, Nat.one_mul, Nat.add_mul hdr]
+    exact Nat.add_le_add (Nat.add_le_add hhdr hc) (dpos.trans dZ)
   calc 10^20*(addrMeter (litAddr copiesP) x+cmds.meter x+1) ≤ 10^20*((hdr+M*overhead+1)*Z) := Nat.mul_le_mul_left _ hb
-       _ = _ := by dsimp [Z,D,N,S]; ring
+       _ = _ := by simp only [Z, D, N, S, Nat.mul_assoc]
 
 end CellSparse.Packet.Emit.Local
 

@@ -79,3 +79,7 @@ Prepared with OpenAI Codex. Upstream licensing and attribution are retained.
 The source layout in audit/line-limits.md splits 15 derived modules at
 existing section boundaries. The former import paths remain available.
 Prepared with OpenAI Codex. Third-party attributions and licenses are retained.
+
+This revision factors out template costs and shares dependent report
+evidence in the derived OAI modules to reduce proof replay time.
+Prepared with OpenAI Codex. Third-party licenses and attribution are retained.

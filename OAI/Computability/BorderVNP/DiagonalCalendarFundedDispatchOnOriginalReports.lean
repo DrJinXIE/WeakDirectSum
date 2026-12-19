@@ -76,18 +76,37 @@ variable {ord : Fin (l+1) × Bool ≃ Fin (2*(l+1))}
 open RoutingISA.Evaluator.SignedPrep _root_.OAI.Computability.BorderVNP.Cube
 
 open RoutingISA.FragmentRows RoutingISA.SignedTaskArena
+-- Preserve the original telescope and check the dependent pair as a single
+-- declaration. Its proof fields share the same large report parameters.
+open Lean Meta Elab Term in
+local elab "storeDispatchOnOriginalReports " code:term : command => do
+  let name := (← getCurrNamespace) ++ `dispatchOnOriginalReports
+  Lean.Elab.Command.runTermElabM fun params => do
+    let term ← elabTerm code none
+    synthesizeSyntheticMVarsNoPostponing
+    let closed ← mkLambdaFVars params (← instantiateMVars term) (usedOnly := true)
+    let value ← instantiateMVars closed
+    let type ← inferType value
+    if value.hasFVar || value.hasMVar || value.hasSorry then
+      throwErrorAt code "incomplete original report"
+    let (type, value) := ShareCommon.shareCommon' (type, value)
+    addDecl (forceExpose := true) (.defnDecl {
+      name, levelParams := [], type, value,
+      hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 12000000 in
 set_option cleanup.letToHave false in
-noncomputable def dispatchOnOriginalReports
+storeDispatchOnOriginalReports fun
     (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
     (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
       (chart.pinRadius (R₁+1) r₁))
     (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) : PSigma (fun p : Prop => p) :=
-  let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  let found := cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  originalDispatchReports% (nativeWritersForChecked% checks) found
+      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) =>
+  show PSigma ((fun p : Prop => p)) from
+    let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
+    let found := cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports
+    originalDispatchReports% (nativeWritersForChecked% checks) found
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 12000000 in

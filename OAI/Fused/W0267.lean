@@ -142,8 +142,21 @@ local elab "payAtOriginalStoredReport%" : term => payAtOriginalStoredReport
 
 def retainLocalCharge {P : Prop} (h : P) : PSigma (fun p : Prop => p) := ⟨P,h⟩
 
-noncomputable def originalStoredCharge.{nativeIndex} : PSigma (fun p : Prop => p) :=
-  retainLocalCharge payAtOriginalStoredReport%
+-- Keep the dependent receipt together. Splitting its nested proof into
+-- separate declarations makes each one check the entire report type again.
+open Lean.Elab.Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalStoredCharge
+  let term ← elabTerm (← `(term| retainLocalCharge payAtOriginalStoredReport%)) none
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete original report"
+  let type ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [`nativeIndex], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- At every original issued field and team, the funded report returned at that
 site pays the registered native writer's request. Its saved coordinates,

@@ -108,8 +108,21 @@ local elab "storedOriginalReportFacts%" : term => do
 def originalReportResult {P : Prop} (proof : P) : PSigma (fun statement : Prop => statement) :=
   ⟨P, proof⟩
 
-noncomputable def storedOriginalFields.{nativeIndex} : PSigma (fun statement : Prop => statement) :=
-  originalReportResult storedOriginalReportFacts%
+-- Keep the dependent receipt together. Splitting its nested proof into
+-- separate declarations makes each one check the entire report type again.
+open Lean.Elab.Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `storedOriginalFields
+  let term ← elabTerm (← `(term| originalReportResult storedOriginalReportFacts%)) none
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete original report"
+  let type ← elabType (← `(term| PSigma (fun statement : Prop => statement)))
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [`nativeIndex], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- On each original field and team, the same funded report supplies its four
 payer coordinates, its chart layout and the mark bounds on all retained rows. -/

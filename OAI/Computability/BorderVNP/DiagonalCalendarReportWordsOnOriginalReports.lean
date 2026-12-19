@@ -36,8 +36,20 @@ private meta def wordsFromOriginalReports : MetaM Expr :=
 
 local elab "reportWordsFromOriginalReports%" : term => wordsFromOriginalReports
 
-noncomputable def originalReports : PSigma fun claim : Prop => claim :=
-  ⟨_, reportWordsFromOriginalReports%⟩
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalReports
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let term ← elabTerm (← `(term| ⟨_, reportWordsFromOriginalReports%⟩)) (some ty)
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For every original field and team, its native slotted writer and signed
 report words come from the same site selected by the supplied report family. -/

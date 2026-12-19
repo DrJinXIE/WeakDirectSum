@@ -36,8 +36,20 @@ private meta def writerAtReportedSites : MetaM Expr :=
 
 local elab "originalReportWriter%" : term => writerAtReportedSites
 
-noncomputable def writersOnReports : PSigma fun claim : Prop => claim :=
-  ⟨_, originalReportWriter%⟩
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `writersOnReports
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let term ← elabTerm (← `(term| ⟨_, originalReportWriter%⟩)) (some ty)
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For each original report family the issued field determines a site on its
 admitted frame. The native writer uses the site's placement arrays and the

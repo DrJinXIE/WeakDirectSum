@@ -134,8 +134,20 @@ private meta def reportedWordsAtOriginalCells : MetaM Expr :=
 
 local elab "reportedWordsAtOriginalCells%" : term => reportedWordsAtOriginalCells
 
-noncomputable def issuedCanonicalReturn : PSigma fun claim : Prop => claim :=
-  ⟨_, reportedWordsAtOriginalCells%⟩
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `issuedCanonicalReturn
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let term ← elabTerm (← `(term| ⟨_, reportedWordsAtOriginalCells%⟩)) (some ty)
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- The signed original sparse report at each field and team, with its
 actual original cells and bank written into the canonical directory. -/

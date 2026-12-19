@@ -141,12 +141,13 @@ review:
   status: "agent-reviewed"
   reviewers: ["OpenAI Codex (GPT-6)"]
   notes: >-
-    Lean compiled all 340 proof modules from source into a fresh project
-    output directory, using the pinned Mathlib artifacts. The independent
-    specification and solution agree on the theorem type and tensor
-    definitions. The solution proves OMA.disproof and uses only propext,
-    Classical.choice and Quot.sound. Independent human review and registry
-    verification remain outstanding.
+    The local build used pinned Mathlib artifacts and reused unchanged
+    compiled modules. The independently compiled specification and
+    solution agree on the statement of OMA.disproof and the three tensor
+    definitions. The Lean kernel, NanoDa and con-ron accepted the full
+    local export. It uses only propext, Classical.choice and Quot.sound.
+    Independent human review and Palomar verification of this revision
+    remain outstanding.
 
 alignment:
   namespace: "OMA"

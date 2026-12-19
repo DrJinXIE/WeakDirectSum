@@ -74,12 +74,21 @@ def publish_DiagonalCalendarLookupHostKeys {P : Prop} (actual : P) : PSigma (fun
 set_option cleanup.letToHave false in
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 18000000 in
-noncomputable def completeKeys : PSigma (fun p : Prop => p) := by
-  run_tac
-    let native ← allRegisteredKeys
-    let packaged := mkAppN (← mkConstWithLevelParams ``publish_DiagonalCalendarLookupHostKeys) #[← inferType native,native]
-    (← Lean.Elab.Tactic.getMainGoal).assign packaged
-    Lean.Elab.Tactic.replaceMainGoal []
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `completeKeys
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let native ← allRegisteredKeys
+  let term := mkAppN (← mkConstWithLevelParams ``publish_DiagonalCalendarLookupHostKeys) #[← inferType native,native]
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- At every registered selection of this actual numerical calendar, read the two occupied
 placement tables, the original writer, and the machine's published memory. -/
@@ -101,12 +110,21 @@ meta def keysAtInitialSelection : TermElabM Expr := do
 set_option cleanup.letToHave false in
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 18000000 in
-noncomputable def bareKeys : PSigma (fun p : Prop => p) := by
-  run_tac
-    let native ← keysAtInitialSelection
-    let packaged := mkAppN (← mkConstWithLevelParams ``publish_DiagonalCalendarLookupHostKeys) #[← inferType native,native]
-    (← Lean.Elab.Tactic.getMainGoal).assign packaged
-    Lean.Elab.Tactic.replaceMainGoal []
+-- Check the report as one dependent pair so shared evidence is checked once.
+open Lean Meta Elab Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `bareKeys
+  let ty ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let native ← keysAtInitialSelection
+  let term := mkAppN (← mkConstWithLevelParams ``publish_DiagonalCalendarLookupHostKeys) #[← inferType native,native]
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete report"
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars ty, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- Read these same tables directly on the frame acquired by the bare lookup. -/
 theorem SignedCalendarAt.frozenLookupHostKeys : bareKeys.1 := by

@@ -177,18 +177,37 @@ local elab "originalFundedCells% " reports:term:max writers:term:max : term => d
       let allTeams ← mkAppM ``allOwnerReadbacks #[←mkLambdaFVars #[team] point]
       mkAppM ``allOwnerReadbacks #[←mkLambdaFVars #[field] allTeams]
 
+-- Preserve the original telescope and check the dependent pair as a single
+-- declaration. Its proof fields share the same large report parameters.
+open Lean Meta Elab Term in
+local elab "storeFundedOwnersOnReports " code:term : command => do
+  let name := (← getCurrNamespace) ++ `fundedOwnersOnReports
+  Lean.Elab.Command.runTermElabM fun params => do
+    let term ← elabTerm code none
+    synthesizeSyntheticMVarsNoPostponing
+    let closed ← mkLambdaFVars params (← instantiateMVars term) (usedOnly := true)
+    let value ← instantiateMVars closed
+    let type ← inferType value
+    if value.hasFVar || value.hasMVar || value.hasSorry then
+      throwErrorAt code "incomplete original report"
+    let (type, value) := ShareCommon.shareCommon' (type, value)
+    addDecl (forceExpose := true) (.defnDecl {
+      name, levelParams := [], type, value,
+      hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+
 set_option maxRecDepth 19000 in
 set_option maxHeartbeats 16000000 in
 set_option cleanup.letToHave false in
-noncomputable def fundedOwnersOnReports
+storeFundedOwnersOnReports fun
     (values : (seedBundle (tape₁) axes d₁ (order₁) position copies₁).Tables F)
     (h : Index (Fin (Module.finrank (ZMod common.p) chart.E)) (Fin (pairedTableParameters (l+1) size₁))
       (chart.pinRadius (R₁+1) r₁))
     (reports : ∀ i hist claim raw allowed,
-      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) : PSigma fun P : Prop => P :=
-  let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
-  originalFundedCells% (cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports)
-    (nativeWritersForChecked% checks)
+      cal.LookupReportsAt oper qpos position chart reader chargeFit values h i hist claim raw allowed) =>
+  show PSigma (fun P : Prop => P) from
+    let checks := cal.routeInputsOnOriginalReports oper qpos position chart reader chargeFit values h reports
+    originalFundedCells% (cal.reportedCandidateOnOriginalReports oper qpos position chart reader chargeFit values h reports)
+      (nativeWritersForChecked% checks)
 
 set_option maxRecDepth 19000 in
 set_option maxHeartbeats 16000000 in

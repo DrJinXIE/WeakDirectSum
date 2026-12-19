@@ -97,17 +97,23 @@ meta def makeReturnedFields : MetaM Expr := do
 
 set_option maxRecDepth 14000
 set_option maxHeartbeats 6000000
-local elab "originalFundedFieldsType%" : term => do inferType (← makeReturnedFields)
+-- Build the result once. Its index below is the type of this very value.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.fundedReturnedFieldsAt
+  let value ← instantiateMVars (← makeReturnedFields)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar then
+    throwError "incomplete physical emission"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "Use the actual original route and sampled report of each field and team to instantiate the marked sparse compiler with its exact count and use data."
+
+local elab "originalFundedFieldsType%" : term => return (← getConstInfo ``SignedCalendarAt.fundedReturnedFieldsAt).type
 
 /-- The sparse field readout on every original report, at its actual report cursor. -/
 noncomputable abbrev SignedCalendarAt.OriginalFundedFieldsType : Type _ := originalFundedFieldsType%
-
-/-- Use the actual original route and sampled report of each field and team to instantiate
-the marked sparse compiler with its exact count and use data. -/
-noncomputable def SignedCalendarAt.fundedReturnedFieldsAt : SignedCalendarAt.OriginalFundedFieldsType := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← makeReturnedFields)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 
@@ -169,18 +175,24 @@ meta def fromAssigned (part : Component) : MetaM Expr := do
 
 set_option maxHeartbeats 5400000
 set_option maxRecDepth 13000
-local elab "originalEmissionOrdinalIndex%" : term => do inferType (← fromAssigned .family)
+-- Build the result once. Its index below is the type of this very value.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.originalEmissionOrdinalResult
+  let value ← instantiateMVars (← fromAssigned .family)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar then
+    throwError "incomplete physical emission"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "The returned original cell sizes, sparse bytes, scheduled ordinals, report tails, widths and physical field values, indexed by the true emission."
+
+local elab "originalEmissionOrdinalIndex%" : term => return (← getConstInfo ``SignedCalendarAt.originalEmissionOrdinalResult).type
 
 /-- Indices of an original calendar emission, including its actual field,
 team, emitter fit and physical cell alignment. -/
 noncomputable abbrev SignedCalendarAt.OriginalEmissionOrdinalIndex : Type _ := originalEmissionOrdinalIndex%
-
-/-- The returned original cell sizes, sparse bytes, scheduled ordinals,
-report tails, widths and physical field values, indexed by the true emission. -/
-noncomputable def SignedCalendarAt.originalEmissionOrdinalResult : SignedCalendarAt.OriginalEmissionOrdinalIndex := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← fromAssigned .family)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 local elab "fundedEmissionReadbackType%" : term => do
   fromAssigned (.readType ``SignedCalendarAt.originalEmissionOrdinalResult)
@@ -191,7 +203,7 @@ abbrev SignedCalendarAt.FundedEmissionReadback : Prop := fundedEmissionReadbackT
 
 /-- Reading an actual returned field exposes the original roster order and
 the complete sparse values without another source or execution. -/
-theorem SignedCalendarAt.fundedReturnedOrdinalReadout : SignedCalendarAt.FundedEmissionReadback := by
+theorem SignedCalendarAt.fundedReturnedOrdinalReadout : fundedEmissionReadbackType% := by
   run_tac
     (← Lean.Elab.Tactic.getMainGoal).assign (← fromAssigned .readProof)
     Lean.Elab.Tactic.replaceMainGoal []
@@ -222,17 +234,23 @@ meta def allOriginalEmissions : MetaM Expr := do
           if index.hasFVar then throwError "an original fit or cell proof escaped"
           return index
 
-local elab "allOriginalEmissionIndex%" : term => do inferType (← allOriginalEmissions)
+-- Build the result once. Its index below is the type of this very value.
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `SignedCalendarAt.AllOriginalEmissionOrdinals
+  let value ← instantiateMVars (← allOriginalEmissions)
+  let type ← instantiateMVars (← inferType value)
+  if value.hasFVar || value.hasMVar || value.hasSorry || type.hasFVar || type.hasMVar then
+    throwError "incomplete physical emission"
+  let (type, value) := ShareCommon.shareCommon' (type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
+  addDocStringCore name "The numerical values and order of all original sparse emissions. Applying a proof to the issued field, team and emission recovers its native result."
+
+local elab "allOriginalEmissionIndex%" : term => return (← getConstInfo ``SignedCalendarAt.AllOriginalEmissionOrdinals).type
 
 /-- The calendar operands fixing the entire original emission roster. -/
 noncomputable abbrev SignedCalendarAt.OriginalEmissionRosterIndex : Type _ := allOriginalEmissionIndex%
-
-/-- The numerical values and order of all original sparse emissions. Applying
-a proof to the issued field, team and emission recovers its native result. -/
-noncomputable def SignedCalendarAt.AllOriginalEmissionOrdinals : SignedCalendarAt.OriginalEmissionRosterIndex := by
-  run_tac
-    (← Lean.Elab.Tactic.getMainGoal).assign (← allOriginalEmissions)
-    Lean.Elab.Tactic.replaceMainGoal []
 
 end Diagonal
 

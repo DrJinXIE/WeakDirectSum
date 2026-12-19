@@ -40,8 +40,8 @@ lake build Solution
 The manually triggered [GitHub Actions workflow](.github/workflows/palomar.yml)
 uses the full Palomar pipeline with the standard execution profile. Run it
 on the exact commit intended for submission. It declares that the submitter
-is a responsible author or maintainer of this formalization. A passing
-preflight precedes [intake](https://palomar-registry.org/how-to-submit).
+is a responsible author or maintainer of this formalization. See the [submission instructions](https://submit.palomar-registry.org/llms.txt)
+for the preflight and intake requirements.
 Registration is a separate decision.
 
 ## Scope of the local checks
@@ -58,12 +58,18 @@ takes a hypothesis about crossing length. The full build discharges it via
 Geo.Pivot.of_bound and the planar spectral theorem. Only the full build
 proves OMA.disproof.
 
-All 340 proof modules compiled locally with Lean, -DwarningAsError=true,
-the pinned Mathlib objects, and a fresh project output directory. We checked
-source hashes, dependency order and the axioms of selected declarations.
-The statement and three definitions agreed with a separately compiled
-Challenge. Its one placeholder warning belongs to the specification.
-The local checks exclude independent kernel replay and hosted preflight.
+The local build used the pinned Mathlib artifacts and treated warnings as
+errors in the proof modules. For this revision we rebuilt the affected modules
+and checked the source and build records of the other modules. A separately
+compiled Challenge agreed with the solution on the theorem statement and
+the definitions of the tensor type, rank and direct sum. The one expected
+placeholder warning is confined to the independent specification.
+
+The Lean 4.36.0 kernel, NanoDa 0.4.17 with four threads and its default stack,
+and con-ron in verified mode accepted the same complete local export on
+Windows. These checks are separate from Palomar's hosted verification.
+The updated proofs abstract the cost of two fixed templates and keep
+dependent report evidence together to reduce repeated type checking.
 
 For a short check after the build, put the following in a separate file
 and run `lake env lean Check.lean`. Import only `Solution` in this file.

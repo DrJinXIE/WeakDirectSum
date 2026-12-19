@@ -55,8 +55,21 @@ local elab "originalStoredCoordinates%" : term => SignedCalendarAt.withStoredRep
 
 def coordinateStatement {P : Prop} (h : P) : PSigma fun p : Prop => p := ⟨P, h⟩
 
-noncomputable def originalStoredCoordinates : PSigma fun p : Prop => p :=
-  coordinateStatement originalStoredCoordinates%
+-- Keep the dependent receipt together. Splitting its nested proof into
+-- separate declarations makes each one check the entire report type again.
+open Lean.Elab.Term in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let name := (← getCurrNamespace) ++ `originalStoredCoordinates
+  let term ← elabTerm (← `(term| coordinateStatement originalStoredCoordinates%)) none
+  synthesizeSyntheticMVarsNoPostponing
+  let value ← instantiateMVars term
+  if value.hasFVar || value.hasMVar || value.hasSorry then
+    throwError "incomplete original report"
+  let type ← elabType (← `(term| PSigma (fun p : Prop => p)))
+  let (type, value) := ShareCommon.shareCommon' (← instantiateMVars type, value)
+  addDecl (forceExpose := true) (.defnDecl {
+    name, levelParams := [], type, value,
+    hints := .regular (getMaxHeight (← getEnv) value + 1), safety := .safe })
 
 /-- For every field and team on the original report inputs, the four saved equalities
 give the payer its declaration, packet label, receiving cell and incoming row width. -/
